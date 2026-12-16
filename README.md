@@ -1,72 +1,86 @@
 <p align="center">
-  <strong>English</strong> · <a href="README_ZH.md">简体中文</a> · <a href="docs/README.md">Docs</a> · <a href="https://github.com/ccch1mneyyy/dsh-TUI/releases">Releases</a>
+  <strong>English</strong> · <a href="README_ZH.md">简体中文</a> · <a href="docs/README.md">Docs</a> · <a href="https://github.com/chinazph666/dsh-opencode-TUI/releases">Releases</a>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/hero-en-dark.webp">
-    <img src="docs/assets/readme/hero-en-light.webp" alt="dsh-TUI: A craft terminal UI for DeepSeek Harness" width="100%">
+    <img src="docs/assets/readme/hero-en-light.webp" alt="dsh-opencode-tui: an OpenCode-style terminal UI for DeepSeek Harness" width="100%">
   </picture>
 </p>
 
-<p align="center">
-  <a href="https://www.npmjs.com/package/@deepseek-harness-tui/dsh-tui"><img alt="npm" src="https://img.shields.io/npm/v/@deepseek-harness-tui/dsh-tui?style=flat-square&color=4b6fff&labelColor=263146"></a>
-  <a href="https://github.com/ccch1mneyyy/dsh-TUI/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ccch1mneyyy/dsh-TUI/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-4b6fff?style=flat-square&labelColor=263146"></a>
-  <a href="https://github.com/ccch1mneyyy/dsh-TUI/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ccch1mneyyy/dsh-TUI?style=flat-square&color=4b6fff&labelColor=263146"></a>
-  <a href="https://www.npmjs.com/package/@deepseek-harness-tui/dsh-tui"><img alt="npm downloads" src="https://img.shields.io/npm/dm/@deepseek-harness-tui/dsh-tui?style=flat-square&color=4b6fff&labelColor=263146"></a>
-</p>
+# dsh-opencode-tui
 
-## Quick Start
+`dsh-opencode-tui` is a personal fork of [dsh-TUI](https://github.com/ccch1mneyyy/dsh-TUI) that aims to provide an **OpenCode-style TUI interaction experience for DeepSeek Harness (DSH)**: chat, session management, model and kernel switching, approvals, settings, and plugin management in the terminal, while staying compatible with the DSH profile plugin mechanism.
 
-- **Windows one-click installer (x64)**: download `dsh-tui-setup-win-x64.exe` from [Releases](https://github.com/ccch1mneyyy/dsh-TUI/releases) — per-user, no admin, fully offline, with Node and DSH bundled.
-- **CLI install** (Node `^24.22.3 || >=26.13.1` for current DSH, pnpm ≥10):
+- Package: `@chinazph666/dsh-opencode-tui`
+- Primary command: `dsh-opencode-tui` (compatible aliases: `dsh-tui`, `dst`)
+- Profile: `dsh-tui`
+- Data directory and environment prefix: `~/.dsh-tui`, `DSH_TUI_*` (unchanged from upstream)
+
+## Build and Install from Source
+
+Prerequisites: Node.js `^24.22.3 || >=26.13.1`, pnpm ≥ 10, and the official `dsh` CLI.
 
 ```sh
-npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui
-dsh-tui   # or short alias: dst
+git clone --recurse-submodules https://github.com/chinazph666/dsh-opencode-TUI.git
+cd dsh-opencode-TUI
+pnpm install --frozen-lockfile
+pnpm build
+npm pack --ignore-scripts --pack-destination dist
+TARBALL="$(pwd)/$(ls dist/*.tgz | tail -1)"
+
+# Install into the profile (the profile name remains dsh-tui)
+dsh plugin --profile dsh-tui add "$TARBALL"
+
+# Install the global launchers (dsh-opencode-tui / dsh-tui / dst)
+npm install -g --legacy-peer-deps "$TARBALL"
 ```
 
-Sign in via `/auth` or `/provider` (or set `DEEPSEEK_API_KEY`), and run `/update` anytime for a one-shot aligned upgrade. Full setup and troubleshooting: [Getting started](docs/getting-started.en.md).
+Launch:
+
+```sh
+dsh-opencode-tui        # primary command
+# compatible aliases: dsh-tui / dst
+# equivalent manual launch: dsh --profile dsh-tui
+```
+
+After launch, sign in via `/auth` or `/provider`, or set `DEEPSEEK_API_KEY`.
 
 > **Windows security note**: the default Windows profile runs with `danger-full-access` and `never` approval. Tighten it before launching near sensitive credentials or untrusted repos — see [Permissions and security boundary](docs/architecture.en.md#permissions-and-security-boundary).
 
-<br>
+## Features
 
-<h3 align="center">Split Workspace, Side-by-Side Diffs &amp; Agent Teams</h3>
+### Split Workspace, Side-by-Side Diffs & Agent Teams
 
-<p align="center">Streaming thinking, split diff cards, a resizable <code>Ctrl+B</code> side panel (9 built-in panels, plus a task timeline with the DSH timeline plugin), clickable timeline rail, segmented context bar, and live TPS gauge — rendered natively in your terminal.</p>
+Streaming thinking, split diff cards, a resizable `Ctrl+B` side panel (9 built-in panels, plus a task timeline with the DSH timeline plugin), clickable timeline rail, segmented context bar, and live TPS gauge — rendered natively in your terminal.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/f-workspace-en-dark.webp">
-    <img src="docs/assets/readme/f-workspace-en-light.webp" alt="Real dsh-TUI split workspace render: pixel whale header, streaming thinking, split diff card, Agent Team side panel, and status bar" width="100%">
+    <img src="docs/assets/readme/f-workspace-en-light.webp" alt="dsh-opencode-tui split workspace: pixel whale header, streaming thinking, split diff card, Agent Team side panel, and status bar" width="100%">
   </picture>
 </p>
 
-<br>
+### One Terminal UI, Three Coding Kernels
 
-<h3 align="center">One Terminal UI, Three Coding Kernels</h3>
-
-<p align="center">Switch seamlessly between <strong>DSH</strong>, <strong>Claude</strong>, and <strong>Codex</strong> via <code>/kernel</code> with native brand themes &amp; companions; import existing histories read-only with <code>dsh-tui migrate</code>.</p>
+Switch between **DSH**, **Claude**, and **Codex** with `/kernel`; `dsh-opencode-tui migrate` imports existing histories from other agents read-only.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/f-kernels-en-dark.webp">
-    <img src="docs/assets/readme/f-kernels-en-light.webp" alt="Real dsh-TUI renders across three kernels: DeepSeek Mist Blue, Claude Terracotta, Codex Lavender, and Launchpad" width="100%">
+    <img src="docs/assets/readme/f-kernels-en-light.webp" alt="dsh-opencode-tui renders across three kernels: DeepSeek Mist Blue, Claude Terracotta, Codex Lavender, and Launchpad" width="100%">
   </picture>
 </p>
 
-<br>
+### Two Theme Families: Mist Blue & Sakura Pink
 
-<h3 align="center">Two Theme Families: Mist Blue &amp; Sakura Pink</h3>
-
-<p align="center"><code>/theme</code> opens a picker with a live preview. Each family ships a light, a dark, and a 16-color ANSI theme; <code>auto</code> follows your terminal background, and JSON files under <code>~/.dsh-tui/themes/</code> add your own.</p>
+`/theme` opens a picker with a live preview. Each family ships a light, a dark, and a 16-color ANSI theme; `auto` follows your terminal background, and JSON files under `~/.dsh-tui/themes/` add your own.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/f-themes-en-dark.webp">
-    <img src="docs/assets/readme/f-themes-en-light.webp" alt="The dsh-TUI Sakura Pink family, illustrated: pink-day behind, pink-night in front" width="100%">
+    <img src="docs/assets/readme/f-themes-en-light.webp" alt="The dsh-opencode-tui Sakura Pink family: pink-day and pink-night" width="100%">
   </picture>
 </p>
 
@@ -74,15 +88,14 @@ Sign in via `/auth` or `/provider` (or set `DEEPSEEK_API_KEY`), and run `/update
   <sub>Guides: <a href="docs/claude-backend.en.md">Claude backend</a> · <a href="docs/codex-backend.en.md">Codex backend</a> · <a href="docs/migrate.en.md">Session migration</a> · <a href="docs/agent-teams-design.md">Agent Teams</a> · <a href="docs/themes.en.md">Themes</a></sub>
 </p>
 
-<br>
-
 ## Quick Reference
 
 | Entry | Purpose |
 | --- | --- |
-| `dsh-tui` / `dst` · `dst -p "task"` | Launch TUI · headless automation CLI ([Automation CLI](docs/cli.en.md)) |
-| `dsh-tui update` · `doctor` · `safe` | One-shot aligned upgrade · pre-flight checks · diagnostics & rescue |
-| `dsh-tui migrate [agent]` | Read-only import from Claude Code, Codex, OMP, zcode, or Grok Build |
+| `dsh-opencode-tui` · `dst` · `dsh-tui` | Launch TUI (aliases are equivalent to the primary command) |
+| `dst -p "task"` · `dsh-opencode-tui cli <command>` | Headless automation CLI ([Automation CLI](docs/cli.en.md)) |
+| `dsh-opencode-tui update` · `doctor` · `safe` | One-shot aligned upgrade · environment checks · read-only diagnostics & rescue profile |
+| `dsh-opencode-tui migrate [agent]` | Read-only import from Claude Code, Codex, OMP, zcode, or Grok Build |
 | `/model` `/kernel` `/resume` `/team` `/settings` | Model & effort · switch kernel · session manager · Agent Teams · settings |
 | `Ctrl+B` · `Ctrl+O` · `Ctrl+R` · `Esc×2` · `?` | Side panel · toggle details · project history search · rewind · all shortcuts |
 
@@ -90,7 +103,7 @@ Full commands, Mermaid / LaTeX / Kitty & Sixel images (with colored half-block t
 
 ## Plugin Ecosystem
 
-Install and manage extensions directly inside the TUI (community directory at [dsh-tui-ecosystem](https://github.com/dsh-tui-ecosystem); guides at [Plugin overview](docs/plugins.en.md) and [Admission & development](tui-profile/docs/plugin-admission-and-development.md)):
+Install and manage extensions directly inside the TUI (guides at [Plugin overview](docs/plugins.en.md) and [Admission & development](tui-profile/docs/plugin-admission-and-development.md)):
 
 ```sh
 /plugin install /path/to/repo
@@ -107,56 +120,8 @@ Install and manage extensions directly inside the TUI (community directory at [d
 | Backends & CLI | [Claude backend](docs/claude-backend.en.md) · [Codex backend](docs/codex-backend.en.md) · [Automation CLI](docs/cli.en.md) |
 | Internals & contribute | [Architecture](docs/architecture.en.md) · [Contributing](docs/contributing.en.md) · [Roadmap](docs/roadmap.en.md) · [All docs (bilingual)](docs/README.md) |
 
-## Featured & Listed
+## Origin and License
 
-First community plugin recommended by the **official lead of DeepSeek Harness**, featured on the **official WeChat account**, listed on [dshfind](https://dshfind.com/en/plugins/ccch1mneyyy/dsh-TUI), and ranked **#7 on [GitHub Trending](https://trendshift.io/repositories/146168) daily** (TypeScript).
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center" valign="middle" width="50%">
-        <img src="screenshots/wechat-official.png" alt="dsh-TUI featured by the DeepSeek Harness official WeChat account" width="440">
-      </td>
-      <td align="center" valign="middle" width="50%">
-        <a href="https://dshfind.com/en/plugins/ccch1mneyyy/dsh-TUI"><img src="https://dshfind.com/api/card/ccch1mneyyy/dsh-TUI?lang=en" alt="dsh-TUI on dshfind" width="380"></a>
-        <br><br>
-        <a href="https://trendshift.io/repositories/146168" title="GitHub Trending Daily #7 · TypeScript"><img alt="Trendshift" src="https://trendshift.io/api/badge/trendshift/repositories/146168/daily?language=TypeScript"></a>
-      </td>
-    </tr>
-  </table>
-</div>
-
-## Community & Acknowledgments
-
-- Join [dsh-tui-ecosystem](https://github.com/dsh-tui-ecosystem) and our Chinese-language chat groups (please read the [Code of Conduct](CODE_OF_CONDUCT.en.md)); companion projects live on [Friends' Links](docs/links.md).
-- The pixel whale's 22 hand-drawn frames and idle behaviors are ported from **[dsh-ui-whale](https://github.com/lhh010/dsh-ui-whale)** by [@lhh010](https://github.com/lhh010) (BSD-3-Clause). Thank you for the art and inspiration 🐋💜
-
-| WeChat group 4 (refreshes every ~7 days) | QQ group (572549239) |
-| :---: | :---: |
-| <img src="screenshots/wechat-group.jpg" alt="dsh-TUI community WeChat group 4 QR code" width="170"> | <img src="screenshots/qq-group.png" alt="dsh-TUI community QQ group QR code" width="170"> |
-
-## Maintainers & Contributors
-
-<table>
-  <tbody>
-    <tr>
-      <td align="center" width="150"><a href="https://github.com/ccch1mneyyy"><img src="https://github.com/ccch1mneyyy.png?size=160" width="84" height="84" alt="ccch1mneyyy"></a><br><a href="https://github.com/ccch1mneyyy"><b>ccch1mneyyy</b></a><br><sub>Core development &amp; maintenance</sub></td>
-      <td align="center" width="150"><a href="https://github.com/CikeSeven"><img src="https://github.com/CikeSeven.png?size=160" width="84" height="84" alt="CikeSeven"></a><br><a href="https://github.com/CikeSeven"><b>CikeSeven</b></a><br><sub>Performance &amp; stability</sub></td>
-      <td align="center" width="150"><a href="https://github.com/T-Auto"><img src="https://github.com/T-Auto.png?size=160" width="84" height="84" alt="T-Auto"></a><br><a href="https://github.com/T-Auto"><b>T-Auto</b></a><br><sub>Architecture &amp; ecosystem adaptation</sub></td>
-      <td align="center" width="150"><a href="https://github.com/AdamPlatin123"><img src="https://github.com/AdamPlatin123.png?size=160" width="84" height="84" alt="AdamPlatin123"></a><br><a href="https://github.com/AdamPlatin123"><b>AdamPlatin123</b></a><br><sub>Security &amp; interaction</sub></td>
-      <td align="center" width="150"><a href="https://github.com/Nagi-ovo"><img src="https://github.com/Nagi-ovo.png?size=160" width="84" height="84" alt="Nagi-ovo"></a><br><a href="https://github.com/Nagi-ovo"><b>Nagi-ovo</b></a><br><sub>Test infrastructure &amp; terminal rendering</sub></td>
-    </tr>
-  </tbody>
-</table>
-
-<sub>※ In no particular order</sub>
-
-[![Contributors](https://contrib.rocks/image?repo=ccch1mneyyy/dsh-TUI)](https://github.com/ccch1mneyyy/dsh-TUI)
-
-<!-- star-history:start -->
-[![Star History](https://raw.githubusercontent.com/ccch1mneyyy/dsh-TUI/bot-star-history/assets/star-history/star-history.png)](https://star-history.com/#ccch1mneyyy/dsh-TUI&Date)
-<!-- star-history:end -->
-
-## License
-
-[MIT](LICENSE)
+- Forked from [ccch1mneyyy/dsh-TUI](https://github.com/ccch1mneyyy/dsh-TUI); thanks to the upstream author and contributors.
+- The pixel whale's 22 hand-drawn frames and idle behaviors are ported from [dsh-ui-whale](https://github.com/lhh010/dsh-ui-whale) by [@lhh010](https://github.com/lhh010) (BSD-3-Clause).
+- This project is distributed under the [MIT License](LICENSE); see [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES) for third-party components.

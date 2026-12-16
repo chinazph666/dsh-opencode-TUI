@@ -11,7 +11,7 @@
  * same session id and is skipped when already present: repeats neither stack
  * duplicates nor rewrite existing logs.
  *
- * @module @deepseek-harness-tui/dsh-tui/migrate
+ * @module @chinazph666/dsh-opencode-tui/migrate
  */
 import { Context } from '@deepseek-ai/cordis'
 import { SessionId } from '@deepseek-ai/dsh-session'

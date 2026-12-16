@@ -191,11 +191,11 @@ OK "pnpm $pv"
 $env:Path = $prefix + ';' + $env:Path
 
 # 3. 全局安装 dsh CLI + dsh-TUI
-Step '安装 @deepseek-ai/dsh 与 @deepseek-harness-tui/dsh-tui（首次较慢，请稍候）'
+Step '安装 @deepseek-ai/dsh 与 @chinazph666/dsh-opencode-tui（首次较慢，请稍候）'
 if ($prefix -match 'Program Files') {
   Warn "npm 全局目录在受保护路径（$prefix），若下面安装报权限错误，请右键 install.bat 以管理员身份运行，或执行：npm config set prefix \"\$env:APPDATA\\npm\""
 }
-Install-NpmPackages @('@deepseek-ai/dsh', '@deepseek-harness-tui/dsh-tui')
+Install-NpmPackages @('@deepseek-ai/dsh', '@chinazph666/dsh-opencode-tui')
 OK 'dsh CLI 与 dsh-TUI 安装完成'
 
 # 4. 校验
@@ -306,13 +306,13 @@ need_pnpm() {
 }
 
 install_pkgs() {
-  step '安装 @deepseek-ai/dsh 与 @deepseek-harness-tui/dsh-tui（首次较慢，请稍候）'
-  if ! npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui \\
+  step '安装 @deepseek-ai/dsh 与 @chinazph666/dsh-opencode-tui（首次较慢，请稍候）'
+  if ! npm install -g @deepseek-ai/dsh @chinazph666/dsh-opencode-tui \\
     --fetch-timeout=60000 --fetch-retries=1; then
     warn 'npm 官方源安装失败（国内网络常见），切换 npmmirror 镜像重试…'
-    npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui \\
+    npm install -g @deepseek-ai/dsh @chinazph666/dsh-opencode-tui \\
       --registry=https://registry.npmmirror.com ||
-      fail '安装失败。可手动执行：npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui --registry=https://registry.npmmirror.com'
+      fail '安装失败。可手动执行：npm install -g @deepseek-ai/dsh @chinazph666/dsh-opencode-tui --registry=https://registry.npmmirror.com'
   fi
   ok 'dsh CLI 与 dsh-TUI 安装完成'
 }
@@ -353,7 +353,7 @@ echo ''
 echo '============================================'
 echo '  安装完成！启动方式：dsh-tui 或 dst'
 echo '  首次启动会自动初始化 profile，稍等片刻即可进入界面。'
-echo '  更新：dsh-tui update ｜ 文档：https://tui.chimneys.ai'
+echo '  更新：dsh-opencode-tui update ｜ 文档：https://tui.chimneys.ai'
 echo '============================================'
 `
 
@@ -379,12 +379,12 @@ const README_TXT = `dsh-TUI 一键安装整合包（dsh-tui-setup）
     打开终端，进入解压目录，运行：
       sh install.sh
   手动安装（不想用整合包时）：
-      npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui
+      npm install -g @deepseek-ai/dsh @chinazph666/dsh-opencode-tui
 
 安装过程中会做什么
   1. 检查 Node.js ^24.22.3 || >=26.13.1（Windows 缺少时尝试 winget），不兼容时提示升级；
   2. 安装 pnpm（Windows 会检查 10+，缺失或过旧时安装兼容版本）；
-  3. 全局安装 @deepseek-ai/dsh 与 @deepseek-harness-tui/dsh-tui；
+  3. 全局安装 @deepseek-ai/dsh 与 @chinazph666/dsh-opencode-tui；
   4. 校验 dsh-tui 命令可用；
   5. Windows 下隐藏输入 API Key，保存后本次启动立即生效；也可跳过后在界面配置。
   6. Windows 安装完成后按回车即可立即启动。
@@ -400,16 +400,16 @@ API Key 从哪来？
   也可以配置兼容端点：DEEPSEEK_BASE_URL + DEEPSEEK_API_KEY。
 
 日常使用
-  更新：Windows 重新运行 install.bat；macOS / Linux 运行 dsh-tui update；也可在界面使用 /update
-  文档：https://tui.chimneys.ai ｜ GitHub：https://github.com/ccch1mneyyy/dsh-TUI
-  卸载：npm uninstall -g @deepseek-harness-tui/dsh-tui @deepseek-ai/dsh
+  更新：Windows 重新运行 install.bat；macOS / Linux 运行 dsh-opencode-tui update；也可在界面使用 /update
+  文档：https://tui.chimneys.ai ｜ GitHub：https://github.com/chinazph666/dsh-opencode-TUI
+  卸载：npm uninstall -g @chinazph666/dsh-opencode-tui @deepseek-ai/dsh
         并删除 %USERPROFILE%\\.dsh-tui 与 ~/.dsh/profiles/dsh-tui 目录
 
 --------
 English summary:
   One-command installer bundle for the dsh-TUI plugin (DeepSeek Harness TUI).
   Windows: double-click install.bat. macOS/Linux: sh install.sh.
-  It checks Node, prepares pnpm, installs @deepseek-ai/dsh + @deepseek-harness-tui/dsh-tui,
+  It checks Node, prepares pnpm, installs @deepseek-ai/dsh + @chinazph666/dsh-opencode-tui,
   verifies the dsh-tui command, and guides DEEPSEEK_API_KEY setup.
   The installers require Node.js ^24.22.3 || >=26.13.1 for the current official DSH CLI.
   Missing Node is installed through winget on Windows when available; upgrade incompatible Node before rerunning.

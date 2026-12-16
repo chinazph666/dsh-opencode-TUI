@@ -41,7 +41,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const bin = join(root, 'bin', 'dsh-tui.js')
 const ownVersion = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version
-const PACKAGE = '@deepseek-harness-tui/dsh-tui'
+const PACKAGE = '@chinazph666/dsh-opencode-tui'
 const isWin = process.platform === 'win32'
 
 let failures = 0
@@ -156,9 +156,9 @@ if (command === 'plugin') {
   place(join(state, 'cordis.patch.yml'), join(root, 'cordis.patch.yml'))
   place(join(state, 'pnpm-workspace.yaml'), join(root, 'pnpm-workspace.yaml'))
   if (process.env.DSH_STUB_NOOP) process.exit(0)
-  const pkgDir = join(root, 'node_modules', '@deepseek-harness-tui', 'dsh-tui')
+  const pkgDir = join(root, 'node_modules', '@chinazph666', 'dsh-opencode-tui')
   mkdirSync(pkgDir, { recursive: true })
-  writeFileSync(join(pkgDir, 'package.json'), JSON.stringify({ name: '@deepseek-harness-tui/dsh-tui', version: 'stub' }))
+  writeFileSync(join(pkgDir, 'package.json'), JSON.stringify({ name: '@chinazph666/dsh-opencode-tui', version: 'stub' }))
   process.exit(0)
 }
 process.exit(0)
@@ -261,7 +261,7 @@ const lastLine = text => text.split('\n').map(l => l.trim()).filter(l => l !== '
 
 // 在指定 home 下预置救援 profile 的脚手架。
 const rescueDirOf = home => join(home, 'profiles', 'dsh-tui-safe')
-const rescuePkgOf = home => join(rescueDirOf(home), 'node_modules', '@deepseek-harness-tui', 'dsh-tui', 'package.json')
+const rescuePkgOf = home => join(rescueDirOf(home), 'node_modules', '@chinazph666', 'dsh-opencode-tui', 'package.json')
 const writeRescueManifest = (home, manifest) => {
   mkdirSync(rescueDirOf(home), { recursive: true })
   writeFileSync(join(rescueDirOf(home), 'package.json'), JSON.stringify(manifest))
@@ -277,11 +277,11 @@ const cleanManifest = {
 {
   const r = run(['doctor'])
   const expected = [
-    `dsh-tui doctor · @deepseek-harness-tui/dsh-tui ${ownVersion}`,
+    `dsh-opencode-tui doctor · @chinazph666/dsh-opencode-tui ${ownVersion}`,
     `✓ node: ${process.version} · ${process.platform} ${process.arch}`,
     `✗ dsh: 未找到——请先安装：  npm install -g @deepseek-ai/dsh`,
     `✗ pnpm: 未找到——安装/升级需要它：  npm install -g pnpm`,
-    `✗ profile: 未安装——运行一次 \`dsh-tui\` 即可自举  (${join(emptyHome, 'profiles', 'dsh-tui')})`,
+    `✗ profile: 未安装——运行一次 \`dsh-opencode-tui\` 即可自举  (${join(emptyHome, 'profiles', 'dsh-tui')})`,
     `✗ DEEPSEEK_API_KEY: 未设置——环境变量与 DSH 凭据库中都没有 DEEPSEEK_API_KEY`,
     // 裸组合时代的根配置 ~/.dsh-tui/cordis.yml 不再恒报 ✗：profile 安装不使用
     // 它，也没有任何代码读它，缺席是常态（只有它存在时才列出）。
@@ -316,7 +316,7 @@ const cleanManifest = {
   const stub = makeStub()
   // profile 已装且与启动器同版：版本核对不产生额外输出，stderr 断言干净。
   const profHome = join(tmp, 'fb-home')
-  const pkgDir = join(profHome, 'profiles', 'dsh-tui', 'node_modules', '@deepseek-harness-tui', 'dsh-tui')
+  const pkgDir = join(profHome, 'profiles', 'dsh-tui', 'node_modules', '@chinazph666', 'dsh-opencode-tui')
   mkdirSync(pkgDir, { recursive: true })
   writeFileSync(join(pkgDir, 'package.json'), JSON.stringify({ name: PACKAGE, version: ownVersion }))
   // The stub dsh is no host the entry could load: keep DSH on `dsh --profile`.
@@ -344,19 +344,19 @@ const cleanManifest = {
     const r = runFb()
     // 判「有没有 safe 提示」必须断真正的提示串：沙箱临时目录叫 verify-safe-*，
     // 用 includes('safe') 会把任何带路径的子进程噪声当成提示（假敏感）。
-    check('fallback: exit 0 无提示', r.status === 0 && !r.stderr.includes('dsh-tui safe'), `status=${r.status}`)
+    check('fallback: exit 0 无提示', r.status === 0 && !r.stderr.includes('dsh-opencode-tui safe'), `status=${r.status}`)
   }
   {
     const r = runFb({ DSH_STUB_PROFILE_EXIT: '42' })
     check(
       'fallback: exit 42 → 保留 profileExited 诊断 + 追加 safeHint + 退出码保真',
-      r.status === 42 && r.stderr.includes('退出码 42') && r.stderr.includes('dsh-tui safe') && r.stderr.indexOf('已退出') < r.stderr.indexOf('safe'),
+      r.status === 42 && r.stderr.includes('退出码 42') && r.stderr.includes('dsh-opencode-tui safe') && r.stderr.indexOf('已退出') < r.stderr.indexOf('safe'),
       `status=${r.status}`,
     )
   }
   {
     const r = runFb({ DSH_STUB_PROFILE_EXIT: '42', DSH_TUI_LANG: 'en' })
-    check('fallback: safeHint 双语', r.stderr.includes('Run dsh-tui safe'), `status=${r.status}`)
+    check('fallback: safeHint 双语', r.stderr.includes('Run dsh-opencode-tui safe'), `status=${r.status}`)
   }
   {
     // --backend 的闭集校验在 P0 放宽成 id 语法校验（D1）：合法但没装的 id
@@ -387,7 +387,7 @@ const cleanManifest = {
     // 信号名必须是 'SIGINT'：Node 的 process.kill 不做前缀补全，裸 'INT' 直接
     // 抛 ERR_UNKNOWN_SIGNAL（实测）。
     const r = runFb({ DSH_STUB_PROFILE_SIGNAL: 'SIGINT' })
-    check('fallback: 信号透传且无 safe 提示', r.status === null && r.signal === 'SIGINT' && !r.stderr.includes('dsh-tui safe'), `signal=${r.signal}`)
+    check('fallback: 信号透传且无 safe 提示', r.status === null && r.signal === 'SIGINT' && !r.stderr.includes('dsh-opencode-tui safe'), `signal=${r.signal}`)
   }
 }
 
@@ -901,7 +901,7 @@ const cleanManifest = {
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, 'package.json'), JSON.stringify(cleanManifest))
   writeFileSync(join(dir, 'cordis.patch.yml'), [...REAL_PATCH_LAYER.split('\n').slice(0, 3), '- id: cool-plugin', '  disabled: true', ''].join('\n'))
-  mkdirSync(join(dir, 'node_modules', '@deepseek-harness-tui', 'dsh-tui'), { recursive: true })
+  mkdirSync(join(dir, 'node_modules', '@chinazph666', 'dsh-opencode-tui'), { recursive: true })
   writeFileSync(rescuePkgOf(home), JSON.stringify({ name: PACKAGE, version: ownVersion }))
   const before = snapshot(home)
   const r = run(['safe', '--rescue'], { PATH: stub.dir, DSH_STUB_STATE: stub.state, DSH_HOME: home })
@@ -920,7 +920,7 @@ const cleanManifest = {
   writeFileSync(join(dir, 'package.json'), JSON.stringify(cleanManifest))
   writeFileSync(join(dir, 'cordis.patch.yml'), REAL_PATCH_LAYER)
   writeFileSync(join(dir, 'pnpm-workspace.yaml'), REAL_WORKSPACE)
-  mkdirSync(join(dir, 'node_modules', '@deepseek-harness-tui', 'dsh-tui'), { recursive: true })
+  mkdirSync(join(dir, 'node_modules', '@chinazph666', 'dsh-opencode-tui'), { recursive: true })
   writeFileSync(rescuePkgOf(home), JSON.stringify({ name: PACKAGE, version: ownVersion }))
   const before = snapshot(home)
   const r = run(['safe', '--rescue'], { PATH: stub.dir, DSH_STUB_STATE: stub.state, DSH_HOME: home })
@@ -937,7 +937,7 @@ const cleanManifest = {
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, 'package.json'), JSON.stringify(cleanManifest))
   writeFileSync(join(dir, 'cordis.patch.yml'), '[\n]\n')
-  mkdirSync(join(dir, 'node_modules', '@deepseek-harness-tui', 'dsh-tui'), { recursive: true })
+  mkdirSync(join(dir, 'node_modules', '@chinazph666', 'dsh-opencode-tui'), { recursive: true })
   writeFileSync(rescuePkgOf(home), JSON.stringify({ name: PACKAGE, version: ownVersion }))
   const r = run(['safe', '--rescue'], { PATH: stub.dir, DSH_STUB_STATE: stub.state, DSH_HOME: home })
   check('救援: 多行空数组（[] 折行）仍算无补丁层', r.status === 0 && r.stdout.includes('救援 profile 已存在'), `status=${r.status}`)
@@ -989,7 +989,7 @@ const cleanManifest = {
     const r = run(['safe'], { DSH_HOME: invHome })
     check('清单: bundles 与 dependencies 两维度分列', r.stdout.includes('组合层') && r.stdout.includes('直接依赖'))
     // 分类断言只看「直接依赖」区段：bundles 区段里同样有 @deepseek-ai/dsh-base
-    // 与 @deepseek-harness-tui/dsh-tui，跨区段取串会假通过。
+    // 与 @chinazph666/dsh-opencode-tui，跨区段取串会假通过。
     const deps = section(r.stdout, '直接依赖（第三方为可卸载候选）：', '修复命令')
     check('清单: 直接依赖区段非空（断言限定在自己的区段里）', deps.includes(`${PACKAGE}`) && deps.includes('cool-plugin'), JSON.stringify(deps.slice(0, 80)))
     check(

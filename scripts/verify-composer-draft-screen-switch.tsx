@@ -91,7 +91,7 @@ const STAGED_IMAGE_TOKEN = '[Image #1]'
 const DASHBOARD_HINT_COLLISION = '提示：Ctrl+A 子代理面板：Enter 查看详情 · Esc 关闭'
 
 /**
- * Renderer errors (`logError` -> `process.stderr` with a `[dsh-tui]` prefix)
+ * Renderer errors (`logError` -> `process.stderr` with a `[dsh-opencode-tui]` prefix)
  * are collected instead of swallowed: an error in the scenario must fail the
  * run even when the screen happens to recover.
  *
@@ -114,7 +114,7 @@ const realStderrWrite = process.stderr.write.bind(process.stderr)
   ...rest: unknown[]
 ) => {
   const text = typeof chunk === 'string' ? chunk : String(chunk)
-  if (text.includes('[dsh-tui]')) runtimeErrors.push(text.trim())
+  if (text.includes('[dsh-opencode-tui]')) runtimeErrors.push(text.trim())
   stderrChunks.push(text)
   return (realStderrWrite as (...args: unknown[]) => unknown)(chunk, ...rest)
 }) as typeof process.stderr.write
@@ -129,7 +129,7 @@ function unexpectedStderrLines(chunks: readonly string[]): string[] {
     .map(line => line.trim())
     .filter(line =>
       line !== ''
-        && !line.includes('[dsh-tui]')
+        && !line.includes('[dsh-opencode-tui]')
         && !line.includes(WHITELISTED_STDERR),
     )
 }

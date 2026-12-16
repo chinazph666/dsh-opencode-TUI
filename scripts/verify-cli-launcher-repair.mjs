@@ -7,7 +7,7 @@ import {delimiter,dirname,join,resolve,sep} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 
 const repo=realpathSync(fileURLToPath(new URL('..',import.meta.url)))
-const name='@deepseek-harness-tui/dsh-tui'
+const name='@chinazph666/dsh-opencode-tui'
 const version=JSON.parse(readFileSync(join(repo,'package.json'),'utf8')).version
 
 if(process.argv[2]==='--child'){
@@ -53,7 +53,7 @@ if(process.argv[2]==='--child'){
  globalThis.fetch=async url=>{
   const value=String(url);urls.push(value)
   if(mode!=='latest'&&mode!=='stale-patch')throw Error('fixture offline')
-  if(value.includes('@deepseek-harness-tui/dsh-tui'))return Response.json({version,peerDependencies:{'@deepseek-ai/dsh-agent':'0.2.2-rc.2'}})
+  if(value.includes('@chinazph666/dsh-opencode-tui'))return Response.json({version,peerDependencies:{'@deepseek-ai/dsh-agent':'0.2.2-rc.2'}})
   if(value.includes('@deepseek-ai/dsh'))return Response.json({versions:{'0.2.2-rc.2':{}}})
   throw Error('unexpected fixture URL '+value)
  }

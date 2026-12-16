@@ -91,7 +91,7 @@ for (const alias of ['version', '--version', '-v']) {
 }
 {
   // 伪造已安装 profile：version 应打印 profile 版本而不是缺失标记。
-  const pkgDir = join(emptyHome, 'profiles', 'dsh-tui', 'node_modules', '@deepseek-harness-tui', 'dsh-tui')
+  const pkgDir = join(emptyHome, 'profiles', 'dsh-tui', 'node_modules', '@chinazph666', 'dsh-opencode-tui')
   mkdirSync(pkgDir, { recursive: true })
   writeFileSync(join(pkgDir, 'package.json'), '{"version":"1.2.3-stub"}')
   const r = run(['version'])
@@ -106,9 +106,9 @@ for (const alias of ['version', '--version', '-v']) {
   // 驱动，profile 里只放 stub lib，断言：控制权交给 cliUpdate、退出码
   // 透传、且没有发生委托（stub bin 不存在，委托会 delegateFailed）。
   const updateHome = join(tmp, 'update-home')
-  const pkgDir = join(updateHome, 'profiles', 'dsh-tui', 'node_modules', '@deepseek-harness-tui', 'dsh-tui')
+  const pkgDir = join(updateHome, 'profiles', 'dsh-tui', 'node_modules', '@chinazph666', 'dsh-opencode-tui')
   mkdirSync(join(pkgDir, 'lib', 'types'), { recursive: true })
-  writeFileSync(join(pkgDir, 'package.json'), '{"name":"@deepseek-harness-tui/dsh-tui","version":"9.9.9","type":"module"}')
+  writeFileSync(join(pkgDir, 'package.json'), '{"name":"@chinazph666/dsh-opencode-tui","version":"9.9.9","type":"module"}')
   writeFileSync(
     join(pkgDir, 'lib', 'types', 'update.js'),
     'export async function cliUpdate(profile) { console.log(`stub-cli-update profile=${profile}`); return 42 }\n',
@@ -167,9 +167,9 @@ for (const alias of ['version', '--version', '-v']) {
       // 显式借系统路径，否则 stub 在自己的沙箱里连目录都建不出来。
       'PATH=/usr/bin:/bin\n' +
       'if [ "$1" = "plugin" ]; then\n' +
-      '  d="$DSH_HOME/profiles/dsh-tui/node_modules/@deepseek-harness-tui/dsh-tui"\n' +
+      '  d="$DSH_HOME/profiles/dsh-tui/node_modules/@chinazph666/dsh-opencode-tui"\n' +
       '  mkdir -p "$d/lib/types"\n' +
-      '  printf \'{"name":"@deepseek-harness-tui/dsh-tui","version":"9.9.9","type":"module"}\' > "$d/package.json"\n' +
+      '  printf \'{"name":"@chinazph666/dsh-opencode-tui","version":"9.9.9","type":"module"}\' > "$d/package.json"\n' +
       '  printf \'export async function cliUpdate(profile) { console.log(`boot-cli-update profile=${profile}`); return 0 }\' > "$d/lib/types/update.js"\n' +
       'fi\nexit 0\n',
   )
@@ -206,9 +206,9 @@ for (const alias of ['version', '--version', '-v']) {
 
   // profile 已装且 cliUpdate / dsh 均可执行：help 与未知参数都不得碰它们。
   const helpHome = join(tmp, 'update-help-home')
-  const helpPkg = join(helpHome, 'profiles', 'dsh-tui', 'node_modules', '@deepseek-harness-tui', 'dsh-tui')
+  const helpPkg = join(helpHome, 'profiles', 'dsh-tui', 'node_modules', '@chinazph666', 'dsh-opencode-tui')
   mkdirSync(join(helpPkg, 'lib', 'types'), { recursive: true })
-  writeFileSync(join(helpPkg, 'package.json'), '{"name":"@deepseek-harness-tui/dsh-tui","version":"9.9.9","type":"module"}')
+  writeFileSync(join(helpPkg, 'package.json'), '{"name":"@chinazph666/dsh-opencode-tui","version":"9.9.9","type":"module"}')
   const marker = join(tmp, 'update-help-called')
   writeFileSync(
     join(helpPkg, 'lib', 'types', 'update.js'),
@@ -263,7 +263,7 @@ for (const alias of ['version', '--version', '-v']) {
   writeFileSync(
     join(unsupportedDir, 'package.json'),
     JSON.stringify({
-      name: '@deepseek-harness-tui/dsh-tui',
+      name: '@chinazph666/dsh-opencode-tui',
       version: '0.0.0-stub',
       engines: { node: '>=99' },
       type: 'module',
@@ -340,13 +340,13 @@ for (const alias of ['version', '--version', '-v']) {
   // bin/dsh-tui.js, or missing profile cordis.patch.yml) must not falsely
   // report `✓ launcher ↔ profile: aligned`.
   const syncHome = join(tmp, 'doctor-sync-home')
-  const syncProfilePkg = join(syncHome, 'profiles', 'dsh-tui', 'node_modules', '@deepseek-harness-tui', 'dsh-tui')
-  const syncLauncherPkg = join(tmp, 'doctor-sync-launcher', 'lib', 'node_modules', '@deepseek-harness-tui', 'dsh-tui')
+  const syncProfilePkg = join(syncHome, 'profiles', 'dsh-tui', 'node_modules', '@chinazph666', 'dsh-opencode-tui')
+  const syncLauncherPkg = join(tmp, 'doctor-sync-launcher', 'lib', 'node_modules', '@chinazph666', 'dsh-opencode-tui')
   mkdirSync(join(syncProfilePkg, 'bin'), { recursive: true })
   mkdirSync(join(syncLauncherPkg, 'bin'), { recursive: true })
   const ownPkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   const syncManifest = JSON.stringify({
-    name: '@deepseek-harness-tui/dsh-tui',
+    name: '@chinazph666/dsh-opencode-tui',
     version: ownVersion,
     type: 'module',
     engines: ownPkg.engines,
@@ -393,8 +393,8 @@ for (const alias of ['version', '--version', '-v']) {
     stalePatchZh.status === 0
       && stalePatchZh.stdout.includes('✗ launcher ↔ profile:')
       && stalePatchZh.stdout.includes('cordis.patch.yml')
-      && stalePatchZh.stdout.includes('dsh-tui update')
-      && stalePatchZh.stdout.includes(`npm install -g --legacy-peer-deps @deepseek-harness-tui/dsh-tui@${ownVersion}`),
+      && stalePatchZh.stdout.includes('dsh-opencode-tui update')
+      && stalePatchZh.stdout.includes(`npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui@${ownVersion}`),
     stalePatchZh.stdout,
   )
   check(
@@ -402,8 +402,8 @@ for (const alias of ['version', '--version', '-v']) {
     stalePatchEn.status === 0
       && stalePatchEn.stdout.includes('✗ launcher ↔ profile:')
       && stalePatchEn.stdout.includes('cordis.patch.yml')
-      && stalePatchEn.stdout.includes('dsh-tui update')
-      && stalePatchEn.stdout.includes(`npm install -g --legacy-peer-deps @deepseek-harness-tui/dsh-tui@${ownVersion}`)
+      && stalePatchEn.stdout.includes('dsh-opencode-tui update')
+      && stalePatchEn.stdout.includes(`npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui@${ownVersion}`)
       && !/[\u4e00-\u9fff]/.test(stalePatchEn.stdout),
     stalePatchEn.stdout,
   )
@@ -424,15 +424,15 @@ for (const alias of ['version', '--version', '-v']) {
     'doctor (#2218): 启动器较新、profile patch 较旧时指向 profile 重装且不误报 launcher',
     reverseStale.status === 0
       && reverseStale.stdout.includes('older than the launcher copy')
-      && reverseStale.stdout.includes(`dsh plugin --profile dsh-tui add @deepseek-harness-tui/dsh-tui@${ownVersion}`)
-      && !reverseStale.stdout.includes(`npm install -g --legacy-peer-deps @deepseek-harness-tui/dsh-tui@${ownVersion}`),
+      && reverseStale.stdout.includes(`dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@${ownVersion}`)
+      && !reverseStale.stdout.includes(`npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui@${ownVersion}`),
     reverseStale.stdout,
   )
   writeFileSync(join(syncProfilePkg, 'cordis.patch.yml'), currentPatchBytes)
 
   // pnpm global layouts must get a pnpm repair command (an npm reinstall does
   // not repair that installation).
-  const pnpmLauncherPkg = join(tmp, 'doctor-sync-pnpm', 'global', '5', 'node_modules', '@deepseek-harness-tui', 'dsh-tui')
+  const pnpmLauncherPkg = join(tmp, 'doctor-sync-pnpm', 'global', '5', 'node_modules', '@chinazph666', 'dsh-opencode-tui')
   mkdirSync(join(pnpmLauncherPkg, 'bin'), { recursive: true })
   writeFileSync(join(pnpmLauncherPkg, 'package.json'), syncManifest)
   writeFileSync(join(pnpmLauncherPkg, 'bin', 'dsh-tui.js'), currentBinBytes)
@@ -452,7 +452,7 @@ for (const alias of ['version', '--version', '-v']) {
     'doctor (#2218): pnpm 启动器漂移给出 pnpm 修复命令',
     pnpmDoctor.status === 0
       && pnpmDoctor.stdout.includes('✗ launcher ↔ profile:')
-      && pnpmDoctor.stdout.includes(`pnpm add -g --config.auto-install-peers=false @deepseek-harness-tui/dsh-tui@${ownVersion}`)
+      && pnpmDoctor.stdout.includes(`pnpm add -g --config.auto-install-peers=false @chinazph666/dsh-opencode-tui@${ownVersion}`)
       && !pnpmDoctor.stdout.includes('npm install -g --legacy-peer-deps'),
     pnpmDoctor.stdout,
   )
@@ -475,7 +475,7 @@ for (const alias of ['version', '--version', '-v']) {
     missingProfilePatch.status === 0
       && missingProfilePatch.stdout.includes('✗ launcher ↔ profile:')
       && missingProfilePatch.stdout.includes('cordis.patch.yml')
-      && missingProfilePatch.stdout.includes(`dsh plugin --profile dsh-tui add @deepseek-harness-tui/dsh-tui@${ownVersion}`)
+      && missingProfilePatch.stdout.includes(`dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@${ownVersion}`)
       && !/[\u4e00-\u9fff]/.test(missingProfilePatch.stdout),
     missingProfilePatch.stdout,
   )
@@ -487,10 +487,10 @@ for (const alias of ['version', '--version', '-v']) {
   // 编译产物。entry.js 会先装宿主解析（冷 profile 的框架包解析）；旧 profile
   // 只有 cli.js，它必须继续可用——升级启动器不等于要求先更新 profile。
   const migrateHome = join(tmp, 'migrate-home')
-  const pkgDir = join(migrateHome, 'profiles', 'dsh-tui', 'node_modules', '@deepseek-harness-tui', 'dsh-tui')
+  const pkgDir = join(migrateHome, 'profiles', 'dsh-tui', 'node_modules', '@chinazph666', 'dsh-opencode-tui')
   const migrateLib = join(pkgDir, 'lib', 'types', 'dsh-adapter', 'migrate')
   mkdirSync(migrateLib, { recursive: true })
-  writeFileSync(join(pkgDir, 'package.json'), '{"name":"@deepseek-harness-tui/dsh-tui","version":"9.9.9","type":"module"}')
+  writeFileSync(join(pkgDir, 'package.json'), '{"name":"@chinazph666/dsh-opencode-tui","version":"9.9.9","type":"module"}')
   writeFileSync(
     join(migrateLib, 'cli.js'),
     'export async function cliMigrate(argv) { console.log(`stub-cli-migrate ${argv.join(",")}`); return 7 }\n',
@@ -512,7 +512,7 @@ for (const alias of ['version', '--version', '-v']) {
     `status=${withEntry.status}`,
   )
   // 入口存在但加载失败：是依赖/运行问题而不是产物缺失——给净化后的具体原因、
-  // 退出 1，且不再指向 `dsh-tui update`。
+  // 退出 1，且不再指向 `dsh-opencode-tui update`。
   writeFileSync(join(migrateLib, 'entry.js'), 'throw new Error("stub entry load failure")\n')
   const broken = run(['migrate'], { DSH_HOME: migrateHome })
   check(
@@ -520,7 +520,7 @@ for (const alias of ['version', '--version', '-v']) {
     broken.status === 1
       && broken.stderr.includes('无法运行')
       && broken.stderr.includes('stub entry load failure')
-      && !broken.stderr.includes('dsh-tui update'),
+      && !broken.stderr.includes('dsh-opencode-tui update'),
     `status=${broken.status}`,
   )
 }
@@ -552,13 +552,13 @@ for (const alias of ['version', '--version', '-v']) {
 // --- update 子命令：本次 argv 优先于继承的启动器标记 -------------------------
 {
   // A `!` shell spawned from another install's TUI carries that session's
-  // DSH_TUI_LAUNCHER_*; `dsh-tui update` must pin them to its own argv/version
+  // DSH_TUI_LAUNCHER_*; `dsh-opencode-tui update` must pin them to its own argv/version
   // before cliUpdate runs, or alignGlobalLauncher() rewrites the other install.
   const updateHome = join(tmp, 'update-home')
-  const updatePkg = join(updateHome, 'profiles', 'dsh-tui', 'node_modules', '@deepseek-harness-tui', 'dsh-tui')
+  const updatePkg = join(updateHome, 'profiles', 'dsh-tui', 'node_modules', '@chinazph666', 'dsh-opencode-tui')
   mkdirSync(join(updatePkg, 'lib', 'types'), { recursive: true })
   writeFileSync(join(updatePkg, 'package.json'), JSON.stringify({
-    name: '@deepseek-harness-tui/dsh-tui',
+    name: '@chinazph666/dsh-opencode-tui',
     version: '0.0.1',
     type: 'module',
   }))

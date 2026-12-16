@@ -57,7 +57,7 @@ export function pickSplashEgg(now: Date = new Date()): SplashEgg | null {
 }
 
 /** 求 star 标语指向的仓库。 */
-export const SPLASH_STAR_URL = 'https://github.com/ccch1mneyyy/dsh-TUI'
+export const SPLASH_STAR_URL = 'https://github.com/chinazph666/dsh-opencode-TUI'
 
 /** 链接显示文本（比裸 URL 短，整行还能按鲸鱼居中）。 */
 const SPLASH_STAR_LABEL = 'Star'

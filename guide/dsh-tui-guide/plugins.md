@@ -45,8 +45,8 @@
   `build,ci;git;pet` 三组即三槽，**列进名单的字段跟随所在组**（覆盖插件声明的槽）。
   用户把名单固定后，之后新注册的字段默认不出现，直到用户勾选。契约、规则表与
   示例见[准入与开发指南](../tui-profile/docs/plugin-admission-and-development.md)接缝十一「底栏字段」。
-- `@deepseek-harness-tui/dsh-tui/api`（纯类型入口）为实验性公开面。
-- **preset 内的行（实验性，接缝七）**：bundle 用 `@deepseek-harness-tui/dsh-tui/preset-patch`
+- `@chinazph666/dsh-opencode-tui/api`（纯类型入口）为实验性公开面。
+- **preset 内的行（实验性，接缝七）**：bundle 用 `@chinazph666/dsh-opencode-tui/preset-patch`
   行改 dsh-TUI 注册的 preset 里某一行的 `config`（例如关掉 `standard` 的
   `compaction-basic` 自动压缩），写法见[准入与开发指南](../tui-profile/docs/plugin-admission-and-development.md)接缝七。
 - **侧栏 Panel（实验性，§18）**：`ctx.tuiPanels.register({ apiVersion: 1,
@@ -56,7 +56,7 @@
   （`compact`，1–3 行紧凑呈现）两个渲染槽中，**本阶段 compact 仅校验
   descriptor、尚不挂载渲染**；`sendToChat` 需要 `panels.chat.attach`
   授权（后续版本），当前恒返回 `false` 并提示一次。类型见
-  `@deepseek-harness-tui/dsh-tui/panels` 与 `./api`。
+  `@chinazph666/dsh-opencode-tui/panels` 与 `./api`。
   面板正文可用 `ui.Markdown` / `ui.CodeBlock`（实验性，收窄包装）：前者收一段
   markdown 字符串，后者收原始代码与可选语言标签（围栏长度、语言标签清洗与
   语法高亮由宿主负责）。`ui.Markdown` 与聊天正文同一口径：宿主会先剥离
@@ -77,9 +77,9 @@
   单独一个 AbortSignal：继续打字即 abort 上一次，单次预算 300ms，超时/抛错只丢
   它自己那份；每提供方每次 ≤50 行，每插件 ≤4 个、全局 ≤16 个；`register` 遇
   非法输入或超额直接抛错，dispose 随 activation 回收。类型见
-  `@deepseek-harness-tui/dsh-tui/extensions` 与 `./api`，规则表见
+  `@chinazph666/dsh-opencode-tui/extensions` 与 `./api`，规则表见
   [准入与开发指南](../tui-profile/docs/plugin-admission-and-development.md)接缝十五。
-- `@deepseek-harness-tui/dsh-tui/test-utils` 子路径与
+- `@chinazph666/dsh-opencode-tui/test-utils` 子路径与
   `ctx.tuiPluginHost.grants.corrupt` 已随 adapter 分层重构（#705）移除。
 - **后端贡献族（`tui.dsh/v1alpha1` `Backend`，接缝十四）的公开面已随第一版 apiVersion 冻结**：类型面
   （`BackendSpec`、`validateBackendSpec`、`backendAdmission`）与 conformance
@@ -100,7 +100,7 @@
   版本不兼容可登记 **精确版本豁免**；登记期间取消会等待当前写入、停止后续登记和重试，
   已写入的豁免保留。**已知缺口**：provenance 只留了「一票否决」的缝、
   没有任何在线校验（宿主服务不暴露这类 API；条款与六档 evidence 的写法见
-  [准入与开发指南](https://github.com/ccch1mneyyy/dsh-TUI/blob/main/tui-profile/docs/plugin-admission-and-development.md)的「供应链证据与
+  [准入与开发指南](https://github.com/chinazph666/dsh-opencode-TUI/blob/main/tui-profile/docs/plugin-admission-and-development.md)的「供应链证据与
   provenance」）；服务缺席时由转录给出 CLI 命令与原因
   （不弹面板：没有可驱动的流程），**不在 TUI 内代跑 `dsh plugin`**。
 - **生命周期动作已在终端里可用（C-5）**：`/plugin remove <bundle>`、`/plugin enable

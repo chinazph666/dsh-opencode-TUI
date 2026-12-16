@@ -4,7 +4,7 @@
 
 ## Windows 首次使用
 
-1. 打开 [Releases](https://github.com/ccch1mneyyy/dsh-TUI/releases)，从同一版本的附件下载。优先选 `dsh-tui-setup-win-x64.exe`：双击安装，完成页启动，无需预装 Node、pnpm 或 DSH。
+1. 打开 [Releases](https://github.com/chinazph666/dsh-opencode-TUI/releases)，从同一版本的附件下载。优先选 `dsh-tui-setup-win-x64.exe`：双击安装，完成页启动，无需预装 Node、pnpm 或 DSH。
 2. 如果该版本还没有 EXE，下载 `dsh-tui-setup.zip`，右键“全部解压”，再双击文件夹里的 `install.bat`。这是联网安装：缺少 Node.js 时，脚本会尝试通过 `winget` 安装；如果没有 `winget`，需先手动安装 [Node.js](https://nodejs.org/zh-cn)。当前官方 DSH CLI（npm `latest`）需要 Node.js `^24.22.3 || >=26.13.1`；已有版本不满足时，需升级后重跑。不要直接在压缩包预览窗口里运行。
 3. 脚本安装时可粘贴 DeepSeek API Key（输入隐藏，保存后本次启动即可使用），也可直接回车跳过。安装完成按 Enter 启动，输入 N 则稍后再开。
 4. 进入界面后，用 `/provider` 添加模型提供方，或 `/login` 登录支持的账号，再用 `/model` 选择可用模型。输入“你好，请简单介绍一下你能做什么”，收到回复后即完成第一次使用。登录与模型请求需要网络和相应账号。
@@ -48,13 +48,13 @@ $env:DEEPSEEK_API_KEY = 'your-key'
 
 ```sh
 # 官方 CLI + 本插件
-npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui
+npm install -g @deepseek-ai/dsh @chinazph666/dsh-opencode-tui
 
 # pnpm 未安装时任选一种方式（首次启动自动初始化 profile 时需要）
 npm install -g pnpm
 # 或：corepack enable pnpm
 
-# 启动：首次运行自动执行 dsh plugin --profile dsh-tui add @deepseek-harness-tui/dsh-tui@<版本>
+# 启动：首次运行自动执行 dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@<版本>
 dsh-tui
 ```
 
@@ -67,7 +67,7 @@ npm install -g @deepseek-ai/dsh
 npm install -g pnpm
 # 或：corepack enable pnpm
 
-dsh plugin --profile dsh-tui add @deepseek-harness-tui/dsh-tui
+dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui
 dsh --profile dsh-tui   # 或 dsh-tui
 ```
 
@@ -87,11 +87,11 @@ sh install.sh
 - 环境变量前缀为 `CC_TUI_*`/`DSH_CC_*`。
 - 数据目录为 `~/.dsh-cc`。
 
-新版本统一为组织包 `@deepseek-harness-tui/dsh-tui` 与 `dsh-tui` profile。
+新版本统一为组织包 `@chinazph666/dsh-opencode-tui` 与 `dsh-tui` profile。
 执行以下命令创建新 profile：
 
 ```sh
-dsh plugin --profile dsh-tui add @deepseek-harness-tui/dsh-tui
+dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui
 dsh --profile dsh-tui
 ```
 
@@ -106,19 +106,19 @@ dsh --profile dsh-tui
 
 ## 安装命令做了什么
 
-首次执行 `dsh plugin --profile dsh-tui add @deepseek-harness-tui/dsh-tui` 时，
+首次执行 `dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui` 时，
 官方 CLI 会：
 
 1. 在 `$DSH_HOME/profiles/dsh-tui/` 初始化 profile。未设置 `DSH_HOME` 时，
    默认根目录通常是 `~/.dsh`。
 2. 让 profile 的第一层 bundle 使用 `@deepseek-ai/dsh-base`。
-3. 在 profile 内通过 pnpm 安装 `@deepseek-harness-tui/dsh-tui`。
+3. 在 profile 内通过 pnpm 安装 `@chinazph666/dsh-opencode-tui`。
 4. 读取包内 `dsh.bundle.patch` 元数据，将 `cordis.patch.yml` 追加为组合层。
 
 启动时的主要顺序是：
 
 ```text
-dsh-base -> 其他 bundle -> @deepseek-harness-tui/dsh-tui patch -> 用户 profile patch
+dsh-base -> 其他 bundle -> @chinazph666/dsh-opencode-tui patch -> 用户 profile patch
 ```
 
 - base 提供 Agent、模型、会话、文件、Shell、策略和注册表等服务。
@@ -191,10 +191,10 @@ dsh 意外结束时，安全模式提供只读的环境诊断、profile 插件�
 - **非交互**：`dsh-tui safe --rescue` 跑同一套门禁与创建/复用，只报结论
   （就绪退出 0，拒绝退出 1）。
 - **旧全局启动器**：profile 副本不可读或过旧时，先升级：
-  `npm install -g --legacy-peer-deps @deepseek-harness-tui/dsh-tui@<版本>`。
+  `npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui@<版本>`。
 - **修复命令需自行执行**（安全模式只列出）：
   - `dsh plugin --profile dsh-tui remove <第三方插件>` 逐个移除可疑插件；
-  - `dsh plugin --profile dsh-tui add @deepseek-harness-tui/dsh-tui@<版本>`
+  - `dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@<版本>`
     重装对齐；
   - `dsh-tui doctor` 环境诊断。
 
@@ -220,7 +220,7 @@ dsh 意外结束时，安全模式提供只读的环境诊断、profile 插件�
 对齐到三层并校验；TUI 内的 `/update` 校验后自动重启并恢复会话，`dsh-tui update`
 只对齐、不进入 TUI、不重启：
 
-1. **Profile 里的 TUI**：`dsh plugin --profile dsh-tui update @deepseek-harness-tui/dsh-tui@<version>`。
+1. **Profile 里的 TUI**：`dsh plugin --profile dsh-tui update @chinazph666/dsh-opencode-tui@<version>`。
 2. **全局 `dsh` 引擎**：目标版本 = 目标 TUI 的 `dsh-app-boot` peer 范围里
    registry 上已发布的最高版本；用检测到的包管理器装进**同一个全局前缀**
    （npm `--prefix` / `pnpm add -g`）。pnpm 只在能证明「所属安装组只含 `dsh`」时
@@ -282,16 +282,16 @@ pnpm 轮换全局安装组后，直接 DSH 启动路径会重新解析并探测�
 
 ```sh
 # 只对齐 TUI
-dsh plugin --profile dsh-tui add @deepseek-harness-tui/dsh-tui@latest
+dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@latest
 # 对齐引擎（Node 不满足 ^24.22.3 || >=26.13.1 时改装仍受支持的 0.2.2-rc.5）
 npm install -g @deepseek-ai/dsh@0.3.0-rc.2
 # 或（pnpm 全局布局；先确认 dsh 所在全局组只有它自己，
 # 否则单包安装会替换整组并移除同组其他命令）
 pnpm add -g @deepseek-ai/dsh@0.3.0-rc.2
 # 对齐全局启动器
-npm install -g --legacy-peer-deps @deepseek-harness-tui/dsh-tui@latest
+npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui@latest
 # 或（确认 pnpm 全局组内只有本包时；刚发布的版本见下面「pnpm 延迟」一条）
-pnpm add -g --config.auto-install-peers=false @deepseek-harness-tui/dsh-tui@latest
+pnpm add -g --config.auto-install-peers=false @chinazph666/dsh-opencode-tui@latest
 ```
 
 通过全局 `dsh-tui` 命令启动时，Launcher 会在 `/update` 成功后自动对齐，且只操作
@@ -319,7 +319,7 @@ pnpm 11+ 把一起安装的包隔离成组；重建多成员组可能丢失其�
   （如 `^0.1.4`）就地解析，可能停留在旧的主线上——这是"重复执行安装命令
   但版本没变"的常见原因。
 - 修复"版本不一致"时，优先使用拒绝/失败文案里的**精确版本**命令（例如
-  `npm install -g @deepseek-harness-tui/dsh-tui@0.8.3`）；日常主动升级才
+  `npm install -g @chinazph666/dsh-opencode-tui@0.8.3`）；日常主动升级才
   使用 `@latest`——`@latest` 可能比 profile 里的版本更新，装上反而继续不一致。
 - pnpm 11+ 的全局安装是分组的：单包 `pnpm add -g` 会替换整组并移除同组其他
   工具。`/update` 不会重建多成员组；只按直接版本重装全部成员也可能丢失其
@@ -394,7 +394,7 @@ $DSH_HOME/profiles/dsh-tui/cordis.patch.yml
 ## 从源码开发
 
 ```sh
-git clone --recurse-submodules https://github.com/ccch1mneyyy/dsh-TUI.git
+git clone --recurse-submodules https://github.com/chinazph666/dsh-opencode-TUI.git
 cd dsh-TUI
 pnpm install --frozen-lockfile
 pnpm build
@@ -478,7 +478,7 @@ node --import tsx/esm scripts/repro-toolcards.tsx
 
 ### Git URL 安装报错
 
-Git URL（如 `https://github.com/ccch1mneyyy/dsh-TUI`）安装不受支持，报以下错误码：
+Git URL（如 `https://github.com/chinazph666/dsh-opencode-TUI`）安装不受支持，报以下错误码：
 
 - `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`
 - `ERR_PNPM_WORKSPACE_PKG_NOT_FOUND`
@@ -493,7 +493,7 @@ Git URL（如 `https://github.com/ccch1mneyyy/dsh-TUI`）安装不受支持，�
 请安装 registry 包：
 
 ```sh
-dsh plugin --profile dsh-tui add @deepseek-harness-tui/dsh-tui
+dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui
 ```
 
 ### `dsh-tui requires an interactive terminal`
@@ -520,7 +520,7 @@ loader 可解析的位置，模块解析失败导致整棵插件树被回收，T
 
 ```sh
 npm install -g pnpm@latest
-dsh plugin --profile dsh-tui add @deepseek-harness-tui/dsh-tui@latest
+dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@latest
 ```
 
 ### 模型启动失败或提示没有凭证

@@ -71,7 +71,7 @@ const originalEntry = process.argv[1]
 const tuiVersion = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
 globalThis.fetch = async url => {
   const path = String(url)
-  if (path.endsWith('/@deepseek-harness-tui/dsh-tui/latest')) return Response.json({ version: tuiVersion })
+  if (path.endsWith('/@chinazph666/dsh-opencode-tui/latest')) return Response.json({ version: tuiVersion })
   if (path.endsWith('/@deepseek-ai/dsh')) return Response.json({ versions: { '0.2.2-rc.2': {}, '0.2.2-rc.3': {} } })
   return new Response(null, { status: 404 })
 }

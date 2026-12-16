@@ -2,14 +2,14 @@
 
 [文档索引](README.md) · [English](contributing.en.md)
 
-感谢你考虑为 dsh-TUI 做贡献！本文档是 `@deepseek-harness-tui/dsh-tui` 的共享开发
+感谢你考虑为 dsh-TUI 做贡献！本文档是 `@chinazph666/dsh-opencode-tui` 的共享开发
 契约，适用于在本仓库工作的所有人与编码 Agent。
 
 ## 如何贡献
 
 - **报告 bug**：用 bug 表单提交 issue，填写版本、终端环境与最短复现步骤。
   报告不预留实现，也不授权开 PR。
-- **提功能建议**：发到 [Discussions Ideas](https://github.com/ccch1mneyyy/dsh-TUI/discussions/new?category=ideas)。
+- **提功能建议**：发到 [Discussions Ideas](https://github.com/chinazph666/dsh-opencode-TUI/discussions/new?category=ideas)。
   - Issues 不接受功能请求。
   - 维护者认可后开 issue 跟踪实现，由该 issue 的 assignee 负责。
   - **拿到认可前不要开始写代码**。被否的提案里已有 OAuth、`/cost`、
@@ -83,10 +83,10 @@ draft、只跑一次 CI 就关，`pr-gate` 与 `issue-link` 都按机器人放�
 
 ## 范围（Scope）
 
-本文件适用于整个仓库。它是 `@deepseek-harness-tui/dsh-tui` 的共享开发契约，
+本文件适用于整个仓库。它是 `@chinazph666/dsh-opencode-tui` 的共享开发契约，
 适用于在本仓库工作的所有人与编码 Agent。
 
-`@deepseek-harness-tui/dsh-tui` 是单包、纯 ESM 的 TypeScript 项目：
+`@chinazph666/dsh-opencode-tui` 是单包、纯 ESM 的 TypeScript 项目：
 为 DeepSeek Harness 提供 React 终端 UI 前门（通过 Cordis 挂载）。
 
 - 包内拥有 TUI、本地命令面以及 Ink/Yoga 渲染器。

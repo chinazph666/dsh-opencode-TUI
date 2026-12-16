@@ -1,73 +1,86 @@
 <p align="center">
-  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="docs/README.md">文档索引</a> · <a href="https://github.com/ccch1mneyyy/dsh-TUI/releases">下载安装</a>
+  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="docs/README.md">文档索引</a> · <a href="https://github.com/chinazph666/dsh-opencode-TUI/releases">Releases</a>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/hero-zh-dark.webp">
-    <img src="docs/assets/readme/hero-zh-light.webp" alt="dsh-TUI：让 DeepSeek Harness 在终端里更好用" width="100%">
+    <img src="docs/assets/readme/hero-zh-light.webp" alt="dsh-opencode-tui：为 DeepSeek Harness 提供 OpenCode 风格的终端交互体验" width="100%">
   </picture>
 </p>
 
-<p align="center">
-  <a href="https://www.npmjs.com/package/@deepseek-harness-tui/dsh-tui"><img alt="npm" src="https://img.shields.io/npm/v/@deepseek-harness-tui/dsh-tui?style=flat-square&color=4b6fff&labelColor=263146"></a>
-  <a href="https://github.com/ccch1mneyyy/dsh-TUI/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ccch1mneyyy/dsh-TUI/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-4b6fff?style=flat-square&labelColor=263146"></a>
-  <a href="https://github.com/ccch1mneyyy/dsh-TUI/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ccch1mneyyy/dsh-TUI?style=flat-square&color=4b6fff&labelColor=263146"></a>
-  <a href="https://www.npmjs.com/package/@deepseek-harness-tui/dsh-tui"><img alt="npm downloads" src="https://img.shields.io/npm/dm/@deepseek-harness-tui/dsh-tui?style=flat-square&color=4b6fff&labelColor=263146"></a>
-  <img alt="官方收录" src="https://img.shields.io/badge/DeepSeek%20Harness%20官方公众号-收录-4b6fff?style=flat-square&labelColor=263146">
-</p>
+# dsh-opencode-tui
 
-## 快速开始
+`dsh-opencode-tui` 是基于 [dsh-TUI](https://github.com/ccch1mneyyy/dsh-TUI) 的个人 fork，目标是为 **DeepSeek Harness (DSH)** 提供 **OpenCode 风格的 TUI 交互体验**：在终端里完成对话、会话管理、模型与内核切换、审批、设置和插件管理，同时保持与 DSH profile 插件机制兼容。
 
-- **Windows 一键安装（x64）**：从 [Releases](https://github.com/ccch1mneyyy/dsh-TUI/releases) 下载 `dsh-tui-setup-win-x64.exe` 双击运行——免管理员、全离线，内置 Node 与 DSH。
-- **命令行安装**（当前 DSH 需 Node `^24.22.3 || >=26.13.1`，pnpm ≥10）：
+- 包名：`@chinazph666/dsh-opencode-tui`
+- 主命令：`dsh-opencode-tui`（兼容别名：`dsh-tui`、`dst`）
+- Profile：`dsh-tui`
+- 数据目录与环境变量：`~/.dsh-tui`、`DSH_TUI_*`（与上游保持一致）
+
+## 从源码构建与安装
+
+前置条件：Node.js `^24.22.3 || >=26.13.1`、pnpm ≥ 10、已安装官方 `dsh` CLI。
 
 ```sh
-npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui
-dsh-tui   # 或短别名 dst
+git clone --recurse-submodules https://github.com/chinazph666/dsh-opencode-TUI.git
+cd dsh-opencode-TUI
+pnpm install --frozen-lockfile
+pnpm build
+npm pack --ignore-scripts --pack-destination dist
+TARBALL="$(pwd)/$(ls dist/*.tgz | tail -1)"
+
+# 安装到 profile（profile 名保持 dsh-tui）
+dsh plugin --profile dsh-tui add "$TARBALL"
+
+# 安装全局启动器（提供 dsh-opencode-tui / dsh-tui / dst）
+npm install -g --legacy-peer-deps "$TARBALL"
 ```
 
-启动后通过 `/auth`、`/provider` 登录账号（或配置 `DEEPSEEK_API_KEY`），有更新时输入 `/update` 一键对齐整套版本。详见 [安装与快速开始](docs/getting-started.md)。
+启动：
+
+```sh
+dsh-opencode-tui        # 主命令
+# 兼容别名：dsh-tui / dst
+# 等价手工方式：dsh --profile dsh-tui
+```
+
+启动后可通过 `/auth`、`/provider` 登录账号，或配置 `DEEPSEEK_API_KEY`。
 
 > **Windows 安全提示**：Windows 默认 profile 策略为 `danger-full-access` 且免审批，操作敏感凭证或不可信仓库前请先收紧权限。详见 [权限与安全边界](docs/architecture.md#权限与安全边界)。
 
-<br>
+## 功能特性
 
-<h3 align="center">分屏工作台、分栏 Diff 与 Agent Teams</h3>
+### 分屏工作台、分栏 Diff 与 Agent Teams
 
-<p align="center">流式思考、双栏代码对比、<code>Ctrl+B</code> 可调宽侧栏（9 个内置面板，开启 DSH timeline 插件后另有任务时间线）、时间轴跳转、分段上下文条与实时 TPS 仪表，全部原生渲染在终端里。</p>
+流式思考、双栏代码对比、`Ctrl+B` 可调宽侧栏（9 个内置面板，开启 DSH timeline 插件后另有任务时间线）、时间轴跳转、分段上下文条与实时 TPS 仪表，全部原生渲染在终端里。
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/f-workspace-zh-dark.webp">
-    <img src="docs/assets/readme/f-workspace-zh-light.webp" alt="dsh-TUI 实机渲染分屏工作台：像素鲸鱼、流式思考、分栏 Diff、Agent Team 侧栏与状态栏" width="100%">
+    <img src="docs/assets/readme/f-workspace-zh-light.webp" alt="dsh-opencode-tui 分屏工作台：像素鲸鱼、流式思考、分栏 Diff、Agent Team 侧栏与状态栏" width="100%">
   </picture>
 </p>
 
-<br>
+### 一套终端界面，驱动三大编程内核
 
-<h3 align="center">一套终端界面，驱动三大编程内核</h3>
-
-<p align="center"><code>/kernel</code> 随时切换 <strong>DSH</strong>、<strong>Claude</strong> 与 <strong>Codex</strong>，自带专属品牌主题与像素陪伴；<code>dsh-tui migrate</code> 只读无损导入多代理历史会话。</p>
+`/kernel` 可在 **DSH**、**Claude** 与 **Codex** 之间切换；`dsh-opencode-tui migrate` 可只读导入其他代理的历史会话。
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/f-kernels-zh-dark.webp">
-    <img src="docs/assets/readme/f-kernels-zh-light.webp" alt="dsh-TUI 三大内核实机渲染：DeepSeek 雾蓝、Claude 陶土橙、Codex 薰衣草紫与启动落地页" width="100%">
+    <img src="docs/assets/readme/f-kernels-zh-light.webp" alt="dsh-opencode-tui 三大内核实机渲染：DeepSeek 雾蓝、Claude 陶土橙、Codex 薰衣草紫与启动落地页" width="100%">
   </picture>
 </p>
 
-<br>
+### 两族六套主题：雾蓝与樱
 
-<h3 align="center">两族六套主题：雾蓝与樱</h3>
-
-<p align="center"><code>/theme</code> 打开带实时预览的选择器。两族各有浅色、深色和 16 色 ANSI 回退，<code>auto</code> 跟随终端背景；在 <code>~/.dsh-tui/themes/</code> 放 JSON 文件即可自定义。</p>
+`/theme` 打开带实时预览的选择器。两族各有浅色、深色和 16 色 ANSI 回退，`auto` 跟随终端背景；在 `~/.dsh-tui/themes/` 放 JSON 文件即可自定义。
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/f-themes-zh-dark.webp">
-    <img src="docs/assets/readme/f-themes-zh-light.webp" alt="dsh-TUI 樱族主题示意：后面是 pink-day，前面是 pink-night" width="100%">
+    <img src="docs/assets/readme/f-themes-zh-light.webp" alt="dsh-opencode-tui 樱族主题示意：pink-day 与 pink-night" width="100%">
   </picture>
 </p>
 
@@ -75,15 +88,14 @@ dsh-tui   # 或短别名 dst
   <sub>详见：<a href="docs/claude-backend.md">Claude 后端</a> · <a href="docs/codex-backend.md">Codex 原生后端</a> · <a href="docs/migrate.md">会话迁移</a> · <a href="docs/agent-teams-design.md">Agent Teams</a> · <a href="docs/themes.md">主题系统</a></sub>
 </p>
 
-<br>
-
 ## 常用入口
 
 | 入口 | 作用 |
 | --- | --- |
-| `dsh-tui` / `dst` · `dst -p "任务"` | 启动 TUI · 无界面自动化 CLI（[自动化 CLI](docs/cli.md)） |
-| `dsh-tui update` · `doctor` · `safe` | 一键对齐版本 · 环境体检 · 只读诊断与救援 profile |
-| `dsh-tui migrate [agent]` | 只读导入 Claude Code / Codex / OMP / zcode / Grok Build 对话 |
+| `dsh-opencode-tui` · `dst` · `dsh-tui` | 启动 TUI（兼容别名与主命令等价） |
+| `dst -p "任务"` · `dsh-opencode-tui cli <命令>` | 无界面自动化 CLI（[自动化 CLI](docs/cli.md)） |
+| `dsh-opencode-tui update` · `doctor` · `safe` | 一键对齐版本 · 环境体检 · 只读诊断与救援 profile |
+| `dsh-opencode-tui migrate [agent]` | 只读导入 Claude Code / Codex / OMP / zcode / Grok Build 对话 |
 | `/model` `/kernel` `/resume` `/team` `/settings` | 模型与推理强度 · 切内核 · 统一会话管理 · Agent Teams · 设置 |
 | `Ctrl+B` · `Ctrl+O` · `Ctrl+R` · `Esc×2` · `?` | 侧栏面板 · 展开详情 · 项目历史搜索 · 时间回溯 · 全部快捷键 |
 
@@ -91,7 +103,7 @@ dsh-tui   # 或短别名 dst
 
 ## 插件生态
 
-在 TUI 内直接安装与管理扩展（社区目录 [dsh-tui-ecosystem](https://github.com/dsh-tui-ecosystem)，开发见 [插件速览](docs/plugins.md) 与 [准入与开发指南](tui-profile/docs/plugin-admission-and-development.md)）：
+在 TUI 内直接安装与管理扩展（开发见 [插件速览](docs/plugins.md) 与 [准入与开发指南](tui-profile/docs/plugin-admission-and-development.md)）：
 
 ```sh
 /plugin install /path/to/repo
@@ -108,56 +120,8 @@ dsh-tui   # 或短别名 dst
 | 多内核与 CLI | [Claude 后端](docs/claude-backend.md) · [Codex 后端](docs/codex-backend.md) · [自动化 CLI](docs/cli.md) |
 | 架构与参与 | [架构与限制](docs/architecture.md) · [贡献指南](docs/contributing.md) · [路线图](docs/roadmap.md) · [全量文档索引](docs/README.md) |
 
-## 官方收录
+## 来源与许可
 
-**DeepSeek Harness 官方负责人**推荐的首个社区插件，获官方公众号推文收录、入选 [dshfind](https://dshfind.com/ccch1mneyyy/dsh-TUI) 插件目录，并登上 [GitHub Trending](https://trendshift.io/repositories/146168) 日榜 #7（TypeScript）。
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center" valign="middle" width="50%">
-        <img src="screenshots/wechat-official.png" alt="DeepSeek Harness 官方公众号推文收录 dsh-TUI" width="440">
-      </td>
-      <td align="center" valign="middle" width="50%">
-        <a href="https://dshfind.com/ccch1mneyyy/dsh-TUI"><img src="https://dshfind.com/api/card/ccch1mneyyy/dsh-TUI?lang=zh" alt="dsh-TUI on dshfind" width="380"></a>
-        <br><br>
-        <a href="https://trendshift.io/repositories/146168" title="GitHub Trending 日榜 #7 · TypeScript"><img alt="Trendshift" src="https://trendshift.io/api/badge/trendshift/repositories/146168/daily?language=TypeScript"></a>
-      </td>
-    </tr>
-  </table>
-</div>
-
-## 社区与致谢
-
-- 欢迎加入生态组织 [dsh-tui-ecosystem](https://github.com/dsh-tui-ecosystem) 与交流群（参与前请阅 [行为准则](CODE_OF_CONDUCT.md)）；周边项目见 [友情链接](docs/links.md)。
-- 像素鲸鱼 22 帧手绘原图与闲置动画移植自 [@lhh010](https://github.com/lhh010) 的 **[dsh-ui-whale](https://github.com/lhh010/dsh-ui-whale)**（BSD-3-Clause），感谢作者与灵感 🐋💜
-
-| 微信交流 4 群（7 天更新，失效请走 QQ 群） | QQ 交流群（572549239） |
-| :---: | :---: |
-| <img src="screenshots/wechat-group.jpg" alt="dsh-TUI 社区交流 4 群微信群二维码" width="170"> | <img src="screenshots/qq-group.png" alt="dsh-TUI 社区交流群 QQ 群二维码" width="170"> |
-
-## 维护团队与贡献者
-
-<table>
-  <tbody>
-    <tr>
-      <td align="center" width="150"><a href="https://github.com/ccch1mneyyy"><img src="https://github.com/ccch1mneyyy.png?size=160" width="84" height="84" alt="ccch1mneyyy"></a><br><a href="https://github.com/ccch1mneyyy"><b>ccch1mneyyy</b></a><br><sub>核心开发与维护</sub></td>
-      <td align="center" width="150"><a href="https://github.com/CikeSeven"><img src="https://github.com/CikeSeven.png?size=160" width="84" height="84" alt="CikeSeven"></a><br><a href="https://github.com/CikeSeven"><b>CikeSeven / 柒月</b></a><br><sub>性能与稳定性</sub></td>
-      <td align="center" width="150"><a href="https://github.com/T-Auto"><img src="https://github.com/T-Auto.png?size=160" width="84" height="84" alt="T-Auto"></a><br><a href="https://github.com/T-Auto"><b>T-Auto / 风雪</b></a><br><sub>架构与生态适配</sub></td>
-      <td align="center" width="150"><a href="https://github.com/AdamPlatin123"><img src="https://github.com/AdamPlatin123.png?size=160" width="84" height="84" alt="AdamPlatin123"></a><br><a href="https://github.com/AdamPlatin123"><b>AdamPlatin123</b></a><br><sub>安全与交互体验</sub></td>
-      <td align="center" width="150"><a href="https://github.com/Nagi-ovo"><img src="https://github.com/Nagi-ovo.png?size=160" width="84" height="84" alt="Nagi-ovo"></a><br><a href="https://github.com/Nagi-ovo"><b>Nagi-ovo</b></a><br><sub>测试基建与终端渲染</sub></td>
-    </tr>
-  </tbody>
-</table>
-
-<sub>※ 排名不分先后</sub>
-
-[![Contributors](https://contrib.rocks/image?repo=ccch1mneyyy/dsh-TUI)](https://github.com/ccch1mneyyy/dsh-TUI)
-
-<!-- star-history:start -->
-[![Star History](https://raw.githubusercontent.com/ccch1mneyyy/dsh-TUI/bot-star-history/assets/star-history/star-history.png)](https://star-history.com/#ccch1mneyyy/dsh-TUI&Date)
-<!-- star-history:end -->
-
-## License
-
-[MIT](LICENSE)
+- 本项目 fork 自 [ccch1mneyyy/dsh-TUI](https://github.com/ccch1mneyyy/dsh-TUI)，感谢上游作者与贡献者。
+- 像素鲸鱼 22 帧手绘原图与闲置动画移植自 [@lhh010](https://github.com/lhh010) 的 [dsh-ui-whale](https://github.com/lhh010/dsh-ui-whale)（BSD-3-Clause）。
+- 本项目使用 [MIT License](LICENSE)，第三方组件许可见 [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES)。

@@ -14,7 +14,7 @@ import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import { parse } from 'yaml'
 
 const root = resolve(import.meta.dirname, '..')
-const packageName = '@deepseek-harness-tui/dsh-tui'
+const packageName = '@chinazph666/dsh-opencode-tui'
 const settings = '@deepseek-ai/dsh-tool-subagent/model-selection-settings'
 const groupId = 'dsh-tui-model-selection-defaults'
 const scopedId = 'dsh-tui-subagent-model-selection-settings'

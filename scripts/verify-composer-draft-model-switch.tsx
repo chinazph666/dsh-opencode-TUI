@@ -41,7 +41,7 @@ const noop = () => {}
 const runtimeErrors: string[] = []
 const stderrWrite = process.stderr.write.bind(process.stderr)
 ;(process.stderr as { write: (...args: unknown[]) => unknown }).write = (chunk: unknown, ...args: unknown[]) => {
-  if (String(chunk).includes('[dsh-tui]')) runtimeErrors.push(String(chunk))
+  if (String(chunk).includes('[dsh-opencode-tui]')) runtimeErrors.push(String(chunk))
   return (stderrWrite as (...args: unknown[]) => unknown)(chunk, ...args)
 }
 async function wait(label: string, predicate: () => boolean): Promise<void> {

@@ -18,7 +18,7 @@
 {
   "feedVersion": 1,
   "entries": [
-    { "name": "@deepseek-harness-tui/dsh-tui", "scope": "@deepseek-harness-tui", "version": "0.21.3" }
+    { "name": "@chinazph666/dsh-opencode-tui", "scope": "@chinazph666", "version": "0.21.3" }
   ]
 }
 ```

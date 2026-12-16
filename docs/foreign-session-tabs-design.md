@@ -1,7 +1,7 @@
 # dsh-tui 会话屏「外部来源」标签页 + 迁移源重构：详细设计
 
 - 日期：2026-09-26
-- 状态：已实现，合为一个 PR（ccch1mneyyy/dsh-TUI#1066）。评审后按维护者要求收窄了浏览层：去掉 catalog 与快照、Channel API 由 5 个方法收为 3 个、外部格式知识只留在 migrate 内部、打开 `/resume` 不再做外部 IO（§2、§5、§8.4，见 §12）。实现中的其余偏离已写回 §2–§8
+- 状态：已实现，合为一个 PR（chinazph666/dsh-opencode-TUI#1066）。评审后按维护者要求收窄了浏览层：去掉 catalog 与快照、Channel API 由 5 个方法收为 3 个、外部格式知识只留在 migrate 内部、打开 `/resume` 不再做外部 IO（§2、§5、§8.4，见 §12）。实现中的其余偏离已写回 §2–§8
 - 范围：`src/dsh-adapter/migrate/`（四个源的解析重构）、会话屏（`/resume` / `/agentview` / `/home`）新增外部来源标签页
 - 参考：dsh-chat-import（DSH 插件，同样做外部会话导入）的格式处理。本文只借鉴规则，**不依赖**该插件——用户不一定装了它
 

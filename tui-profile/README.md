@@ -2,7 +2,7 @@
 
 > **dsh-TUI 的插件准入与私有协议定义**（仓内 `tui-profile/`）
 
-这是 [dsh-TUI](https://github.com/ccch1mneyyy/dsh-TUI) 自己的 **Profile**：在
+这是 [dsh-TUI](https://github.com/chinazph666/dsh-opencode-TUI) 自己的 **Profile**：在
 [dsh-std](https://github.com/T-Auto/dsh-std) 公共协议之上，说明「什么样的插件能被
 dsh-TUI 装载、进市场」，以及 dsh-TUI 私有的协议坐标（`tui.dsh/*`）。
 

@@ -6,7 +6,7 @@
  * must be attached after `agents.create()` succeeds. Resuming also attaches
  * idempotently, which migrates sessions written by older TUI versions.
  *
- * @module @deepseek-harness-tui/dsh-tui/workspace
+ * @module @chinazph666/dsh-opencode-tui/workspace
  */
 import type { Context } from '@deepseek-ai/cordis'
 import type { Session, SessionId } from '@deepseek-ai/dsh-session'

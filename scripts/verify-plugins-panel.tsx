@@ -195,7 +195,7 @@ const SAMPLE_BUNDLES: PluginPanelBundle[] = [
     overrides: 2,
   },
   {
-    name: '@deepseek-harness-tui/dsh-tui',
+    name: '@chinazph666/dsh-opencode-tui',
     title: 'dsh-tui',
     version: '0.20.1',
     enabled: true,

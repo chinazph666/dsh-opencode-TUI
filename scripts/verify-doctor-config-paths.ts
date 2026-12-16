@@ -1,5 +1,5 @@
 /**
- * doctor 配置候选项回归：CLI（`dsh-tui doctor`）与 TUI 内 `/doctor` 必须对同一份
+ * doctor 配置候选项回归：CLI（`dsh-opencode-tui doctor`）与 TUI 内 `/doctor` 必须对同一份
  * 磁盘状态给出同一组候选路径——「两个 doctor 不许分叉」是两侧代码注释里的契约，
  * 此前没有任何脚本钉住它。
  *

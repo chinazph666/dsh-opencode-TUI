@@ -526,7 +526,7 @@ try {
     initialHistory: startupHistory,
     sessionCatalog,
     sessionPrefs,
-    resumeCommand: id => `dsh-tui --backend claude --resume ${id}`,
+    resumeCommand: id => `dsh-opencode-tui --backend claude --resume ${id}`,
     openSession: target => {
       opened.push(target.kind === 'resume' ? `resume:${target.sessionId}` : `create:${target.cwd}`)
       if (failNext) { failNext = false; return Promise.reject(new Error('No conversation found with session ID: x')) }
@@ -615,7 +615,7 @@ try {
     initialHistory: await capable.history(),
     sessionCatalog,
     sessionPrefs,
-    resumeCommand: id => `dsh-tui --backend claude --resume ${id}`,
+    resumeCommand: id => `dsh-opencode-tui --backend claude --resume ${id}`,
     openSession: target => {
       capOpened.push(target.kind === 'resume' ? target.sessionId : 'create')
       if (target.kind === 'resume' && target.sessionId === 'rewound-unopenable') return Promise.reject(new Error('cannot open'))
@@ -626,7 +626,7 @@ try {
   })
   const rewindToasts = (): string[] => rewindChannel.notifications.map(item => item.text)
   try {
-    check('/fork: a persisted copy, the notice names how to enter it', await rewindChannel.forkSession() && rewindToasts().includes(t('fork-done', { id: 'forked-9', command: 'dsh-tui --backend claude --resume forked-9' })) && rewindChannel.sessionRef.sessionId === 'cap-1')
+    check('/fork: a persisted copy, the notice names how to enter it', await rewindChannel.forkSession() && rewindToasts().includes(t('fork-done', { id: 'forked-9', command: 'dsh-opencode-tui --backend claude --resume forked-9' })) && rewindChannel.sessionRef.sessionId === 'cap-1')
     const second = rewindChannel.rows.find(row => row.kind === 'user' && row.text === 'second prompt')!
     const prompt = await rewindChannel.promptRewind(second)
     check('the rewind prompt offers files and both, described by the dry run', prompt !== 'cancel' && prompt !== null && JSON.stringify(prompt.modes.map(mode => mode.id)) === JSON.stringify(['both', 'files']) && prompt.modes.every(mode => mode.description === `${t('rewind-files-count', { n: 2 })} · +3 −2`))
@@ -640,14 +640,14 @@ try {
     refuse = undefined
     const firstRow = rewindChannel.rows.find(row => row.kind === 'user' && row.text === 'first prompt')!
     check('a fork the channel cannot open stays persisted, and the notice says how to enter it', await rewindChannel.rewindTo(firstRow) === null
-      && rewindToasts().includes(t('rewind-fork-kept', { command: 'dsh-tui --backend claude --resume rewound-unopenable' })) && rewindChannel.sessionRef.sessionId === 'cap-1')
+      && rewindToasts().includes(t('rewind-fork-kept', { command: 'dsh-opencode-tui --backend claude --resume rewound-unopenable' })) && rewindChannel.sessionRef.sessionId === 'cap-1')
     conversationError = 'disk full'
     check('files restored but the conversation rewind failed: both said, nothing switches', await rewindChannel.rewindTo(second, 'both') === null
       && rewindToasts().includes(t('rewind-conversation-failed', { err: 'disk full' })) && rewindToasts().filter(text => text === t('rewind-files-restored', { summary: `${t('rewind-files-count', { n: 1 })} · +3 −2` })).length >= 2 && rewindChannel.sessionRef.sessionId === 'cap-1', rewindToasts())
     conversationError = undefined
     raceId = 'rewound-5'
     check('a fork open abandoned as a race keeps the fork and says how to enter it', await rewindChannel.rewindTo(second) === null && capOpened.at(-1) === 'rewound-5'
-      && rewindToasts().includes(t('rewind-fork-kept', { command: 'dsh-tui --backend claude --resume rewound-5' })) && rewindChannel.sessionRef.sessionId === 'cap-1', rewindToasts())
+      && rewindToasts().includes(t('rewind-fork-kept', { command: 'dsh-opencode-tui --backend claude --resume rewound-5' })) && rewindChannel.sessionRef.sessionId === 'cap-1', rewindToasts())
     raceId = undefined
     await settled(() => !rewindChannel.working && rewindChannel.pending.length === 0)
     const text = await rewindChannel.rewindTo(second)

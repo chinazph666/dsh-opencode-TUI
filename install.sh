@@ -58,13 +58,13 @@ if ! LC_ALL=C pnpm_supported "$pnpm_version"; then
   exit 1
 fi
 
-dsh plugin --profile dsh-tui add @deepseek-harness-tui/dsh-tui
+dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui
 echo
-echo "安装完成。启动：dsh --profile dsh-tui"
-echo "Windows 也可以用仓库根目录的 dsh-tui.cmd（--resume 恢复上次会话）。"
+echo "安装完成。启动：dsh-opencode-tui（兼容别名：dsh-tui / dst）或 dsh --profile dsh-tui"
+echo "Windows 也可以用仓库根目录的 dsh-opencode-tui.cmd（--resume 恢复上次会话）。"
 echo
 echo "注意：不要再对同一 profile 单独 add dsh-working-activity——它已随"
-echo "dsh-tui 的补丁层自动挂载，重复 add 会产生重复行。想调参（如"
+echo "dsh-opencode-tui 的补丁层自动挂载，重复 add 会产生重复行。想调参（如"
 echo "publishIntervalMs）在 \$DSH_HOME/profiles/dsh-tui/cordis.patch.yml 按 id 覆盖："
 echo "  - id: working-activity"
 echo "    config:"

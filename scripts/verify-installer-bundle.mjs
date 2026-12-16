@@ -295,7 +295,7 @@ if (tool === 'npm') {
     copyFileSync(join(config.templates, 'pnpm.cmd'), join(config.prefix, 'pnpm.cmd'))
     writeFileSync(config.pnpmState, config.keepOldPnpm ? config.pnpm : config.pnpmSpec.slice('pnpm@'.length))
   } else {
-    for (const name of ['@deepseek-ai/dsh', '@deepseek-harness-tui/dsh-tui']) {
+    for (const name of ['@deepseek-ai/dsh', '@chinazph666/dsh-opencode-tui']) {
       assert.ok(args.includes(name), 'Missing expected CLI package: ' + name)
     }
     event('install')
@@ -519,7 +519,7 @@ exit $code
         run.error && String(run.error),
         run.status !== (fixture.ok ? 0 : 1) && `exit ${run.status}, expected ${fixture.ok ? 0 : 1}`,
         fixture.ok && npmCalls.length !== 1 && `expected 1 npm install call, got ${npmCalls.length}`,
-        fixture.ok && (!npmCalls[0]?.includes('@deepseek-ai/dsh') || !npmCalls[0]?.includes('@deepseek-harness-tui/dsh-tui')) && `unexpected npm args: ${npmCalls[0] ?? 'none'}`,
+        fixture.ok && (!npmCalls[0]?.includes('@deepseek-ai/dsh') || !npmCalls[0]?.includes('@chinazph666/dsh-opencode-tui')) && `unexpected npm args: ${npmCalls[0] ?? 'none'}`,
         fixture.ok && !output.includes(`[OK] Node.js ${fixture.expectNode}`) && `missing OK version ${fixture.expectNode}`,
         !fixture.ok && npmCalls.length !== 0 && `rejected Node still invoked npm (${npmCalls.length})`,
         !fixture.ok && output.includes('安装完成') && 'false success message on rejected Node',

@@ -215,7 +215,7 @@ try {
   // ../../package.json lands above the root (missing) → ../package.json hits.
   const sourceRoot = join(scratch, 'source')
   copyUpdateModule(join(sourceRoot, 'src'))
-  writeFileSync(join(sourceRoot, 'package.json'), JSON.stringify({ name: '@deepseek-harness-tui/dsh-tui', version: '1.2.3', type: 'module' }))
+  writeFileSync(join(sourceRoot, 'package.json'), JSON.stringify({ name: '@chinazph666/dsh-opencode-tui', version: '1.2.3', type: 'module' }))
   const sourceMod = await import(`${pathToFileURL(join(sourceRoot, 'src', 'update.js'))}?probe=1`)
   check(
     'installedTuiVersion reads the source-checkout layout',
@@ -227,9 +227,9 @@ try {
   // manifest must win over a nearer foreign one.
   // Installed shape: the compiled copy lives under node_modules like a real
   // install, so the launcher resolver's `node_modules` root check applies.
-  const pkgRoot = join(scratch, 'pkg', 'node_modules', '@deepseek-harness-tui', 'dsh-tui')
+  const pkgRoot = join(scratch, 'pkg', 'node_modules', '@chinazph666', 'dsh-opencode-tui')
   copyUpdateModule(join(pkgRoot, 'lib', 'types'))
-  writeFileSync(join(pkgRoot, 'package.json'), JSON.stringify({ name: '@deepseek-harness-tui/dsh-tui', version: '0.9.9', type: 'module' }))
+  writeFileSync(join(pkgRoot, 'package.json'), JSON.stringify({ name: '@chinazph666/dsh-opencode-tui', version: '0.9.9', type: 'module' }))
   writeFileSync(join(pkgRoot, 'lib', 'package.json'), JSON.stringify({ name: 'other-pkg', version: '9.9.9' }))
   const pkgMod = await import(`${pathToFileURL(join(pkgRoot, 'lib', 'types', 'update.js'))}?probe=2`)
   check(
@@ -251,7 +251,7 @@ try {
   )
 
   // Use npm's external global bin footprint, not a bare node_modules tree.
-  const PKG_NAME = '@deepseek-harness-tui/dsh-tui'
+  const PKG_NAME = '@chinazph666/dsh-opencode-tui'
   const oldBin = '#!/usr/bin/env node\n// old launcher\n'
   const npmGlobal = (prefix, names = ['dsh-tui', 'dst'], platform = process.platform) => {
     const packageDir = join(prefix, ...(platform === 'win32' ? [] : ['lib']), 'node_modules', PKG_NAME)
@@ -263,7 +263,7 @@ try {
     writeFileSync(bin, oldBin)
     chmodSync(bin, 0o755)
     for (const name of names) {
-      if (platform === 'win32') writeFileSync(join(binDir, `${name}.cmd`), '@echo off\r\nnode "%~dp0\\node_modules\\@deepseek-harness-tui\\dsh-tui\\bin\\dsh-tui.js" %*\r\n')
+      if (platform === 'win32') writeFileSync(join(binDir, `${name}.cmd`), '@echo off\r\nnode "%~dp0\\node_modules\\@chinazph666\\dsh-opencode-tui\\bin\\dsh-tui.js" %*\r\n')
       else symlinkSync(bin, join(binDir, name))
     }
     return { packageDir, binDir }
@@ -470,7 +470,7 @@ try {
     mkdirSync(winLocalBins, { recursive: true })
     writeFileSync(join(winLocalPkg, 'package.json'), JSON.stringify({ name: PKG_NAME, version: '0.1.0' }))
     writeFileSync(join(winLocalPkg, 'bin', 'dsh-tui.js'), oldBin)
-    writeFileSync(join(winLocalBins, 'dsh-tui.cmd'), '@echo off\r\nnode "%~dp0\\..\\@deepseek-harness-tui\\dsh-tui\\bin\\dsh-tui.js" %*\r\n')
+    writeFileSync(join(winLocalBins, 'dsh-tui.cmd'), '@echo off\r\nnode "%~dp0\\..\\@chinazph666\\dsh-opencode-tui\\bin\\dsh-tui.js" %*\r\n')
     check(
       'launcher resolve: win32 local npm .bin is not a global install',
       resolveGlobalLauncherTarget({ Path: winLocalBins, [GLOBAL_LAUNCHER_VERSION_ENV]: '0.1.0' }, 'win32')?.layout === 'unknown',
@@ -770,7 +770,7 @@ process.exit(readFileSync(process.env.RACE_DEST_PATCH).equals(readFileSync(proce
       writeFileSync(join(localRoot, 'package.json'), JSON.stringify({ private: true, dependencies: { [PKG_NAME]: '0.1.0' } }))
       writeFileSync(join(localRoot, 'package-lock.json'), JSON.stringify({ lockfileVersion: 3, packages: { '': { dependencies: { [PKG_NAME]: '0.1.0' } } } }))
       for (const name of ['dsh-tui', 'dst']) {
-        if (process.platform === 'win32') writeFileSync(join(localBins, `${name}.cmd`), '@echo off\r\nnode "%~dp0\\..\\@deepseek-harness-tui\\dsh-tui\\bin\\dsh-tui.js" %*\r\n')
+        if (process.platform === 'win32') writeFileSync(join(localBins, `${name}.cmd`), '@echo off\r\nnode "%~dp0\\..\\@chinazph666\\dsh-opencode-tui\\bin\\dsh-tui.js" %*\r\n')
         else symlinkSync(localBin, join(localBins, name))
       }
       const paths = [localBin, join(localPkg, 'package.json'), join(localRoot, 'package.json'), join(localRoot, 'package-lock.json')]
@@ -895,7 +895,7 @@ process.exit(readFileSync(process.env.RACE_DEST_PATCH).equals(readFileSync(proce
       'launcher align: pnpm global layout runs pnpm add -g instead of a file copy',
       installed.kind === 'installed'
         && readFileSync(pnpmLog, 'utf8').trim()
-          === '<add><-g><--config.auto-install-peers=false><@deepseek-harness-tui/dsh-tui@0.9.9>'
+          === '<add><-g><--config.auto-install-peers=false><@chinazph666/dsh-opencode-tui@0.9.9>'
         && launcherVersionAt(pnpmStore) === '0.1.0',
       JSON.stringify(installed),
     )
@@ -1110,7 +1110,7 @@ process.exit(readFileSync(process.env.RACE_DEST_PATCH).equals(readFileSync(proce
 
     // A project-local pnpm install (a bare `.pnpm` store) is neither a global
     // install nor safe to rewrite: leave it alone instead of guessing (#1844 R3).
-    const localStore = join(scratch, 'proj', 'node_modules', '.pnpm', '@deepseek-harness-tui+dsh-tui@0.1.0', 'node_modules', PKG_NAME)
+    const localStore = join(scratch, 'proj', 'node_modules', '.pnpm', '@chinazph666+dsh-opencode-tui@0.1.0', 'node_modules', PKG_NAME)
     mkdirSync(join(localStore, 'bin'), { recursive: true })
     writeFileSync(join(localStore, 'package.json'), JSON.stringify({ name: PKG_NAME, version: '0.1.0' }))
     writeFileSync(join(localStore, 'bin', 'dsh-tui.js'), oldBin)
@@ -1151,7 +1151,7 @@ process.exit(readFileSync(process.env.RACE_DEST_PATCH).equals(readFileSync(proce
     writeFileSync(join(linkedCheckout, 'package.json'), JSON.stringify({ name: PKG_NAME, version: '0.0.1' }))
     writeFileSync(join(linkedCheckout, 'bin', 'dsh-tui.js'), 'linked checkout')
     const linkedPkgDir = join(scratch, 'link-global', 'lib', 'node_modules', PKG_NAME)
-    mkdirSync(join(scratch, 'link-global', 'lib', 'node_modules', '@deepseek-harness-tui'), { recursive: true })
+    mkdirSync(join(scratch, 'link-global', 'lib', 'node_modules', '@chinazph666'), { recursive: true })
     symlinkSync(linkedCheckout, linkedPkgDir, process.platform === 'win32' ? 'junction' : 'dir')
     check(
       'launcher copy: a linked package dir resolves out of node_modules and is refused',
@@ -1482,7 +1482,7 @@ const exactUpdateArgs = tuiUpdatePluginArgs('dsh-tui', '0.7.2')
 check(
   'update command pins the preflight target version',
   JSON.stringify(exactUpdateArgs) === JSON.stringify([
-    'plugin', '--profile', 'dsh-tui', 'update', '@deepseek-harness-tui/dsh-tui@0.7.2',
+    'plugin', '--profile', 'dsh-tui', 'update', '@chinazph666/dsh-opencode-tui@0.7.2',
   ]),
   `got ${JSON.stringify(exactUpdateArgs)}`,
 )
@@ -1490,7 +1490,7 @@ const fallbackUpdateArgs = tuiUpdatePluginArgs('custom-profile')
 check(
   'update command falls back to --latest when preflight failed',
   JSON.stringify(fallbackUpdateArgs) === JSON.stringify([
-    'plugin', '--profile', 'custom-profile', 'update', '--latest', '@deepseek-harness-tui/dsh-tui',
+    'plugin', '--profile', 'custom-profile', 'update', '--latest', '@chinazph666/dsh-opencode-tui',
   ]),
   `got ${JSON.stringify(fallbackUpdateArgs)}`,
 )
@@ -1603,14 +1603,14 @@ check(
       'releaseAge: missing file is created with the exact entry',
       outcome !== undefined && outcome.changed === true &&
         outcome.entries.length === 1 &&
-        outcome.entries[0] === '@deepseek-harness-tui/dsh-tui@0.10.0-beta.1' &&
+        outcome.entries[0] === '@chinazph666/dsh-opencode-tui@0.10.0-beta.1' &&
         existsSync(yamlPath),
       JSON.stringify(outcome),
     )
     let text = readFileSync(yamlPath, 'utf8')
     check(
       'releaseAge: file carries the quoted list entry',
-      /minimumReleaseAgeExclude:\n  - '@deepseek-harness-tui\/dsh-tui@0\.10\.0-beta\.1'\n/u.test(text),
+      /minimumReleaseAgeExclude:\n  - '@chinazph666\/dsh-opencode-tui@0\.10\.0-beta\.1'\n/u.test(text),
       text,
     )
 
@@ -1625,14 +1625,14 @@ check(
 
     // Case 3: without a second exemption a stale own entry is replaced (no
     // accumulation) while foreign entries survive.
-    writeFileSync(yamlPath, "minimumReleaseAgeExclude:\n  - 'x@1.0.0'\n  - '@deepseek-harness-tui/dsh-tui@0.9.3'\n")
+    writeFileSync(yamlPath, "minimumReleaseAgeExclude:\n  - 'x@1.0.0'\n  - '@chinazph666/dsh-opencode-tui@0.9.3'\n")
     outcome = ensureProfileReleaseAgeExclude('tui', '0.10.0-beta.1')
     text = readFileSync(yamlPath, 'utf8')
     check(
       'releaseAge: stale own entry replaced, foreign entry kept',
       outcome !== undefined && outcome.changed === true &&
         text.includes("- 'x@1.0.0'") &&
-        text.includes("- '@deepseek-harness-tui/dsh-tui@0.10.0-beta.1'") &&
+        text.includes("- '@chinazph666/dsh-opencode-tui@0.10.0-beta.1'") &&
         !text.includes('0.9.3'),
       `${JSON.stringify(outcome)} :: ${text}`,
     )
@@ -1640,14 +1640,14 @@ check(
     // Case 3b: the same version is KEPT when it is the second exemption
     // (alsoExempt) — the locked version still inside the release-age window —
     // joined to the target in one union entry.
-    writeFileSync(yamlPath, "minimumReleaseAgeExclude:\n  - 'x@1.0.0'\n  - '@deepseek-harness-tui/dsh-tui@0.9.3'\n")
+    writeFileSync(yamlPath, "minimumReleaseAgeExclude:\n  - 'x@1.0.0'\n  - '@chinazph666/dsh-opencode-tui@0.9.3'\n")
     outcome = ensureProfileReleaseAgeExclude('tui', '0.10.0-beta.1', '0.9.3')
     text = readFileSync(yamlPath, 'utf8')
     check(
       'releaseAge: alsoExempt keeps the locked version alongside the target',
       outcome !== undefined && outcome.changed === true &&
-        text.includes("minimumReleaseAgeExclude:\n  - 'x@1.0.0'\n  - '@deepseek-harness-tui/dsh-tui@0.10.0-beta.1 || 0.9.3'\n") &&
-        (text.match(/@deepseek-harness-tui\/dsh-tui@/g) ?? []).length === 1,
+        text.includes("minimumReleaseAgeExclude:\n  - 'x@1.0.0'\n  - '@chinazph666/dsh-opencode-tui@0.10.0-beta.1 || 0.9.3'\n") &&
+        (text.match(/@chinazph666\/dsh-opencode-tui@/g) ?? []).length === 1,
       `${JSON.stringify(outcome)} :: ${text}`,
     )
 
@@ -1661,13 +1661,13 @@ check(
     )
 
     // Case 3d: alsoExempt equal to the target (or empty) adds nothing twice.
-    writeFileSync(yamlPath, "minimumReleaseAgeExclude:\n  - '@deepseek-harness-tui/dsh-tui@0.10.0-beta.1'\n")
+    writeFileSync(yamlPath, "minimumReleaseAgeExclude:\n  - '@chinazph666/dsh-opencode-tui@0.10.0-beta.1'\n")
     outcome = ensureProfileReleaseAgeExclude('tui', '0.10.0-beta.1', '0.10.0-beta.1')
     text = readFileSync(yamlPath, 'utf8')
     check(
       'releaseAge: alsoExempt === version keeps a single entry',
       outcome !== undefined && outcome.changed === false &&
-        (text.match(/@deepseek-harness-tui\/dsh-tui@0\.10\.0-beta\.1/g) ?? []).length === 1,
+        (text.match(/@chinazph666\/dsh-opencode-tui@0\.10\.0-beta\.1/g) ?? []).length === 1,
       `${JSON.stringify(outcome)} :: ${text}`,
     )
     outcome = ensureProfileReleaseAgeExclude('tui', '0.10.0-beta.1', '')
@@ -1682,15 +1682,15 @@ check(
     // pnpm verifies before the swap installs too. One union entry, not two:
     // pnpm 11.5.x–11.7.x honour only the first entry per package, so a
     // second entry for the locked version is ignored there (issue #1605).
-    writeFileSync(yamlPath, "minimumReleaseAgeExclude:\n  - 'x@1.0.0'\n  - '@deepseek-harness-tui/dsh-tui@0.11.2'\n")
+    writeFileSync(yamlPath, "minimumReleaseAgeExclude:\n  - 'x@1.0.0'\n  - '@chinazph666/dsh-opencode-tui@0.11.2'\n")
     outcome = ensureProfileReleaseAgeExclude('tui', '0.12.0', '0.11.2')
     text = readFileSync(yamlPath, 'utf8')
     check(
       'releaseAge: same-day double release exempts locked + target in one entry (#1205, #1605)',
       outcome !== undefined && outcome.changed === true &&
-        JSON.stringify(outcome.entries) === JSON.stringify(['x@1.0.0', '@deepseek-harness-tui/dsh-tui@0.12.0 || 0.11.2']) &&
-        text.includes("minimumReleaseAgeExclude:\n  - 'x@1.0.0'\n  - '@deepseek-harness-tui/dsh-tui@0.12.0 || 0.11.2'\n") &&
-        (text.match(/@deepseek-harness-tui\/dsh-tui@/g) ?? []).length === 1,
+        JSON.stringify(outcome.entries) === JSON.stringify(['x@1.0.0', '@chinazph666/dsh-opencode-tui@0.12.0 || 0.11.2']) &&
+        text.includes("minimumReleaseAgeExclude:\n  - 'x@1.0.0'\n  - '@chinazph666/dsh-opencode-tui@0.12.0 || 0.11.2'\n") &&
+        (text.match(/@chinazph666\/dsh-opencode-tui@/g) ?? []).length === 1,
       `${JSON.stringify(outcome)} :: ${text}`,
     )
     const doubleBefore = readFileSync(yamlPath, 'utf8')
@@ -1708,21 +1708,21 @@ check(
     check(
       'releaseAge: older own entry dropped once no longer needed',
       outcome !== undefined && outcome.changed === true &&
-        text.includes("minimumReleaseAgeExclude:\n  - 'x@1.0.0'\n  - '@deepseek-harness-tui/dsh-tui@0.13.0 || 0.12.0'\n") &&
-        (text.match(/@deepseek-harness-tui\/dsh-tui@/g) ?? []).length === 1,
+        text.includes("minimumReleaseAgeExclude:\n  - 'x@1.0.0'\n  - '@chinazph666/dsh-opencode-tui@0.13.0 || 0.12.0'\n") &&
+        (text.match(/@chinazph666\/dsh-opencode-tui@/g) ?? []).length === 1,
       `${JSON.stringify(outcome)} :: ${text}`,
     )
 
     // Case 3g: the pre-#1605 two-entry pair collapses into the union, which
     // pnpm 11.5.x–11.7.x read whole.
-    writeFileSync(yamlPath, "minimumReleaseAgeExclude:\n  - '@deepseek-harness-tui/dsh-tui@0.16.1'\n  - '@deepseek-harness-tui/dsh-tui@0.16.0'\n  - 'x@1.0.0'\n")
+    writeFileSync(yamlPath, "minimumReleaseAgeExclude:\n  - '@chinazph666/dsh-opencode-tui@0.16.1'\n  - '@chinazph666/dsh-opencode-tui@0.16.0'\n  - 'x@1.0.0'\n")
     outcome = ensureProfileReleaseAgeExclude('tui', '0.16.1', '0.16.0')
     text = readFileSync(yamlPath, 'utf8')
     check(
       'releaseAge: legacy two-entry pair rewritten as one union entry (#1605)',
       outcome !== undefined && outcome.changed === true &&
-        text.includes("minimumReleaseAgeExclude:\n  - 'x@1.0.0'\n  - '@deepseek-harness-tui/dsh-tui@0.16.1 || 0.16.0'\n") &&
-        (text.match(/@deepseek-harness-tui\/dsh-tui@/g) ?? []).length === 1,
+        text.includes("minimumReleaseAgeExclude:\n  - 'x@1.0.0'\n  - '@chinazph666/dsh-opencode-tui@0.16.1 || 0.16.0'\n") &&
+        (text.match(/@chinazph666\/dsh-opencode-tui@/g) ?? []).length === 1,
       `${JSON.stringify(outcome)} :: ${text}`,
     )
 
@@ -1734,7 +1734,7 @@ check(
       'releaseAge: block appended, existing keys preserved',
       outcome !== undefined && outcome.changed === true &&
         text.startsWith('packages:\n  - .\n\nnodeLinker: hoisted\n') &&
-        text.includes("minimumReleaseAgeExclude:\n  - '@deepseek-harness-tui/dsh-tui@1.2.3'\n"),
+        text.includes("minimumReleaseAgeExclude:\n  - '@chinazph666/dsh-opencode-tui@1.2.3'\n"),
       text,
     )
 
@@ -1907,8 +1907,8 @@ check(
 // ---- isEexistTmpRenameFailure: the deterministic Linux flavor (issue #479)
 const eexistSample =
   "ERR_PNPM_EEXIST  EEXIST: file already exists, rename " +
-  "'/root/.dsh/profiles/dsh-tui/node_modules/@deepseek-harness-tui/dsh-tui/node_modules' " +
-  "-> '/root/.dsh/profiles/dsh-tui/node_modules/@deepseek-harness-tui/dsh-tui_tmp_2424672_1/node_modules'"
+  "'/root/.dsh/profiles/dsh-tui/node_modules/@chinazph666/dsh-opencode-tui/node_modules' " +
+  "-> '/root/.dsh/profiles/dsh-tui/node_modules/@chinazph666/dsh-opencode-tui_tmp_2424672_1/node_modules'"
 check(
   'eexist: pnpm tmp-rename EEXIST qualifies (#479 verbatim stderr)',
   isEexistTmpRenameFailure(eexistSample),
@@ -1934,19 +1934,19 @@ try {
   process.env.DSH_HOME = sandboxRoot
   check(
     'profilePackageDir: DSH_HOME root wins',
-    profilePackageDir('dsh-tui') === join(sandboxRoot, 'profiles', 'dsh-tui', 'node_modules', '@deepseek-harness-tui', 'dsh-tui'),
+    profilePackageDir('dsh-tui') === join(sandboxRoot, 'profiles', 'dsh-tui', 'node_modules', '@chinazph666', 'dsh-opencode-tui'),
     `got ${profilePackageDir('dsh-tui')}`,
   )
   delete process.env.DSH_HOME
   check(
     'profilePackageDir: defaults to ~/.dsh',
-    profilePackageDir('custom') === join(homedir(), '.dsh', 'profiles', 'custom', 'node_modules', '@deepseek-harness-tui', 'dsh-tui'),
+    profilePackageDir('custom') === join(homedir(), '.dsh', 'profiles', 'custom', 'node_modules', '@chinazph666', 'dsh-opencode-tui'),
     `got ${profilePackageDir('custom')}`,
   )
   process.env.DSH_HOME = sandboxRoot
 
   // ---- removeStalePackageInstall: clears the package dir + tmp staging dirs
-  const scope = join(sandboxRoot, 'profiles', 'dsh-tui', 'node_modules', '@deepseek-harness-tui')
+  const scope = join(sandboxRoot, 'profiles', 'dsh-tui', 'node_modules', '@chinazph666')
   const pkgDir = join(scope, 'dsh-tui')
   mkdirSync(join(pkgDir, 'lib'), { recursive: true })
   writeFileSync(join(pkgDir, 'lib', 'marker.txt'), 'stale install')
@@ -2074,7 +2074,7 @@ check(
     symlinkSync(join(repoRoot, 'node_modules'), join(scratch3, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir')
     const pkgRoot = join(scratch3, 'pkg')
     copyUpdateModule(join(pkgRoot, 'lib', 'types'))
-    writeFileSync(join(pkgRoot, 'package.json'), JSON.stringify({ name: '@deepseek-harness-tui/dsh-tui', version: '2.0.0', type: 'module' }))
+    writeFileSync(join(pkgRoot, 'package.json'), JSON.stringify({ name: '@chinazph666/dsh-opencode-tui', version: '2.0.0', type: 'module' }))
     const stubDir = join(scratch3, 'stub-bin')
     mkdirSync(stubDir, { recursive: true })
     writeFileSync(join(stubDir, 'dsh'), '#!/bin/sh\nexit 0\n')

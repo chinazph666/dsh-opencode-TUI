@@ -59,7 +59,7 @@
 ## 3. 新机器准备
 
 ```sh
-git clone https://github.com/ccch1mneyyy/dsh-TUI.git && cd dsh-TUI
+git clone https://github.com/chinazph666/dsh-opencode-TUI.git && cd dsh-TUI
 git switch feat/codex-native
 git submodule update --init vendor/dsh-std
 pnpm install --frozen-lockfile          # pnpm 11，Node ^22.19 || >=24

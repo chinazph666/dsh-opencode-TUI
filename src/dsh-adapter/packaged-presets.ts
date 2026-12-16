@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findPackageRoot } from '../utils/packageRoot.js'
 
-const OWNER = '@deepseek-harness-tui/dsh-tui'
+const OWNER = '@chinazph666/dsh-opencode-tui'
 const MARKER = '.dsh-tui-managed.json'
 
 interface ManagedMarker {

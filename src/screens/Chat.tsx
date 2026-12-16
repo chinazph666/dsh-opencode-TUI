@@ -209,7 +209,7 @@ const NOOP_UNSUBSCRIBE = (): void => {}
  * `src/screens/`, `lib/types/screens/`, and bundled `lib/bundle/chunks/` without
  * statically pulling in `src/update.ts` and `semver`).
  */
-const TUI_PACKAGE_NAME = '@deepseek-harness-tui/dsh-tui'
+const TUI_PACKAGE_NAME = '@chinazph666/dsh-opencode-tui'
 const SEMVER_PATTERN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/u
 let cachedInstalledTuiVersion: string | undefined | null = null
 function readInstalledTuiVersion(): string | undefined {

@@ -13,7 +13,7 @@
 [TUI Profile 总览](../README.md) · [设计说明](../notes/README.md) · [Adapter Note](../adapters/dsh-tui-v0.15.md)
 
 本文档面向想在 dsh-TUI 生态里做插件/扩展的开发者，以及需要评审、收录或验证插件的
-维护者。`@deepseek-harness-tui/dsh-tui` 是单包、纯 ESM 的 TypeScript 项目，通过
+维护者。`@chinazph666/dsh-opencode-tui` 是单包、纯 ESM 的 TypeScript 项目，通过
 Cordis 挂载到 DeepSeek Harness。生态插件与主包的关系：**主包只负责交互与呈现，
 插件负责在既有接缝上补充能力**。
 
@@ -35,7 +35,7 @@ dsh-TUI 生态里有三种插件，难度递增：
 | Cordis 运行时插件 | `dsh-working-activity` | 是（TypeScript） |
 
 本文档重点讲运行时插件，因为它是能力最强的形态；静态资产见
-[主题系统](https://github.com/ccch1mneyyy/dsh-TUI/blob/main/docs/themes.md) 与下文"技能接缝"。
+[主题系统](https://github.com/chinazph666/dsh-opencode-TUI/blob/main/docs/themes.md) 与下文"技能接缝"。
 
 ## 插件契约
 
@@ -604,7 +604,7 @@ import type {
   TuiRewindPromptEvent, TuiRewindPromptDecision, TuiRewindMode, TuiRewindDoneEvent,
   TuiSessionSwitchEvent, TuiSessionSwitchDecision, TuiSessionSwitchedEvent,
   TuiCompactEvent, TuiCompactDecision,
-} from '@deepseek-harness-tui/dsh-tui/extensions'
+} from '@chinazph666/dsh-opencode-tui/extensions'
 ```
 
 五个服务由主包的 `dsh-tui-extensions` 行挂载（cordis.patch.yml 已带），插件
@@ -722,10 +722,10 @@ registry?.register({
 ```
 
 - `base`（`light`/`dark`/`dark-ansi`）是必填的未覆盖颜色来源；`colors` 是
-  `Theme` 语义键的部分覆盖，完整键表见 [`src/theme.ts`](https://github.com/ccch1mneyyy/dsh-TUI/blob/main/src/theme.ts)。
+  `Theme` 语义键的部分覆盖，完整键表见 [`src/theme.ts`](https://github.com/chinazph666/dsh-opencode-TUI/blob/main/src/theme.ts)。
 - 主题文件按**不可信输入**处理：未知键/非法颜色被跳过并警告，损坏文件整体
   丢弃，文件名不能逃出主题目录——你的主题插件也要遵守同样的宽容度。
-- 完整契约见[主题系统](https://github.com/ccch1mneyyy/dsh-TUI/blob/main/docs/themes.md)。
+- 完整契约见[主题系统](https://github.com/chinazph666/dsh-opencode-TUI/blob/main/docs/themes.md)。
 
 ## 接缝五：system prompt 段注入
 
@@ -752,7 +752,7 @@ revision 冲突重试全部由 TUI 宿主负责；存储、schema 校验、分�
 settings 服务（内核）侧——TUI 只做展示。
 
 ```ts
-import type { TuiSettingsSection } from '@deepseek-harness-tui/dsh-tui/settings-sections'
+import type { TuiSettingsSection } from '@chinazph666/dsh-opencode-tui/settings-sections'
 
 ctx.inject(['tuiSettingsSections'], (settingsCtx) => {
   const unregister = settingsCtx.tuiSettingsSections.register({
@@ -816,7 +816,7 @@ ctx.inject(['tuiSettingsSections'], (settingsCtx) => {
   再在真实 TTY 里跑 `dsh --profile dsh-tui`。
 - 已知坑：profile 里 pnpm 的隔离 node_modules 不会把**传递依赖**链接进 profile
   根，所以主包把自己的工作状态行插件以
-  `@deepseek-harness-tui/dsh-tui/working-activity` 子路径再导出后挂载。你的插件
+  `@chinazph666/dsh-opencode-tui/working-activity` 子路径再导出后挂载。你的插件
   如果也要被别的 bundle 组合，提供同样的显式子路径导出。
 
 ### preset 内的行（实验性）
@@ -828,7 +828,7 @@ realm 里，按 id 的 patch 够不到。dsh-TUI 注册的 preset（`standard` /
 ```yaml
 - insert:
     - id: my-plugin-standard
-      name: '@deepseek-harness-tui/dsh-tui/preset-patch'
+      name: '@chinazph666/dsh-opencode-tui/preset-patch'
       config:
         preset: standard
         config:
@@ -853,7 +853,7 @@ session 事件。
 **1. 注册场景**（`id` 全局唯一，kebab-case；重复或非法 id 注册即抛错）：
 
 ```ts
-import type { TuiSceneProps } from '@deepseek-harness-tui/dsh-tui/scenes'
+import type { TuiSceneProps } from '@chinazph666/dsh-opencode-tui/scenes'
 
 ctx.inject(['tuiScenes'], (sceneCtx) => {
   const dispose = sceneCtx.tuiScenes.register({
@@ -889,8 +889,8 @@ ctx.inject(['commands'], (commandCtx) => {
 
 ```tsx
 // tsconfig: "jsx": "react-jsx",
-//           "jsxImportSource": "@deepseek-harness-tui/dsh-tui"
-import type { TuiSceneProps } from '@deepseek-harness-tui/dsh-tui/scenes'
+//           "jsxImportSource": "@chinazph666/dsh-opencode-tui"
+import type { TuiSceneProps } from '@chinazph666/dsh-opencode-tui/scenes'
 
 export function MyDashboard({ React, ui, channel, close }: TuiSceneProps) {
   // hook 必须用注入的 React；JSX 经 jsxImportSource 走宿主 jsx-runtime
@@ -924,7 +924,7 @@ TUI 的 reconciler 是 **React 19**，场景组件运行在宿主的 React 实�
   `Symbol.for('react.transitional.element')` 元素；插件自带的旧版 React（18 及
   更早）编译出的 JSX 是 `Symbol.for('react.element')`，宿主 reconciler 直接拒绝。
   所以 JSX 作者必须把 tsconfig 的 `jsxImportSource` 指向
-  `@deepseek-harness-tui/dsh-tui`（它的 `./jsx-runtime` 子路径原样 re-export 宿主
+  `@chinazph666/dsh-opencode-tui`（它的 `./jsx-runtime` 子路径原样 re-export 宿主
   的 `react/jsx-runtime`），或者干脆只用注入 `React` 的 `createElement`。
   插件自带的 React 副本**仅当同为 19.x 时**产出的元素才合法，且 hook 依然禁用。
 
@@ -1046,7 +1046,7 @@ handler 生效**。宿主做了逐 handler 归一化与隔离：
 ### 示例：输入守卫 + 自定义命令输出
 
 ```ts
-import type { TuiInputEvent, TuiInputDecision } from '@deepseek-harness-tui/dsh-tui/extensions'
+import type { TuiInputEvent, TuiInputDecision } from '@chinazph666/dsh-opencode-tui/extensions'
 
 ctx.on('tui/input', (event: TuiInputEvent): TuiInputDecision | undefined => {
   // /my-command 由插件自己接管：不入会话、不发模型
@@ -1667,7 +1667,7 @@ DSH_TUI_DEBUG=1 dsh --profile dsh-tui      # 需要调试时
 
 - **收录仓 PR**：向 `dsh-tui-ecosystem/dsh-tui-ecosystem` 的 `plugins.json` 加一条，按上面五
   条自查；
-- **友情链接**：主仓 [`docs/links.md`](https://github.com/ccch1mneyyy/dsh-TUI/blob/main/docs/links.md)
+- **友情链接**：主仓 [`docs/links.md`](https://github.com/chinazph666/dsh-opencode-TUI/blob/main/docs/links.md)
   的 PR——罗列性质，同样不构成背书。
 
 建议顺序是**先过本指南的检查清单、再投稿**，并在 README 里写明依赖的 dsh-TUI 版本下限、随

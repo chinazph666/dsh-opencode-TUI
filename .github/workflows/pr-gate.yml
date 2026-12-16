@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   check-contributor:
-    if: github.repository == 'ccch1mneyyy/dsh-TUI'
+    if: github.repository == 'chinazph666/dsh-opencode-TUI'
     runs-on: ubuntu-latest
     permissions:
       contents: read

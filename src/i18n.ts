@@ -1,5 +1,5 @@
 /**
- * dsh-tui localization — UI strings for Chinese (`zh`, the default) and
+ * dsh-opencode-tui localization — UI strings for Chinese (`zh`, the default) and
  * English (`en`).
  *
  * Resolution order mirrors the `/theme` mechanism (see themePrefs.ts):
@@ -153,7 +153,7 @@ const dict = {
   'mcp-server-tools': { zh: '{{server}}（{{count}} 个工具）: {{tools}}', en: '{{server}} ({{count}} tools): {{tools}}' },
   'child-stderr-line': { zh: '子进程 stderr: {{line}}', en: 'Subprocess stderr: {{line}}' },
   'child-stderr-line-repeat': { zh: '子进程 stderr: {{line}}（重复 {{count}} 次）', en: 'Subprocess stderr: {{line}} (repeated {{count}}×)' },
-  'export-title': { zh: '# dsh-tui 会话导出', en: '# dsh-tui session export' },
+  'export-title': { zh: '# dsh-opencode-tui 会话导出', en: '# dsh-opencode-tui session export' },
   'export-time': { zh: '- 导出时间: {{time}}', en: '- Exported: {{time}}' },
   'export-model': { zh: '- 模型: {{model}}', en: '- Model: {{model}}' },
   'export-session': { zh: '- 会话: {{id}}', en: '- Session: {{id}}' },
@@ -172,8 +172,8 @@ const dict = {
     en: 'Multiple IDE windows match this directory equally. Automatic connection stopped to avoid reading another window’s selection.',
   },
   'ide-discovery-ambiguous-recovery': {
-    zh: '请从目标 VS Code 窗口的 dsh-tui 扩展启动新会话，以使用该窗口的明确连接信息。',
-    en: 'Start a new session from the dsh-tui extension in the intended VS Code window to use its explicit connection information.',
+    zh: '请从目标 VS Code 窗口的 dsh-opencode-tui 扩展启动新会话，以使用该窗口的明确连接信息。',
+    en: 'Start a new session from the dsh-opencode-tui extension in the intended VS Code window to use its explicit connection information.',
   },
   'selection-attached': {
     zh: '已选中 {{lines}} 行 · {{path}}',
@@ -401,7 +401,7 @@ const dict = {
   // 再长就会被裁。因此动作（删除 / remove）与前提（其他 / no other）必须挺过裁切，只有
   // 末尾"会自动重建"这句安心话可以让位；`.lock` 同理不再在这里点名 —— 屏幕上放不下，
   // 点名它的是 CLI 的 `--resume` 拒绝句。
-  'resume-mount-ledger-repair': { zh: '该文件已损坏：无其他 dsh-tui 运行时删除它，会自动重建', en: 'Damaged: remove it with no other TUI running (it rebuilds)' },
+  'resume-mount-ledger-repair': { zh: '该文件已损坏：无其他 dsh-opencode-tui 运行时删除它，会自动重建', en: 'Damaged: remove it with no other TUI running (it rebuilds)' },
   'session-mount-occupied-short': { zh: '占用 pid {{pid}}', en: 'held by pid {{pid}}' },
   'resume-failed': { zh: '恢复失败 · {{err}}', en: 'Resume failed · {{err}}' },
   'resume-owned-elsewhere': { zh: '另一个 DSH 进程正在写入此会话。请先在该进程（如 dsh web）释放会话，再重试恢复；不要删除会话或锁文件。', en: 'Another DSH process is writing this session. Release it in that process (for example, dsh web), then retry resume. Do not delete the session or lock files.' },
@@ -605,7 +605,7 @@ const dict = {
   'home-add-workspace': { zh: '添加工作区', en: 'Add workspace' },
   'home-add-hint': { zh: '选择目录并加入列表', en: 'Pick a directory and add it to the list' },
   'home-workspace-missing': { zh: '缺失', en: 'gone' },
-  'home-no-workspaces': { zh: '还没有工作区 · 在任意目录启动 dsh-tui 即可自动加入', en: 'No workspaces yet · start dsh-tui in a directory to add it' },
+  'home-no-workspaces': { zh: '还没有工作区 · 在任意目录启动 dsh-opencode-tui 即可自动加入', en: 'No workspaces yet · start dsh-opencode-tui in a directory to add it' },
   'home-sessions-title': { zh: '{{name}} 的会话', en: 'Sessions in {{name}}' },
   'home-no-sessions': { zh: '这个工作区还没有会话 · Enter 新建一个', en: 'No sessions in this workspace yet · Enter starts one' },
   'home-sessions-loading': { zh: '正在读取会话…', en: 'Loading sessions…' },
@@ -723,7 +723,7 @@ const dict = {
   'balance-hint': { zh: '余额查询免费 · 以 DeepSeek 平台为准', en: 'balance queries are free · authoritative on the DeepSeek platform' },
   'doctor-example-config': { zh: '示例配置  {{path}}', en: 'Example config  {{path}}' },
   'doctor-user-config': { zh: '用户配置  {{path}}', en: 'User config  {{path}}' },
-  'doctor-launch-hint': { zh: '启动方式  dsh-tui.cmd / dsh --profile dsh-tui', en: 'Launch      dsh-tui.cmd / dsh --profile dsh-tui' },
+  'doctor-launch-hint': { zh: '启动方式  dsh-opencode-tui.cmd / dsh --profile dsh-tui', en: 'Launch      dsh-opencode-tui.cmd / dsh --profile dsh-tui' },
   'doctor-route-hint': { zh: '模型路由  由 cordis.yml 的 llm-deepseek 段决定（/model 仅提示重启生效）', en: 'Model route  set by the llm-deepseek block in cordis.yml (/model only hints at restart)' },
   'export-failed': { zh: '导出失败（无法写入工作目录）', en: 'Export failed (cannot write to working directory)' },
   // 导出/调试快照都落在会话工作区根：同步盘（Dropbox/网盘）或共享目录
@@ -743,7 +743,7 @@ const dict = {
   'login-storage-read-only': { zh: '只读', en: 'read-only' },
   'login-base-url': { zh: 'Base URL: {{url}}', en: 'Base URL: {{url}}' },
   'login-official-endpoint': { zh: '官方端点', en: 'official endpoint' },
-  'login-logout-hint': { zh: '使用 /provider 管理 DSH 凭据；若来源为 env，请删除对应环境变量并重启 dsh-tui', en: 'Manage DSH credentials with /provider; for env sources, remove the corresponding environment variable and restart dsh-tui' },
+  'login-logout-hint': { zh: '使用 /provider 管理 DSH 凭据；若来源为 env，请删除对应环境变量并重启 dsh-opencode-tui', en: 'Manage DSH credentials with /provider; for env sources, remove the corresponding environment variable and restart dsh-opencode-tui' },
   // /login 的 OAuth 账号状态段（内置 OAuth 模块挂载时追加）
   'login-oauth-heading': { zh: 'OAuth 账号:', en: 'OAuth accounts:' },
   'login-oauth-row': { zh: '  {{provider}} — {{state}}', en: '  {{provider}} — {{state}}' },
@@ -789,9 +789,9 @@ const dict = {
   'plan-mode-off-desc': { zh: '退出计划模式，恢复正常执行', en: 'Exit plan mode, back to normal execution' },
   'hooks-not-mounted': { zh: 'DSH hooks（dsh-hooks-claude / dsh-hooks-codex）未在本 leaf 挂载。', en: 'DSH hooks (dsh-hooks-claude / dsh-hooks-codex) are not mounted in this leaf.' },
   'hooks-mount-hint': { zh: '需要时可在 cordis.yml 挂载对应 hooks 插件。', en: 'Mount the matching hooks plugin in cordis.yml when needed.' },
-  'update-unavailable': { zh: '当前运行方式不支持自动更新（需经 dsh --profile 启动），请在终端执行 dsh plugin --profile <name> update @deepseek-harness-tui/dsh-tui', en: 'Automatic update is unavailable in this launch mode (needs dsh --profile). Run dsh plugin --profile <name> update @deepseek-harness-tui/dsh-tui in a terminal.' },
+  'update-unavailable': { zh: '当前运行方式不支持自动更新（需经 dsh --profile 启动），请在终端执行 dsh plugin --profile <name> update @chinazph666/dsh-opencode-tui', en: 'Automatic update is unavailable in this launch mode (needs dsh --profile). Run dsh plugin --profile <name> update @chinazph666/dsh-opencode-tui in a terminal.' },
   'update-working': { zh: '当前回合仍在运行，请等待完成后再更新 TUI。', en: 'The current turn is still running. Wait for it to finish before updating the TUI.' },
-  'update-starting': { zh: '正在更新 @deepseek-harness-tui/dsh-tui，完成后会自动重启并恢复当前会话……', en: 'Updating @deepseek-harness-tui/dsh-tui. The TUI will restart and resume this session when finished…' },
+  'update-starting': { zh: '正在更新 @chinazph666/dsh-opencode-tui，完成后会自动重启并恢复当前会话……', en: 'Updating @chinazph666/dsh-opencode-tui. The TUI will restart and resume this session when finished…' },
   'update-available': { zh: '发现新版本：v{{latest}}（当前 v{{current}}）· 输入 /update 一次性对齐 TUI、dsh 引擎与启动器', en: 'New version available: v{{latest}} (current v{{current}}) · type /update to align the TUI, dsh engine and launcher together' },
   'update-check-failed': { zh: '无法确认新版本（网络或 registry 不可达），已尝试直接更新……', en: 'Could not confirm a newer version (network or registry unreachable); attempting the update anyway…' },
   'update-refused-deadlock': { zh: '已取消更新：镜像 registry 目前只能装到 v{{latest}}，而该版本在旧全局启动器的 patch 下会启动死锁（#183/#307）；官方最新为 v{{authoritative}}，待镜像同步后再 /update。', en: 'Update cancelled: the mirror registry can only serve v{{latest}}, which deadlocks boot under older global-launcher patches (#183/#307); official latest is v{{authoritative}} — retry /update after the mirror syncs.' },
@@ -808,7 +808,7 @@ const dict = {
   'update-plan-manual': { zh: 'TUI 已是最新（{{current}}）；{{reason}}，本次未做改动。请手动执行：\n  {{command}}', en: 'The TUI is already current ({{current}}); {{reason}} — nothing was changed this time. Run this manually:\n  {{command}}' },
   'update-plan-manual-toast': { zh: 'TUI 已最新；引擎无法自动对齐，完整修复指引已写入会话。', en: 'The TUI is current; the engine cannot be aligned automatically — the full repair guidance is in the transcript.' },
   'update-plan-newer-title': { zh: 'dsh 有新版本尚未纳入验证', en: 'A newer dsh release is outside the validated line' },
-  'update-plan-newer': { zh: '当前 TUI（{{tui}}）声明的 dsh 范围是 {{range}}；registry 上已有 dsh {{newer}}，但该 TUI 版本尚未声明支持它，因此本次没有改动引擎。等 dsh-tui 适配后重新 /update 即可；这不是安装失败，无需手工安装。', en: 'The current TUI ({{tui}}) declares dsh {{range}}; dsh {{newer}} is already on the registry, but this TUI release does not declare support for it yet, so this run left the engine untouched. Run /update again once a dsh-tui release adds support — this is not an install failure, and no manual install is needed.' },
+  'update-plan-newer': { zh: '当前 TUI（{{tui}}）声明的 dsh 范围是 {{range}}；registry 上已有 dsh {{newer}}，但该 TUI 版本尚未声明支持它，因此本次没有改动引擎。等 dsh-opencode-tui 适配后重新 /update 即可；这不是安装失败，无需手工安装。', en: 'The current TUI ({{tui}}) declares dsh {{range}}; dsh {{newer}} is already on the registry, but this TUI release does not declare support for it yet, so this run left the engine untouched. Run /update again once a dsh-opencode-tui release adds support — this is not an install failure, and no manual install is needed.' },
   'update-plan-newer-toast': { zh: 'dsh {{newer}} 已发布，但尚未纳入本 TUI 的验证范围；原因已写入会话。', en: 'dsh {{newer}} is published but outside this TUI’s validated line; the reason is in the transcript.' },
   'update-plan-blocked': { zh: '已取消更新：新 TUI（{{tui}}）支持的 dsh 范围是 {{range}}，当前 dsh 为 {{current}}，且引擎无法自动升级。原因：{{reason}}。', en: 'Update cancelled: the new TUI ({{tui}}) supports dsh {{range}}, but the current dsh is {{current}} and the engine cannot be upgraded automatically. Why: {{reason}}.' },
   'update-plan-blocked-engine-first': { zh: '已取消更新：官方插件管理器用「当前」引擎校验新 TUI（{{tui}}），它只接受 dsh {{range}}，而当前是 {{current}}；引擎升级排在 TUI 之后，所以这次安装必然被拒绝。先把引擎对齐，再重新 /update，TUI 与启动器会自动跟上。', en: 'Update cancelled: the official plugin manager validates the new TUI ({{tui}}) against the CURRENT engine; it accepts dsh {{range}}, but this engine is {{current}}. The engine step runs after the TUI, so that install would always be rejected. Align the engine first, then rerun /update — the TUI and launcher follow automatically.' },
@@ -820,14 +820,14 @@ const dict = {
   'update-plan-blocked-next-switch': { zh: '引擎自动安装被 DSH_TUI_UPDATE_ENGINE=0 关闭；去掉该开关重新 /update，或现在手动执行：\n  {{command}}', en: 'Engine auto-install is switched off by DSH_TUI_UPDATE_ENGINE=0. Drop that switch and rerun /update, or install manually now:\n  {{command}}' },
   'update-plan-blocked-next-repair': { zh: '这是全局 dsh 安装本身的问题（见上）；修复后重新 /update，或现在手动执行：\n  {{command}}', en: 'The global dsh install itself is the problem (see above). Fix it and rerun /update, or install manually now:\n  {{command}}' },
   'update-plan-blocked-next-engine-first': { zh: '先升级引擎，然后重新 /update：\n  {{command}}', en: 'Upgrade the engine first, then rerun /update:\n  {{command}}' },
-  'update-plan-blocked-too-new': { zh: '已取消更新：新 TUI（{{tui}}）的 dsh 范围最高到 {{range}}，当前 dsh（{{current}}）比它新；不会降级，也不会安装未验证的组合。等 dsh-tui 适配该引擎后再 /update。', en: 'Update cancelled: the new TUI ({{tui}}) declares dsh up to {{range}}, but the current dsh ({{current}}) is newer. This tool never downgrades and will not install an unvalidated combination. Run /update again after a dsh-tui release supports this engine.' },
+  'update-plan-blocked-too-new': { zh: '已取消更新：新 TUI（{{tui}}）的 dsh 范围最高到 {{range}}，当前 dsh（{{current}}）比它新；不会降级，也不会安装未验证的组合。等 dsh-opencode-tui 适配该引擎后再 /update。', en: 'Update cancelled: the new TUI ({{tui}}) declares dsh up to {{range}}, but the current dsh ({{current}}) is newer. This tool never downgrades and will not install an unvalidated combination. Run /update again after a dsh-opencode-tui release supports this engine.' },
   'update-plan-blocked-too-new-title': { zh: '更新已取消：新 TUI {{tui}} 尚未声明支持当前更新的 dsh', en: 'Update cancelled: the new TUI ({{tui}}) does not declare support for your newer dsh' },
   'update-plan-blocked-too-new-toast': { zh: '更新已取消：新 TUI {{tui}} 尚未声明支持当前更新的 dsh；完整说明已写入会话。', en: 'Update cancelled: the new TUI ({{tui}}) does not declare support for your newer dsh; the full explanation is in the transcript.' },
-  'update-plan-blocked-next-too-new': { zh: '目标 TUI 尚未声明支持这个更新的 dsh；等 dsh-tui 适配后重新 /update 即可，不要降级。', en: 'This TUI release does not declare support for the newer dsh yet; rerun /update after a dsh-tui release adds it. Do not downgrade.' },
+  'update-plan-blocked-next-too-new': { zh: '目标 TUI 尚未声明支持这个更新的 dsh；等 dsh-opencode-tui 适配后重新 /update 即可，不要降级。', en: 'This TUI release does not declare support for the newer dsh yet; rerun /update after a dsh-opencode-tui release adds it. Do not downgrade.' },
   'update-launcher-unresolved': { zh: '无法确认全局启动器的位置', en: 'the global launcher could not be located' },
   'update-launcher-disabled': { zh: '全局启动器对齐已被 DSH_TUI_UPDATE_LAUNCHER=0 跳过', en: 'global launcher alignment is skipped by DSH_TUI_UPDATE_LAUNCHER=0' },
   'update-launcher-unsafe-restart': { zh: 'dsh 引擎已推进到 {{version}}，但全局启动器对齐失败——旧启动器与新引擎可能无法加载更新后的 profile，本次不重启。请先对齐启动器，再手动启动：\n  {{command}}', en: 'The dsh engine advanced to {{version}}, but global launcher alignment failed — the old launcher and new engine may not load the updated profile; not restarting. Align the launcher before starting again:\n  {{command}}' },
-  'update-tui-already-current': { zh: 'dsh-tui 已是最新（{{version}}），继续对齐引擎与启动器……', en: 'dsh-tui is already current ({{version}}); aligning the engine and launcher…' },
+  'update-tui-already-current': { zh: 'dsh-opencode-tui 已是最新（{{version}}），继续对齐引擎与启动器……', en: 'dsh-opencode-tui is already current ({{version}}); aligning the engine and launcher…' },
   'update-engine-starting': { zh: '正在对齐 dsh 引擎：{{from}} → {{to}}……', en: 'Aligning the dsh engine: {{from}} → {{to}}…' },
   'update-engine-failed': { zh: 'dsh 引擎未对齐（退出码 {{code}}），正在检查现有引擎是否仍可启动……若为网络或镜像原因，可稍后重新 /update；否则手动修复：\n  {{command}}', en: 'The dsh engine was not aligned (exit {{code}}); checking whether the existing engine still starts… For a network or mirror failure, retry /update later; otherwise repair manually:\n  {{command}}' },
   'update-engine-unverified': { zh: 'dsh 引擎安装后版本校验未通过（期望 {{expected}}，读到 {{installed}}）。手动修复：\n  {{command}}', en: 'The dsh engine install failed its version check (expected {{expected}}, read {{installed}}). Repair manually:\n  {{command}}' },
@@ -836,7 +836,7 @@ const dict = {
   'update-engine-skip-manual': { zh: '{{reason}}。更新会继续；请手动对齐引擎：\n  {{command}}', en: '{{reason}}. The update continues; align the engine manually:\n  {{command}}' },
   'update-engine-skip-toast': { zh: 'dsh 引擎未对齐，完整指引已写入会话。', en: 'The dsh engine was not aligned; the full guidance is in the transcript.' },
   'update-engine-failure-tolerated': { zh: '现有 dsh {{current}} 仍可启动，且在目标 TUI 支持的 {{range}} 内；继续。', en: 'The existing dsh {{current}} still starts and is within the target TUI’s supported {{range}}; continuing.' },
-  'update-engine-unsafe-restart': { zh: '引擎步骤失败，且无法证明现有 dsh 仍可启动（入口进程启动失败，`dsh --version` 也跑不通）——为避免重启到半损坏的引擎，本次不重启。当前 dsh：{{current}}；目标范围：{{range}}。请先修复引擎（Windows 上可先执行 `dsh-tui update`）：\n  {{command}}', en: 'The engine step failed and the existing dsh cannot be proven bootable (its entry point failed to start and `dsh --version` did not run) — not restarting into a half-written engine. Current dsh: {{current}}; target range: {{range}}. Repair the engine first (on Windows, `dsh-tui update` is the clean path):\n  {{command}}' },
+  'update-engine-unsafe-restart': { zh: '引擎步骤失败，且无法证明现有 dsh 仍可启动（入口进程启动失败，`dsh --version` 也跑不通）——为避免重启到半损坏的引擎，本次不重启。当前 dsh：{{current}}；目标范围：{{range}}。请先修复引擎（Windows 上可先执行 `dsh-opencode-tui update`）：\n  {{command}}', en: 'The engine step failed and the existing dsh cannot be proven bootable (its entry point failed to start and `dsh --version` did not run) — not restarting into a half-written engine. Current dsh: {{current}}; target range: {{range}}. Repair the engine first (on Windows, `dsh-opencode-tui update` is the clean path):\n  {{command}}' },
   'update-engine-entry-unresolved': { zh: '引擎安装已结束，但无法确认可启动的 dsh JS 入口——为避免执行已删除的旧安装路径，本次不重启。当前 dsh：{{current}}；目标范围：{{range}}。请先修复引擎：\n  {{command}}', en: 'The engine install finished, but a bootable dsh JS entry could not be confirmed — not restarting through a stale install path. Current dsh: {{current}}; target range: {{range}}. Repair the engine first:\n  {{command}}' },
   'update-engine-path-mismatch': { zh: 'dsh 引擎已装到目标前缀，但 PATH 上的 `dsh --version` 仍报告 {{cli}}（期望 {{expected}}）——下一次启动可能仍用旧引擎。请检查 PATH，或手动执行：\n  {{command}}', en: 'The dsh engine landed in the target prefix, but `dsh --version` on PATH still reports {{cli}} (expected {{expected}}) — the next launch may still use the old engine. Check PATH, or run:\n  {{command}}' },
   'update-engine-not-advanced': { zh: 'dsh 引擎更新后版本没有前进（仍为 {{now}}，原为 {{from}}）；请执行 {{command}} 后重试。', en: 'The dsh engine did not advance after the update (still {{now}}, was {{from}}); run {{command}} and retry.' },
@@ -845,8 +845,8 @@ const dict = {
   'update-host-disabled': { zh: '引擎升级已被 DSH_TUI_UPDATE_ENGINE=0 禁用', en: 'engine upgrades are disabled by DSH_TUI_UPDATE_ENGINE=0' },
   'update-host-unknown-current': { zh: '无法读取当前 dsh 版本', en: 'the current dsh version could not be read' },
   'update-host-unknown-range': { zh: '无法确定目标 TUI 支持的 dsh 范围', en: 'the target TUI dsh range could not be determined' },
-  'update-host-newer': { zh: '当前 dsh 比目标 TUI 验证过的版本更新（不降级；等 dsh-tui 适配后会重新纳入验证）', en: 'the current dsh is newer than the target TUI validates (never downgraded; it is re-validated once a dsh-tui release supports it)' },
-  'update-host-newer-published': { zh: 'registry 上已有 dsh {{newer}}，但该 TUI 版本尚未声明支持它（停在验证线内，等 dsh-tui 适配后再 /update）', en: 'dsh {{newer}} is already on the registry, but this TUI release does not declare support for it yet (staying on the validated line; run /update after a dsh-tui update adds support)' },
+  'update-host-newer': { zh: '当前 dsh 比目标 TUI 验证过的版本更新（不降级；等 dsh-opencode-tui 适配后会重新纳入验证）', en: 'the current dsh is newer than the target TUI validates (never downgraded; it is re-validated once a dsh-opencode-tui release supports it)' },
+  'update-host-newer-published': { zh: 'registry 上已有 dsh {{newer}}，但该 TUI 版本尚未声明支持它（停在验证线内，等 dsh-opencode-tui 适配后再 /update）', en: 'dsh {{newer}} is already on the registry, but this TUI release does not declare support for it yet (staying on the validated line; run /update after a dsh-opencode-tui update adds support)' },
   'update-host-offline': { zh: '无法查询 registry 上的 dsh 版本（离线或 registry 不可达）', en: 'could not check dsh versions on the registry (offline or registry unreachable)' },
   'update-host-node-unsupported': { zh: '目标 TUI 支持的 dsh 版本已发布，但需要 Node {{node}}（当前 Node {{current}}），需先升级 Node', en: 'the dsh releases the target TUI supports are published but need Node {{node}} (this is Node {{current}}); upgrade Node first' },
   'update-host-no-version': { zh: 'registry 上没有该 TUI 版本支持的 dsh 发行版', en: 'the registry has no dsh release supported by the target TUI' },
@@ -867,7 +867,7 @@ const dict = {
   'reload-kind-model': { zh: '模型', en: 'model' },
   'reload-kind-activity': { zh: '活动指示', en: 'activity' },
   // ── /restart (process restart with session resume) ────────────────────
-  'restart-starting': { zh: '正在重启 dsh-tui，完成后自动恢复当前会话……', en: 'Restarting dsh-tui. The session resumes when it comes back…' },
+  'restart-starting': { zh: '正在重启 dsh-opencode-tui，完成后自动恢复当前会话……', en: 'Restarting dsh-opencode-tui. The session resumes when it comes back…' },
   'restart-during-turn': { zh: '当前回合仍在运行，正在中断重启；排队输入（连同图片）会在重启后暂存，不会自动发送。若进程无法正常收尾，退出后会打印恢复本会话的命令，并注明排队输入保存在哪里。', en: 'The current turn is still running; interrupting and restarting. Queued input is held after the restart, images included, not sent automatically. If the process cannot shut down cleanly it exits and prints the command that resumes this session and where the queued input is kept.' },
   'restart-unavailable': { zh: '当前运行方式不支持进程内重启（未挂载重启通道）。', en: 'Restart is unavailable in this launch mode (no restart channel mounted).' },
   'streaming-folded': { zh: '…（前 {{count}} 字符流式期间已折叠，落定后完整显示）', en: '…(first {{count}} chars folded while streaming; full text renders once the turn settles)' },
@@ -983,16 +983,16 @@ const dict = {
   },
 
   // ── plugin.ts — /update flow ───────────────────────────────────────
-  'update-aborted-no-profile': { zh: 'dsh-tui 更新中止：未解析到 dsh profile。', en: 'dsh-tui update aborted: no dsh profile resolved.' },
+  'update-aborted-no-profile': { zh: 'dsh-opencode-tui 更新中止：未解析到 dsh profile。', en: 'dsh-opencode-tui update aborted: no dsh profile resolved.' },
   // 0.8.3 launcher alignment bridge: /update only replaces the profile
-  // copy; the global `dsh-tui` launcher must be aligned separately.
+  // copy; the global `dsh-opencode-tui` launcher must be aligned separately.
   'update-launcher-align-unknown': {
-    zh: 'Profile 已更新到 v{{version}}。如果你平时使用全局 dsh-tui 命令启动，请同步更新全局启动器：\n  npm install -g --legacy-peer-deps @deepseek-harness-tui/dsh-tui@{{version}}\n（--legacy-peer-deps 可绕过 npm 12 的 peer 解析崩溃，全局启动器是瘦壳，跳过全局 peer 解析是安全的）',
-    en: 'The profile is now v{{version}}. If you normally launch with the global dsh-tui command, align the global launcher too:\n  npm install -g --legacy-peer-deps @deepseek-harness-tui/dsh-tui@{{version}}\n(--legacy-peer-deps works around an npm 12 peer-resolution crash; the global launcher is a thin shim, so skipping global peer resolution is safe.)',
+    zh: 'Profile 已更新到 v{{version}}。如果你平时使用全局 dsh-opencode-tui 命令启动，请同步更新全局启动器：\n  npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui@{{version}}\n（--legacy-peer-deps 可绕过 npm 12 的 peer 解析崩溃，全局启动器是瘦壳，跳过全局 peer 解析是安全的）',
+    en: 'The profile is now v{{version}}. If you normally launch with the global dsh-opencode-tui command, align the global launcher too:\n  npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui@{{version}}\n(--legacy-peer-deps works around an npm 12 peer-resolution crash; the global launcher is a thin shim, so skipping global peer resolution is safe.)',
   },
   'update-launcher-outdated': {
-    zh: 'Profile 已更新到 v{{profile}}，但全局启动器仍是 v{{launcher}}。请同步更新：\n  npm install -g --legacy-peer-deps @deepseek-harness-tui/dsh-tui@{{profile}}\n（--legacy-peer-deps 可绕过 npm 12 的 peer 解析崩溃，见 #459）',
-    en: 'The profile is now v{{profile}}, but the global launcher is still v{{launcher}}. Align it with:\n  npm install -g --legacy-peer-deps @deepseek-harness-tui/dsh-tui@{{profile}}\n(--legacy-peer-deps works around an npm 12 peer-resolution crash, see #459.)',
+    zh: 'Profile 已更新到 v{{profile}}，但全局启动器仍是 v{{launcher}}。请同步更新：\n  npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui@{{profile}}\n（--legacy-peer-deps 可绕过 npm 12 的 peer 解析崩溃，见 #459）',
+    en: 'The profile is now v{{profile}}, but the global launcher is still v{{launcher}}. Align it with:\n  npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui@{{profile}}\n(--legacy-peer-deps works around an npm 12 peer-resolution crash, see #459.)',
   },
 
   // ── components/ActivityLine.tsx ──────────────────────────────────────
@@ -1097,8 +1097,8 @@ const dict = {
   // the problem AND the fix — the command pins the newest validated line this
   // Node can start, or `logo-drift-node` asks for a Node upgrade when none can).
   'logo-drift-newer': {
-    zh: 'dsh 引擎为 {{installed}}，比本界面验证过的 {{validated}} 新，可能出现兼容问题；求稳可执行 npm i -g @deepseek-ai/dsh@{{primary}} 降级，或等待 dsh-tui 适配新版。',
-    en: 'The dsh engine ({{installed}}) is newer than the {{validated}} this UI is validated against, so issues are possible; downgrade via npm i -g @deepseek-ai/dsh@{{primary}} for stability, or wait for a dsh-tui update.',
+    zh: 'dsh 引擎为 {{installed}}，比本界面验证过的 {{validated}} 新，可能出现兼容问题；求稳可执行 npm i -g @deepseek-ai/dsh@{{primary}} 降级，或等待 dsh-opencode-tui 适配新版。',
+    en: 'The dsh engine ({{installed}}) is newer than the {{validated}} this UI is validated against, so issues are possible; downgrade via npm i -g @deepseek-ai/dsh@{{primary}} for stability, or wait for a dsh-opencode-tui update.',
   },
   'logo-drift-older': {
     zh: 'dsh 引擎为 {{installed}}，低于本界面验证过的 {{validated}}，部分功能可能不可用；建议执行 npm i -g @deepseek-ai/dsh@{{primary}} 升级。',
@@ -1280,8 +1280,8 @@ const dict = {
   'sugg-color-name-desc': { zh: '会话强调色', en: 'Session accent color' },
 
   // ── dsh-adapter/plugin.ts（/settings 渲染设置）───────────────────────
-  'settings-fullscreen-restart': { zh: '全屏设置已保存，重启 dsh-tui 后生效', en: 'Fullscreen preference saved — restart dsh-tui to apply' },
-  'settings-launchpad-restart': { zh: '启动页设置已保存，重启 dsh-tui 后生效', en: 'Launchpad preference saved — restart dsh-tui to apply' },
+  'settings-fullscreen-restart': { zh: '全屏设置已保存，重启 dsh-opencode-tui 后生效', en: 'Fullscreen preference saved — restart dsh-opencode-tui to apply' },
+  'settings-launchpad-restart': { zh: '启动页设置已保存，重启 dsh-opencode-tui 后生效', en: 'Launchpad preference saved — restart dsh-opencode-tui to apply' },
   'settings-terminal-images-restart': { zh: '图片预览设置已保存，使用 /restart 重启 TUI 后生效', en: 'Image preview preference saved — use /restart to apply' },
   'settings-fullscreen-migrated': { zh: '全屏已是出厂默认（已清除更新前的 inline 选择）；偏好 inline 可在 /settings 改回', en: 'Fullscreen is now the factory default (pre-update inline choice cleared); prefer inline? Switch back in /settings' },
 
@@ -1561,8 +1561,8 @@ const dict = {
   },
   'plugins-list-header': { zh: '你装的额外插件（{{count}}）：', en: 'Plugins you added ({{count}}):' },
   'plugins-list-empty': {
-    zh: '本 profile 没有额外插件：只有安装自带与 dsh-tui 自身。装好后用 /plugin list 复查。',
-    en: 'No extra plugins in this profile: only the installation-supplied bundles and dsh-tui itself. Run /plugin list again after installing one.',
+    zh: '本 profile 没有额外插件：只有安装自带与 dsh-opencode-tui 自身。装好后用 /plugin list 复查。',
+    en: 'No extra plugins in this profile: only the installation-supplied bundles and dsh-opencode-tui itself. Run /plugin list again after installing one.',
   },
   'plugins-experimental-header': {
     zh: 'DSH 自带实验性功能（EXP，{{count}} 项）：',
@@ -1677,7 +1677,7 @@ const dict = {
   'plugins-install-restart-hint': { zh: '重启本应用后它才会作为后端 / 贡献生效。', en: 'Restart this app for it to take effect as a backend / contribution.' },
   'plugins-install-failed': { zh: '安装失败：{{reason}}', en: 'Install failed: {{reason}}' },
   'plugins-install-manual': { zh: '手工命令：dsh plugin --profile {{profile}} add {{spec}}', en: 'Manual command: dsh plugin --profile {{profile}} add {{spec}}' },
-  'plugins-install-rescue': { zh: '反复失败时用救援 profile：dsh-tui safe --rescue', en: 'If it keeps failing, use the rescue profile: dsh-tui safe --rescue' },
+  'plugins-install-rescue': { zh: '反复失败时用救援 profile：dsh-opencode-tui safe --rescue', en: 'If it keeps failing, use the rescue profile: dsh-opencode-tui safe --rescue' },
   'plugins-install-cancelled': { zh: '已取消安装（profile 已回滚）', en: 'Install cancelled (the profile was rolled back)' },
   'plugins-install-cancel-too-late': { zh: '已进入应用阶段，无法取消', en: 'Already applying; it cannot be cancelled' },
   'plugins-install-cancel-not-running': { zh: '没有在跑的安装（可能已经结束）', en: 'No installation is running (it may have finished)' },
@@ -2489,8 +2489,8 @@ const dict = {
   'cmd-desc-background': { zh: '打开会话总览（DSH 先转后台）' },
   'cmd-desc-rename': { zh: '重命名当前会话' },
   'cmd-desc-recap': { zh: '生成最近会话活动摘要（可应用建议标题）' },
-  'cmd-desc-quit': { zh: '退出 dsh-tui' },
-  'cmd-desc-q': { zh: '退出 dsh-tui' },
+  'cmd-desc-quit': { zh: '退出 dsh-opencode-tui' },
+  'cmd-desc-q': { zh: '退出 dsh-opencode-tui' },
   'cmd-desc-rewind': { zh: '回退会话到历史消息' },
   'cmd-desc-tree': { zh: '浏览会话分叉树（回退/分叉/切分支）' },
   'cmd-desc-fork': { zh: '把当前会话分叉为可恢复副本' },
@@ -2501,7 +2501,7 @@ const dict = {
   'cmd-desc-status': { zh: '查看会话状态' },
   'cmd-desc-cost': { zh: '查看会话 token 用量' },
   'cmd-desc-balance': { zh: '查看 DeepSeek 账户余额' },
-  'cmd-desc-config': { zh: '查看 dsh-tui 配置来源' },
+  'cmd-desc-config': { zh: '查看 dsh-opencode-tui 配置来源' },
   'cmd-desc-reload': { zh: '重读偏好文件并立即生效' },
   'cmd-desc-settings': { zh: '查看和编辑插件设置' },
   'cmd-desc-doctor': { zh: '运行环境检查' },
@@ -2834,7 +2834,7 @@ const dict = {
   'cmd-desc-mcp': { zh: '查看 MCP 状态' },
   'cmd-desc-skills': { zh: '列出所有可用技能' },
   'cmd-desc-plugin': { zh: '打开插件面板管理插件；`list`/`info` 查看条目，`diagnostics` 输出完整诊断' },
-  'cmd-desc-update': { zh: '一次性对齐 dsh-tui、dsh 引擎与全局启动器并重启' },
+  'cmd-desc-update': { zh: '一次性对齐 dsh-opencode-tui、dsh 引擎与全局启动器并重启' },
   // Misc
   'cmd-desc-vim': { zh: '切换 vim 模式' },
   'cmd-desc-terminal-setup': { zh: '查看终端配置建议' },
@@ -2845,8 +2845,8 @@ const dict = {
   'cmd-desc-workspace-open': { zh: '打开路径或工作区 URI', en: 'Open a path or workspace URI' },
   // Help / exit
   'cmd-desc-help': { zh: '查看快捷键与命令' },
-  'cmd-desc-restart': { zh: '重启 dsh-tui 并恢复当前会话' },
-  'cmd-desc-exit': { zh: '退出 dsh-tui' },
+  'cmd-desc-restart': { zh: '重启 dsh-opencode-tui 并恢复当前会话' },
+  'cmd-desc-exit': { zh: '退出 dsh-opencode-tui' },
   // Registry-injected (external) commands — zh only; en falls back to the
   // registry's own description, and unlisted externals always fall back.
   'cmd-desc-plan': { zh: '切换计划模式（/plan off 退出）' },
@@ -2963,7 +2963,7 @@ const dict = {
   'kernel-handoff-failed-reason-boot': { zh: '新会话启动失败', en: 'the new session failed to start' },
   'kernel-handoff-failed-reason-spawn': { zh: '无法启动替换进程', en: 'could not spawn the replacement process' },
   'kernel-handoff-crashed': { zh: '新会话异常退出（代码 {{code}}）。', en: 'The new session exited abnormally (code {{code}}).' },
-  'kernel-handoff-safe-hint': { zh: '可运行 dsh-tui safe 进入安全模式诊断。', en: 'Run dsh-tui safe for read-only diagnostics.' },
+  'kernel-handoff-safe-hint': { zh: '可运行 dsh-opencode-tui safe 进入安全模式诊断。', en: 'Run dsh-opencode-tui safe for read-only diagnostics.' },
   'kernel-picker-title': { zh: '选择内核', en: 'Choose kernel' },
   'kernel-probing': { zh: '检测中…', en: 'Checking…' },
   'kernel-already-current': { zh: '已经是当前内核', en: 'Already the current kernel' },
@@ -2981,12 +2981,12 @@ const dict = {
   // 后端已不在注册表时，`--backend {{from}} --resume` 会再撞同一条拒绝，那一支因此走
   // resume-target-revoked-uninstalled，只给「装上再试」。
   'resume-target-revoked': {
-    zh: '无法恢复上次会话：它由「{{from}}」后端记录，而本次启动使用的是「{{kernel}}」后端。启动恢复只针对所选后端——要恢复「{{from}}」记下的那条：dsh-tui --backend {{from}} --resume；要恢复本次所选后端自己的上次会话：dsh-tui --backend {{kernelId}} --resume；也可以去掉 --resume 重新启动。',
-    en: 'Cannot resume the last session: it was recorded by the "{{from}}" backend while this launch runs on "{{kernel}}". Startup recovery only ever targets the selected backend — to reopen the session "{{from}}" recorded: `dsh-tui --backend {{from}} --resume`; to reopen the last session of this launch\'s backend: `dsh-tui --backend {{kernelId}} --resume`; or drop --resume to start fresh.',
+    zh: '无法恢复上次会话：它由「{{from}}」后端记录，而本次启动使用的是「{{kernel}}」后端。启动恢复只针对所选后端——要恢复「{{from}}」记下的那条：dsh-opencode-tui --backend {{from}} --resume；要恢复本次所选后端自己的上次会话：dsh-opencode-tui --backend {{kernelId}} --resume；也可以去掉 --resume 重新启动。',
+    en: 'Cannot resume the last session: it was recorded by the "{{from}}" backend while this launch runs on "{{kernel}}". Startup recovery only ever targets the selected backend — to reopen the session "{{from}}" recorded: `dsh-opencode-tui --backend {{from}} --resume`; to reopen the last session of this launch\'s backend: `dsh-opencode-tui --backend {{kernelId}} --resume`; or drop --resume to start fresh.',
   },
   'resume-target-revoked-uninstalled': {
-    zh: '无法恢复上次会话：它由「{{from}}」后端记录，而该后端本次启动未安装（或已不在此 profile 的注册表里），本次启动使用的是「{{kernel}}」后端。恢复它要先装上该后端，再运行 dsh-tui --backend {{from}} --resume；或去掉 --resume 重新启动。',
-    en: 'Cannot resume the last session: it was recorded by the "{{from}}" backend, which is not installed for this launch (or is no longer in this profile\'s registry), while this launch runs on "{{kernel}}". Resuming it needs that backend installed first, then `dsh-tui --backend {{from}} --resume`; or drop --resume to start fresh.',
+    zh: '无法恢复上次会话：它由「{{from}}」后端记录，而该后端本次启动未安装（或已不在此 profile 的注册表里），本次启动使用的是「{{kernel}}」后端。恢复它要先装上该后端，再运行 dsh-opencode-tui --backend {{from}} --resume；或去掉 --resume 重新启动。',
+    en: 'Cannot resume the last session: it was recorded by the "{{from}}" backend, which is not installed for this launch (or is no longer in this profile\'s registry), while this launch runs on "{{kernel}}". Resuming it needs that backend installed first, then `dsh-opencode-tui --backend {{from}} --resume`; or drop --resume to start fresh.',
   },
   'resume-target-revoked-retry': {
     zh: '安全模式重试：忽略由「{{from}}」后端记录的上次会话（本次启动用的是「{{kernel}}」），按冷启动继续。',

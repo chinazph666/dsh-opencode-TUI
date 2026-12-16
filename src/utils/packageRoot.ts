@@ -1,5 +1,5 @@
 /**
- * Depth-independent package root resolution for `@deepseek-harness-tui/dsh-tui`.
+ * Depth-independent package root resolution for `@chinazph666/dsh-opencode-tui`.
  *
  * Modules run at different depths depending on the execution layout:
  * - source / `tsx`:          `src/...`
@@ -13,11 +13,11 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const PACKAGE_NAME = '@deepseek-harness-tui/dsh-tui'
+const PACKAGE_NAME = '@chinazph666/dsh-opencode-tui'
 const MAX_ASCENT = 6
 
 /**
- * Locate the enclosing `@deepseek-harness-tui/dsh-tui` package root starting
+ * Locate the enclosing `@chinazph666/dsh-opencode-tui` package root starting
  * from `fromUrl` (defaults to this module's URL). Returns `undefined` when no
  * matching `package.json` exists within {@link MAX_ASCENT} parent directories.
  */

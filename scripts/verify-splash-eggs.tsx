@@ -62,7 +62,7 @@ const KERNING_CAP = 12
 /** 鲸鱼 art 包围盒的中心列（`LogoV2.tsx` 的 `WHALE_CENTER`）。 */
 const WHALE_CENTER = 18.5
 /** 仓库地址：写死在这里——常量被改错（哪怕只是大小写）也要红。 */
-const REPO_URL = 'https://github.com/ccch1mneyyy/dsh-TUI'
+const REPO_URL = 'https://github.com/chinazph666/dsh-opencode-TUI'
 
 let failed = 0
 const check = (name: string, ok: boolean, detail = ''): void => {

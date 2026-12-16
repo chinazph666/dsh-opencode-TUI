@@ -54,10 +54,10 @@ Contract, rule table, and example: seam XI "footer fields" in the
 
 Also an experimental public surface:
 
-- `@deepseek-harness-tui/dsh-tui/api` (types-only entry).
+- `@chinazph666/dsh-opencode-tui/api` (types-only entry).
 - **Rows inside a preset (experimental, seam VII)**: a bundle changes the `config` of a row
   inside a preset dsh-TUI registers (for example, turning off `standard`'s
-  `compaction-basic` auto-compaction) with a `@deepseek-harness-tui/dsh-tui/preset-patch` row;
+  `compaction-basic` auto-compaction) with a `@chinazph666/dsh-opencode-tui/preset-patch` row;
   see seam VII of the [admission and development guide](../tui-profile/docs/plugin-admission-and-development.md).
 - **Side panels (experimental, §18)**: `ctx.tuiPanels.register({ apiVersion:
   1, id, title, icon?, component | compact })` registers a right-sidebar
@@ -68,7 +68,7 @@ Also an experimental public surface:
   descriptor-validated only this phase and not mounted yet**; `sendToChat`
   requires the `panels.chat.attach` grant (a later version) and currently
   always returns `false` with a one-time hint. Types live at
-  `@deepseek-harness-tui/dsh-tui/panels` and `./api`.
+  `@chinazph666/dsh-opencode-tui/panels` and `./api`.
   Panel bodies can use `ui.Markdown` / `ui.CodeBlock` (experimental, narrowed
   wrappers): the first takes a markdown string, the second raw code plus an
   optional language tag (fence length, language-tag sanitising and syntax
@@ -98,10 +98,10 @@ Also an experimental public surface:
   300 ms budget, and a timeout or throw costs only that provider's rows; ≤50 rows
   per provider per query, ≤4 providers per plugin, ≤16 in total; `register`
   throws on malformed input or an exhausted budget, and the disposer is bound to
-  the activation. Types live at `@deepseek-harness-tui/dsh-tui/extensions` and
+  the activation. Types live at `@chinazph666/dsh-opencode-tui/extensions` and
   `./api`; the rule table is seam XV of the
   [admission & development guide](../tui-profile/docs/plugin-admission-and-development.md).
-- The `@deepseek-harness-tui/dsh-tui/test-utils` subpath and
+- The `@chinazph666/dsh-opencode-tui/test-utils` subpath and
   `ctx.tuiPluginHost.grants.corrupt` were removed in the adapter layering
   refactor (#705).
 - **The backend contribution family (`tui.dsh/v1alpha1` `Backend`, seam XIV) has its
@@ -140,7 +140,7 @@ Also an experimental public surface:
   provenance is only a one-vote-to-veto seam with no online check at all (the
   host service exposes no such API; the clause and its six evidence levels are
   written up in the [admission and development
-  guide](https://github.com/ccch1mneyyy/dsh-TUI/blob/main/tui-profile/docs/plugin-admission-and-development.md)), and with no
+  guide](https://github.com/chinazph666/dsh-opencode-TUI/blob/main/tui-profile/docs/plugin-admission-and-development.md)), and with no
   service the transcript reports the CLI command and the reason instead of
   **running `dsh plugin` on the user's behalf** (no pane opens: there is no flow
   to drive).

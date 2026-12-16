@@ -3,14 +3,14 @@
 [Documentation index](README.md) · [简体中文](contributing.md)
 
 Thanks for considering contributing to dsh-TUI! This guide is the shared
-development contract for humans and coding agents working on `@deepseek-harness-tui/dsh-tui`.
+development contract for humans and coding agents working on `@chinazph666/dsh-opencode-tui`.
 
 ## How To Contribute
 
 - **Report bugs** through the bug issue form: version, terminal environment,
   and a minimal reproduction. A report does not reserve the implementation or
   authorize a pull request.
-- **Request features** in [Discussions Ideas](https://github.com/ccch1mneyyy/dsh-TUI/discussions/new?category=ideas).
+- **Request features** in [Discussions Ideas](https://github.com/chinazph666/dsh-opencode-TUI/discussions/new?category=ideas).
   - Issues do not accept feature requests.
   - Accepted proposals get a tracking issue, and its assignee owns the implementation.
   - **Do not start writing code before the proposal is accepted** — OAuth, `/cost`,
@@ -116,9 +116,9 @@ are still enforced by GitHub, and Mergify is **not** on any bypass list.
 ## Scope
 
 This file applies to the entire repository. It is the shared development
-contract for humans and coding agents working on `@deepseek-harness-tui/dsh-tui`.
+contract for humans and coding agents working on `@chinazph666/dsh-opencode-tui`.
 
-`@deepseek-harness-tui/dsh-tui` is a single-package, ESM-only TypeScript project.
+`@chinazph666/dsh-opencode-tui` is a single-package, ESM-only TypeScript project.
 It provides a React terminal UI front door for DeepSeek Harness through Cordis.
 
 - The package owns the TUI, its local command surface, and an Ink/Yoga renderer.
@@ -245,7 +245,7 @@ seam.
 - Install a clean checkout with:
 
   ```sh
-  git clone --recurse-submodules https://github.com/ccch1mneyyy/dsh-TUI.git
+  git clone --recurse-submodules https://github.com/chinazph666/dsh-opencode-TUI.git
   cd dsh-TUI
   pnpm install --frozen-lockfile
   ```

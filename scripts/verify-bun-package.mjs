@@ -107,7 +107,7 @@ try {
   await writeFile(join(temporaryRoot, 'package.json'), '{"private":true,"type":"module"}\n')
   const bunCommand = await resolveBunCommand()
   // The DSH host supplies the framework packages dsh-tui declares as optional
-  // peers (`npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui`).
+  // peers (`npm install -g @deepseek-ai/dsh @chinazph666/dsh-opencode-tui`).
   // Stand in for it with every optional peer the shipped bundle imports, at the
   // versions this checkout resolves, instead of relying on another
   // dependency's peer to drag them in.
@@ -119,11 +119,11 @@ try {
   run(bunCommand, [
     '-e',
     [
-      "await import('@deepseek-harness-tui/dsh-tui')",
-      "await import('@deepseek-harness-tui/dsh-tui/extensions')",
-      "await import('./node_modules/@deepseek-harness-tui/dsh-tui/node_modules/@dsh-std/manifest')",
+      "await import('@chinazph666/dsh-opencode-tui')",
+      "await import('@chinazph666/dsh-opencode-tui/extensions')",
+      "await import('./node_modules/@chinazph666/dsh-opencode-tui/node_modules/@dsh-std/manifest')",
       // The math image backend's bundled MathJax must load and typeset.
-      "{ const { createTexToSvg } = await import('./node_modules/@deepseek-harness-tui/dsh-tui/node_modules/@dsh-tui-vendor/mathjax-tex-svg'); if (!createTexToSvg().convert('x^2', false).svg.startsWith('<svg')) throw new Error('MathJax bundle did not typeset') }",
+      "{ const { createTexToSvg } = await import('./node_modules/@chinazph666/dsh-opencode-tui/node_modules/@dsh-tui-vendor/mathjax-tex-svg'); if (!createTexToSvg().convert('x^2', false).svg.startsWith('<svg')) throw new Error('MathJax bundle did not typeset') }",
     ].join(';'),
   ], temporaryRoot)
 

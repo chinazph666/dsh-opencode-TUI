@@ -39,7 +39,7 @@ try {
   // Foreign nested package.json must be skipped in favor of enclosing dsh-tui root
   const pkgRoot = join(scratch, 'pkg')
   mkdirSync(join(pkgRoot, 'lib', 'bundle', 'chunks'), { recursive: true })
-  writeFileSync(join(pkgRoot, 'package.json'), JSON.stringify({ name: '@deepseek-harness-tui/dsh-tui', version: '0.20.2' }))
+  writeFileSync(join(pkgRoot, 'package.json'), JSON.stringify({ name: '@chinazph666/dsh-opencode-tui', version: '0.20.2' }))
   writeFileSync(join(pkgRoot, 'lib', 'package.json'), JSON.stringify({ name: 'foreign-nested', version: '9.9.9' }))
   check(
     'skips nearer foreign package.json and finds enclosing dsh-tui root',
@@ -58,7 +58,7 @@ try {
   // Malformed JSON at a deeper level does not crash ascent
   const corruptNested = join(scratch, 'corrupt')
   mkdirSync(join(corruptNested, 'lib', 'bundle'), { recursive: true })
-  writeFileSync(join(corruptNested, 'package.json'), JSON.stringify({ name: '@deepseek-harness-tui/dsh-tui', version: '0.20.2' }))
+  writeFileSync(join(corruptNested, 'package.json'), JSON.stringify({ name: '@chinazph666/dsh-opencode-tui', version: '0.20.2' }))
   writeFileSync(join(corruptNested, 'lib', 'package.json'), '{not json')
   check(
     'ignores unreadable/corrupt nested package.json and keeps ascending',

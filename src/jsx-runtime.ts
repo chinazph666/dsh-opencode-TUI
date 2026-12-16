@@ -6,7 +6,7 @@
 //
 // Plugin tsconfig:
 //   "jsx": "react-jsx",
-//   "jsxImportSource": "@deepseek-harness-tui/dsh-tui"
+//   "jsxImportSource": "@chinazph666/dsh-opencode-tui"
 //
 // Hooks still come from the scene props' injected `React` — this module
 // covers element creation only.

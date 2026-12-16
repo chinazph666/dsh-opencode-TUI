@@ -28,7 +28,7 @@ if (process.platform === 'win32') {
 const tmp = mkdtempSync(join(tmpdir(), 'verify-launcher-probe-'))
 const home = join(tmp, 'home')
 const dshHome = join(home, 'dsh')
-const pkg = join(dshHome, 'profiles', 'dsh-tui', 'node_modules', '@deepseek-harness-tui', 'dsh-tui')
+const pkg = join(dshHome, 'profiles', 'dsh-tui', 'node_modules', '@chinazph666', 'dsh-opencode-tui')
 const bin = join(pkg, 'bin', 'dsh-tui.js')
 const entry = join(pkg, 'lib', 'types', 'dsh-adapter', 'host-entry.js')
 const stubs = join(tmp, 'stub-bin')
@@ -71,7 +71,7 @@ function check(name, ok) {
 
 try {
   for (const dir of [dirname(bin), dirname(entry), stubs, emptyPath]) mkdirSync(dir, { recursive: true })
-  writeFileSync(join(pkg, 'package.json'), JSON.stringify({ name: '@deepseek-harness-tui/dsh-tui', version: '0.0.0-fixture', type: 'module' }))
+  writeFileSync(join(pkg, 'package.json'), JSON.stringify({ name: '@chinazph666/dsh-opencode-tui', version: '0.0.0-fixture', type: 'module' }))
   writeFileSync(bin, source)
   writeFileSync(observer, `const cp = require('node:child_process');
 const fs = require('node:fs');
@@ -180,7 +180,7 @@ process.exit(Number(args[0] === '--version' ? process.env.PROBE_VERSION_EXIT ?? 
 
   r = run('entry-failure', { PROBE_ENTRY_EXIT: '23', PROBE_ENTRY_MESSAGE: 'fixture entry failed' })
   check('entry failure: exactly one actual diagnostic probe', r.probeSpawns.length === 1 && r.versions.length === 1 && r.profiles.length === 0)
-  check('entry failure: original status and safe guidance preserved', r.status === 23 && r.entries.length === 1 && r.stderr.includes('fixture entry failed') && r.stderr.includes('dsh-tui safe'))
+  check('entry failure: original status and safe guidance preserved', r.status === 23 && r.entries.length === 1 && r.stderr.includes('fixture entry failed') && r.stderr.includes('dsh-opencode-tui safe'))
 
   r = run('entry-missing-cli', { PROBE_ENTRY_EXIT: '23', PROBE_ENTRY_MESSAGE: 'fixture entry failed' }, true)
   check('failed entry without CLI: exactly one failed probe attempt', r.probeSpawns.length === 1 && r.versions.length === 0 && r.profiles.length === 0)

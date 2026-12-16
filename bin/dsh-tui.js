@@ -78,8 +78,8 @@ const readJson = p => {
   }
 }
 const ownPackage = readJson(join(ownDir, 'package.json'))
-const ownVersion = ownPackage?.name === '@deepseek-harness-tui/dsh-tui' ? ownPackage.version : undefined
-const PACKAGE = '@deepseek-harness-tui/dsh-tui'
+const ownVersion = ownPackage?.name === '@chinazph666/dsh-opencode-tui' ? ownPackage.version : undefined
+const PACKAGE = '@chinazph666/dsh-opencode-tui'
 const PROFILE = 'dsh-tui'
 // Consumer install contract (docs/getting-started), not the development pin.
 const MIN_INSTALL_PNPM_MAJOR = 10
@@ -249,83 +249,83 @@ const resolveLauncherLang = () => {
 const lang = resolveLauncherLang()
 const MSG = {
   nodeUnsupported: {
-    en: `[dsh-tui] Node ${process.version} is unsupported (required: ${nodeRange}). Install a supported Node release from https://nodejs.org/en/download and reopen this terminal.`,
-    zh: `[dsh-tui] Node ${process.version} 不受支持（要求：${nodeRange}）。请从 https://nodejs.org/en/download 安装受支持的 Node 并重新打开终端。`,
+    en: `[dsh-opencode-tui] Node ${process.version} is unsupported (required: ${nodeRange}). Install a supported Node release from https://nodejs.org/en/download and reopen this terminal.`,
+    zh: `[dsh-opencode-tui] Node ${process.version} 不受支持（要求：${nodeRange}）。请从 https://nodejs.org/en/download 安装受支持的 Node 并重新打开终端。`,
   },
   nodeUnknown: {
-    en: `[dsh-tui] Cannot determine Node ${process.version} compatibility: package engines.node is missing or unrecognized (${nodeRange ?? 'unknown'}).`,
-    zh: `[dsh-tui] 无法判断 Node ${process.version} 兼容性：包 engines.node 缺失或无法识别（${nodeRange ?? 'unknown'}）。`,
+    en: `[dsh-opencode-tui] Cannot determine Node ${process.version} compatibility: package engines.node is missing or unrecognized (${nodeRange ?? 'unknown'}).`,
+    zh: `[dsh-opencode-tui] 无法判断 Node ${process.version} 兼容性：包 engines.node 缺失或无法识别（${nodeRange ?? 'unknown'}）。`,
   },
   noDsh: {
-    en: '[dsh-tui] dsh CLI not found. Install the official client first:\n  npm install -g @deepseek-ai/dsh',
-    zh: '[dsh-tui] 未检测到 dsh CLI。请先安装官方客户端：\n  npm install -g @deepseek-ai/dsh',
+    en: '[dsh-opencode-tui] dsh CLI not found. Install the official client first:\n  npm install -g @deepseek-ai/dsh',
+    zh: '[dsh-opencode-tui] 未检测到 dsh CLI。请先安装官方客户端：\n  npm install -g @deepseek-ai/dsh',
   },
   bootstrapStart: {
-    en: `[dsh-tui] First run — initializing the ${PROFILE} profile (${PACKAGE}@${installVersion})…`,
-    zh: `[dsh-tui] 首次运行，正在初始化 ${PROFILE} profile（${PACKAGE}@${installVersion}）…`,
+    en: `[dsh-opencode-tui] First run — initializing the ${PROFILE} profile (${PACKAGE}@${installVersion})…`,
+    zh: `[dsh-opencode-tui] 首次运行，正在初始化 ${PROFILE} profile（${PACKAGE}@${installVersion}）…`,
   },
   bootstrapRetryW: {
-    en: '[dsh-tui] pnpm refused to add to the workspace root (ERR_PNPM_ADDING_TO_ROOT) — retrying with -w…',
-    zh: '[dsh-tui] pnpm 拒绝写入 workspace 根（ERR_PNPM_ADDING_TO_ROOT）——带 -w 重试…',
+    en: '[dsh-opencode-tui] pnpm refused to add to the workspace root (ERR_PNPM_ADDING_TO_ROOT) — retrying with -w…',
+    zh: '[dsh-opencode-tui] pnpm 拒绝写入 workspace 根（ERR_PNPM_ADDING_TO_ROOT）——带 -w 重试…',
   },
   installFailed: {
-    en: `[dsh-tui] Plugin install failed. Retry manually later:\n  dsh plugin --profile ${PROFILE} add -w ${PACKAGE}@${installVersion}`,
-    zh: `[dsh-tui] 插件安装失败。可稍后手工重试：\n  dsh plugin --profile ${PROFILE} add -w ${PACKAGE}@${installVersion}`,
+    en: `[dsh-opencode-tui] Plugin install failed. Retry manually later:\n  dsh plugin --profile ${PROFILE} add -w ${PACKAGE}@${installVersion}`,
+    zh: `[dsh-opencode-tui] 插件安装失败。可稍后手工重试：\n  dsh plugin --profile ${PROFILE} add -w ${PACKAGE}@${installVersion}`,
   },
   bootstrapUnreadable: {
     en: dir =>
-      `[dsh-tui] install reported success but the plugin package is still unreadable under:\n` +
+      `[dsh-opencode-tui] install reported success but the plugin package is still unreadable under:\n` +
       `  ${dir}\n` +
       `  pnpm treats this half-installed profile as already up to date, so every retry\n` +
       `  reports success while boot keeps failing. Recovery:\n` +
-      `  rm -rf ${dir} && dsh-tui`,
+      `  rm -rf ${dir} && dsh-opencode-tui`,
     zh: dir =>
-      `[dsh-tui] 安装报告成功，但插件包仍不可读：\n` +
+      `[dsh-opencode-tui] 安装报告成功，但插件包仍不可读：\n` +
       `  ${dir}\n` +
       `  pnpm 把半残的 profile 视为已装好，重试永远「成功」而启动照旧崩溃。\n` +
       `  恢复方法：\n` +
-      `  rm -rf ${dir} 后重新运行 dsh-tui`,
+      `  rm -rf ${dir} 后重新运行 dsh-opencode-tui`,
   },
   launchFailed: {
-    en: err => `[dsh-tui] Failed to launch: ${err.message}`,
-    zh: err => `[dsh-tui] 启动失败：${err.message}`,
+    en: err => `[dsh-opencode-tui] Failed to launch: ${err.message}`,
+    zh: err => `[dsh-opencode-tui] 启动失败：${err.message}`,
   },
   delegateFailed: {
     en: path =>
-      `[dsh-tui] cannot launch the profile copy:\n  ${path}\nReinstall the global launcher:\n  npm install -g --legacy-peer-deps ${PACKAGE}@latest\n(--legacy-peer-deps avoids an npm 12 peer-resolution crash; the launcher is a thin shim, so skipping global peer resolution is safe.)`,
+      `[dsh-opencode-tui] cannot launch the profile copy:\n  ${path}\nReinstall the global launcher:\n  npm install -g --legacy-peer-deps ${PACKAGE}@latest\n(--legacy-peer-deps avoids an npm 12 peer-resolution crash; the launcher is a thin shim, so skipping global peer resolution is safe.)`,
     zh: path =>
-      `[dsh-tui] 无法启动 profile 内副本：\n  ${path}\n请重装全局启动器：\n  npm install -g --legacy-peer-deps ${PACKAGE}@latest\n（--legacy-peer-deps 可绕过 npm 12 的 peer 解析崩溃；启动器是瘦壳，跳过全局 peer 解析是安全的。）`,
+      `[dsh-opencode-tui] 无法启动 profile 内副本：\n  ${path}\n请重装全局启动器：\n  npm install -g --legacy-peer-deps ${PACKAGE}@latest\n（--legacy-peer-deps 可绕过 npm 12 的 peer 解析崩溃；启动器是瘦壳，跳过全局 peer 解析是安全的。）`,
   },
   profileExited: {
-    en: code => `[dsh-tui] dsh profile exited with code ${code}. Run it directly for diagnostics:\n  dsh --profile ${PROFILE}`,
-    zh: code => `[dsh-tui] dsh profile 已退出（退出码 ${code}）。可直接运行以下命令查看诊断：\n  dsh --profile ${PROFILE}`,
+    en: code => `[dsh-opencode-tui] dsh profile exited with code ${code}. Run it directly for diagnostics:\n  dsh --profile ${PROFILE}`,
+    zh: code => `[dsh-opencode-tui] dsh profile 已退出（退出码 ${code}）。可直接运行以下命令查看诊断：\n  dsh --profile ${PROFILE}`,
   },
   // 裸 --resume / -c / --continue 派生不出目标（roadmap §6 第 11 条，B-2a）：以前
   // 这里不设 env，再把 --continue 交给下游＝静默冷启动。恢复语义要求明确报错并非零
   // 退出，用户去掉 --resume 之后才按普通启动流程处理。
   resumeNoLastSession: {
-    en: backend => `[dsh-tui] No session to resume: the "${backend}" backend has not recorded one yet. Start without --resume for a fresh session, or name one with --resume <session id>.`,
-    zh: backend => `[dsh-tui] 没有可恢复的上次会话：后端「${backend}」还没有记录过会话。去掉 --resume 即可冷启动，或用 --resume <会话 id> 指定一个。`,
+    en: backend => `[dsh-opencode-tui] No session to resume: the "${backend}" backend has not recorded one yet. Start without --resume for a fresh session, or name one with --resume <session id>.`,
+    zh: backend => `[dsh-opencode-tui] 没有可恢复的上次会话：后端「${backend}」还没有记录过会话。去掉 --resume 即可冷启动，或用 --resume <会话 id> 指定一个。`,
   },
   safeAsk: {
-    en: code => `dsh-tui exited unexpectedly (code ${code}). Enter safe mode? [Y/n] `,
-    zh: code => `dsh-tui 异常退出（码 ${code}）。进入安全模式？[Y/n] `,
+    en: code => `dsh-opencode-tui exited unexpectedly (code ${code}). Enter safe mode? [Y/n] `,
+    zh: code => `dsh-opencode-tui 异常退出（码 ${code}）。进入安全模式？[Y/n] `,
   },
   safeHint: {
-    en: code => `[dsh-tui] Exited with code ${code}. Run dsh-tui safe for diagnostics and repair guidance.`,
-    zh: code => `[dsh-tui] 异常退出（码 ${code}）。可运行 dsh-tui safe 进入安全模式`,
+    en: code => `[dsh-opencode-tui] Exited with code ${code}. Run dsh-opencode-tui safe for diagnostics and repair guidance.`,
+    zh: code => `[dsh-opencode-tui] 异常退出（码 ${code}）。可运行 dsh-opencode-tui safe 进入安全模式`,
   },
   safeRetrySignaled: {
-    en: signal => `[dsh-tui] retry signaled: ${signal}`,
-    zh: signal => `[dsh-tui] 重试被信号中断：${signal}`,
+    en: signal => `[dsh-opencode-tui] retry signaled: ${signal}`,
+    zh: signal => `[dsh-opencode-tui] 重试被信号中断：${signal}`,
   },
   safeTitle: {
-    en: role => `dsh-tui safe · safe mode (read-only control plane)  [${role}]`,
-    zh: role => `dsh-tui safe · 安全模式（控制面只读）  [${role}]`,
+    en: role => `dsh-opencode-tui safe · safe mode (read-only control plane)  [${role}]`,
+    zh: role => `dsh-opencode-tui safe · 安全模式（控制面只读）  [${role}]`,
   },
   safeIgnoredArgs: {
-    en: n => `[dsh-tui] ignored ${n} extra argument(s) after \`safe\``,
-    zh: n => `[dsh-tui] 已忽略附加参数：${n} 个`,
+    en: n => `[dsh-opencode-tui] ignored ${n} extra argument(s) after \`safe\``,
+    zh: n => `[dsh-opencode-tui] 已忽略附加参数：${n} 个`,
   },
   safeListUnreadable: {
     en: reason => `Profile inventory unreadable (${reason}). See repair guidance below.`,
@@ -336,45 +336,45 @@ const MSG = {
     zh: '修复命令（需自行执行——安全模式只读）：',
   },
   safeRescueCreating: {
-    en: `[dsh-tui] Creating the blank rescue profile (${RESCUE_PROFILE})…`,
-    zh: `[dsh-tui] 正在创建空白救援 profile（${RESCUE_PROFILE}）…`,
+    en: `[dsh-opencode-tui] Creating the blank rescue profile (${RESCUE_PROFILE})…`,
+    zh: `[dsh-opencode-tui] 正在创建空白救援 profile（${RESCUE_PROFILE}）…`,
   },
   safeRescueExists: {
-    en: `[dsh-tui] Rescue profile already exists — starting it as-is.`,
-    zh: `[dsh-tui] 救援 profile 已存在——按现状直接启动。`,
+    en: `[dsh-opencode-tui] Rescue profile already exists — starting it as-is.`,
+    zh: `[dsh-opencode-tui] 救援 profile 已存在——按现状直接启动。`,
   },
   safeRescueCreated: {
-    en: `[dsh-tui] Rescue profile created (base + TUI only, no third-party plugins) — starting it.`,
-    zh: `[dsh-tui] 救援 profile 已创建（仅 base + TUI，无第三方插件）——正在启动。`,
+    en: `[dsh-opencode-tui] Rescue profile created (base + TUI only, no third-party plugins) — starting it.`,
+    zh: `[dsh-opencode-tui] 救援 profile 已创建（仅 base + TUI，无第三方插件）——正在启动。`,
   },
   // 上面两条是**交互**路径的措辞（菜单选项 5 与 TTY 下的 `safe --rescue` 都经
   // runRescue → startDshSession），说「正在启动」属实。非交互 `safe --rescue`
   // 只做门禁 + 创建/复用就退出（没有终端可交接，见文件末尾该分支），一条会话
   // 都不启动，故它单独用下面两条：不承诺启动，把启动动作交回用户。
   safeRescueExistsNonInteractive: {
-    en: `[dsh-tui] Rescue profile already exists and is ready — nothing was started here (no terminal). Start it in a terminal: dsh --profile ${RESCUE_PROFILE}`,
-    zh: `[dsh-tui] 救援 profile 已存在且已就绪——此处没有终端，未启动任何会话。请在终端里启动：dsh --profile ${RESCUE_PROFILE}`,
+    en: `[dsh-opencode-tui] Rescue profile already exists and is ready — nothing was started here (no terminal). Start it in a terminal: dsh --profile ${RESCUE_PROFILE}`,
+    zh: `[dsh-opencode-tui] 救援 profile 已存在且已就绪——此处没有终端，未启动任何会话。请在终端里启动：dsh --profile ${RESCUE_PROFILE}`,
   },
   safeRescueCreatedNonInteractive: {
-    en: `[dsh-tui] Rescue profile created (base + TUI only, no third-party plugins) and ready — nothing was started here (no terminal). Start it in a terminal: dsh --profile ${RESCUE_PROFILE}`,
-    zh: `[dsh-tui] 救援 profile 已创建（仅 base + TUI，无第三方插件）且已就绪——此处没有终端，未启动任何会话。请在终端里启动：dsh --profile ${RESCUE_PROFILE}`,
+    en: `[dsh-opencode-tui] Rescue profile created (base + TUI only, no third-party plugins) and ready — nothing was started here (no terminal). Start it in a terminal: dsh --profile ${RESCUE_PROFILE}`,
+    zh: `[dsh-opencode-tui] 救援 profile 已创建（仅 base + TUI，无第三方插件）且已就绪——此处没有终端，未启动任何会话。请在终端里启动：dsh --profile ${RESCUE_PROFILE}`,
   },
   safeRescueFailed: {
-    en: detail => `[dsh-tui] Rescue profile creation failed (${detail}). See the diagnostics above and the guidance (option 4).`,
-    zh: detail => `[dsh-tui] 救援 profile 创建失败（${detail}）。请看上方诊断与指引（选项 4）。`,
+    en: detail => `[dsh-opencode-tui] Rescue profile creation failed (${detail}). See the diagnostics above and the guidance (option 4).`,
+    zh: detail => `[dsh-opencode-tui] 救援 profile 创建失败（${detail}）。请看上方诊断与指引（选项 4）。`,
   },
   // 干净性门禁的三条拒绝文案：救援的前置是「可证明的干净」，证不出就不启动
   // ——把路径与处置办法交给用户（安全模式只读，不代劳改文件）。
   safeRescueHomePatch: {
     en: path =>
-      `[dsh-tui] Rescue refused: the home-level patch layer exists:\n` +
+      `[dsh-opencode-tui] Rescue refused: the home-level patch layer exists:\n` +
       `  ${path}\n` +
       `  dsh applies that file over EVERY profile, so a broken layer here breaks the\n` +
       `  rescue too — "clean" cannot be proven, and this launcher neither parses YAML\n` +
       `  nor sees the composed result. Move or fix the file yourself (safe mode is\n` +
       `  read-only), then retry.`,
     zh: path =>
-      `[dsh-tui] 救援被拒绝：home 层补丁文件存在：\n` +
+      `[dsh-opencode-tui] 救援被拒绝：home 层补丁文件存在：\n` +
       `  ${path}\n` +
       `  dsh 把它叠加在每个 profile 之上，home 层坏掉时救援一起坏——「干净」\n` +
       `  无法证明（启动器既不解析 YAML 也拿不到组合结果）。请先自行移走或修好\n` +
@@ -382,24 +382,24 @@ const MSG = {
   },
   safeRescueUnrecognized: {
     en: path =>
-      `[dsh-tui] Rescue refused: ${path} exists but is not a recognizable profile\n` +
+      `[dsh-opencode-tui] Rescue refused: ${path} exists but is not a recognizable profile\n` +
       `  (no valid root package.json), so it may belong to someone else. Refusing to\n` +
       `  install into an unknown directory. Move or remove it yourself:\n` +
       `  rm -rf ${path}`,
     zh: path =>
-      `[dsh-tui] 救援被拒绝：${path} 已存在，但不是可识别的 profile（根\n` +
+      `[dsh-opencode-tui] 救援被拒绝：${path} 已存在，但不是可识别的 profile（根\n` +
       `  package.json 缺失或非法），可能是别的用途的目录。拒绝向未知目录安装。\n` +
       `  请自行移走或删除后重试：\n` +
       `  rm -rf ${path}`,
   },
   safeRescueUnclean: {
     en: (path, extras) =>
-      `[dsh-tui] Rescue refused: the existing ${RESCUE_PROFILE} profile declares third-party\n` +
+      `[dsh-opencode-tui] Rescue refused: the existing ${RESCUE_PROFILE} profile declares third-party\n` +
       `  plugins (${extras}), so starting it would not be clean:\n  ${path}\n` +
       `  Remove them yourself, or delete the profile and retry:\n` +
       `  rm -rf ${path}`,
     zh: (path, extras) =>
-      `[dsh-tui] 救援被拒绝：既有的 ${RESCUE_PROFILE} profile 声明了第三方插件\n` +
+      `[dsh-opencode-tui] 救援被拒绝：既有的 ${RESCUE_PROFILE} profile 声明了第三方插件\n` +
       `  （${extras}），启动它就不是干净环境：\n  ${path}\n` +
       `  请自行卸载它们，或删除该 profile 后重试：\n` +
       `  rm -rf ${path}`,
@@ -408,13 +408,13 @@ const MSG = {
   // 与 home 层同一类隐藏面，同样不解析 YAML——非默认内容一律拒绝。
   safeRescuePatched: {
     en: path =>
-      `[dsh-tui] Rescue refused: the profile's own patch layer carries entries:\n` +
+      `[dsh-opencode-tui] Rescue refused: the profile's own patch layer carries entries:\n` +
       `  ${path}\n` +
       `  dsh composes that file into the profile after the bundle layers, and this\n` +
       `  launcher neither parses YAML nor sees the composed result, so "clean" cannot\n` +
       `  be proven. Empty the file (or move it aside) yourself, then retry.`,
     zh: path =>
-      `[dsh-tui] 救援被拒绝：profile 自带的补丁层里有条目：\n` +
+      `[dsh-opencode-tui] 救援被拒绝：profile 自带的补丁层里有条目：\n` +
       `  ${path}\n` +
       `  dsh 会把该文件组合进 profile（排在 bundle 层之后），而启动器既不解析\n` +
       `  YAML 也拿不到组合结果——「干净」无法证明。请自行清空该文件（或移走）\n` +
@@ -422,30 +422,30 @@ const MSG = {
   },
   safeRescueStray: {
     en: (path, stray) =>
-      `[dsh-tui] Rescue refused: ${path} holds entries this launcher did not generate\n` +
+      `[dsh-opencode-tui] Rescue refused: ${path} holds entries this launcher did not generate\n` +
       `  (${stray}), so removing the half-installed profile would delete your files.\n` +
       `  Move them aside yourself, then retry (or delete the whole directory):\n` +
       `  rm -rf ${path}`,
     zh: (path, stray) =>
-      `[dsh-tui] 救援被拒绝：${path} 里有不是本启动器生成的条目（${stray}），\n` +
+      `[dsh-opencode-tui] 救援被拒绝：${path} 里有不是本启动器生成的条目（${stray}），\n` +
       `  清理半装状态会连你的文件一起删掉，因此不代劳。请先自行移走，再重试\n` +
       `  （或整个删除该目录）：\n` +
       `  rm -rf ${path}`,
   },
   safeRescueCleanup: {
     en: path =>
-      `[dsh-tui] removed the half-installed profile (only dsh/pnpm-generated files were\n` +
+      `[dsh-opencode-tui] removed the half-installed profile (only dsh/pnpm-generated files were\n` +
       `  present, checked before removing) so the next attempt starts clean:\n  ${path}`,
     zh: path =>
-      `[dsh-tui] 已清理半装的 profile（删除前已确认目录里只有 dsh/pnpm 生成的文件），\n` +
+      `[dsh-opencode-tui] 已清理半装的 profile（删除前已确认目录里只有 dsh/pnpm 生成的文件），\n` +
       `  下次尝试将从零开始：\n  ${path}`,
   },
   safeRescueRemoveFailed: {
     en: (path, reason) =>
-      `[dsh-tui] could not remove the half-installed profile:\n  ${path}\n  ${reason}\n` +
+      `[dsh-opencode-tui] could not remove the half-installed profile:\n  ${path}\n  ${reason}\n` +
       `  Remove it yourself, then retry.`,
     zh: (path, reason) =>
-      `[dsh-tui] 无法删除半装的 profile：\n  ${path}\n  ${reason}\n` +
+      `[dsh-opencode-tui] 无法删除半装的 profile：\n  ${path}\n  ${reason}\n` +
       `  请自行删除后重试。`,
   },
   safeMenuLabels: {
@@ -491,7 +491,7 @@ const MSG = {
       notReadyReason: 'profile not ready (missing or half-installed)',
       uninstallThird: '  # Remove third-party plugins (one by one):',
       nothingThird: '  # No third-party direct dependencies to uninstall',
-      reinstallTui: '  # Reinstall/align the TUI (see dsh-tui doctor for the version):',
+      reinstallTui: '  # Reinstall/align the TUI (see dsh-opencode-tui doctor for the version):',
       versionPlaceholder: '<version>',
       diagnostics: '  # Environment diagnostics:',
       globalUpgrade: '  # Global upgrade when the launcher is too old:',
@@ -506,7 +506,7 @@ const MSG = {
       notReadyReason: 'profile 未就绪（未安装或残缺）',
       uninstallThird: '  # 卸载第三方插件（逐个执行）:',
       nothingThird: '  # 无第三方直接依赖可卸载',
-      reinstallTui: '  # 重装/对齐 TUI（版本见 dsh-tui doctor）:',
+      reinstallTui: '  # 重装/对齐 TUI（版本见 dsh-opencode-tui doctor）:',
       versionPlaceholder: '<版本>',
       diagnostics: '  # 环境诊断:',
       globalUpgrade: '  # 启动器过旧时的全局升级:',
@@ -526,18 +526,18 @@ const MSG = {
       pnpmMissing: 'not found — needed for install/update:  npm install -g pnpm',
       pnpmUnsupported: v => `${v} is unsupported for installation; pnpm ${MIN_INSTALL_PNPM_MAJOR}+ is required:  npm install -g pnpm`,
       pnpmUnknown: `cannot determine the pnpm version — installation needs pnpm ${MIN_INSTALL_PNPM_MAJOR}+:  npm install -g pnpm`,
-      profileMissing: 'not installed — run `dsh-tui` once to bootstrap it',
+      profileMissing: 'not installed — run `dsh-opencode-tui` once to bootstrap it',
       aligned: 'aligned',
       profileNewer: v => `profile is newer — align the launcher:  npm install -g ${PACKAGE}@${v}`,
       profileOlder: v => `profile is older — align it:  dsh plugin --profile ${PROFILE} add ${PACKAGE}@${v}`,
       launcherFilesOutOfSync: (file, v, pm) =>
-        `launcher file ${file} is out of sync — run \`dsh-tui update\` (or \`${launchInstallCommand(pm, v)}\`)`,
+        `launcher file ${file} is out of sync — run \`dsh-opencode-tui update\` (or \`${launchInstallCommand(pm, v)}\`)`,
       profileFileMissing: (file, v) =>
         `profile file ${file} is missing — align it:  dsh plugin --profile ${PROFILE} add ${PACKAGE}@${v}`,
       profileFileStale: (file, v) =>
         `profile file ${file} is older than the launcher copy — reinstall the profile:  dsh plugin --profile ${PROFILE} add ${PACKAGE}@${v}`,
       filesDifferUnknown: (file, v) =>
-        `launcher and profile file ${file} differ and neither is provably newer — reinstall the profile:  dsh plugin --profile ${PROFILE} add ${PACKAGE}@${v}  (or \`dsh-tui update\`)`,
+        `launcher and profile file ${file} differ and neither is provably newer — reinstall the profile:  dsh plugin --profile ${PROFILE} add ${PACKAGE}@${v}  (or \`dsh-opencode-tui update\`)`,
       keySet: 'set',
       keySetEnv: 'set (environment)',
       keySetStore: 'set (DSH credential store)',
@@ -549,18 +549,18 @@ const MSG = {
       pnpmMissing: '未找到——安装/升级需要它：  npm install -g pnpm',
       pnpmUnsupported: v => `${v} 不支持安装；需要 pnpm ${MIN_INSTALL_PNPM_MAJOR}+：  npm install -g pnpm`,
       pnpmUnknown: `无法判断 pnpm 版本——安装需要 pnpm ${MIN_INSTALL_PNPM_MAJOR}+：  npm install -g pnpm`,
-      profileMissing: '未安装——运行一次 `dsh-tui` 即可自举',
+      profileMissing: '未安装——运行一次 `dsh-opencode-tui` 即可自举',
       aligned: '已对齐',
       profileNewer: v => `profile 较新——对齐启动器：  npm install -g ${PACKAGE}@${v}`,
       profileOlder: v => `profile 较旧——对齐它：  dsh plugin --profile ${PROFILE} add ${PACKAGE}@${v}`,
       launcherFilesOutOfSync: (file, v, pm) =>
-        `启动器文件 ${file} 未同步——运行 \`dsh-tui update\`（或 \`${launchInstallCommand(pm, v)}\`）`,
+        `启动器文件 ${file} 未同步——运行 \`dsh-opencode-tui update\`（或 \`${launchInstallCommand(pm, v)}\`）`,
       profileFileMissing: (file, v) =>
         `profile 文件 ${file} 缺失——修复它：  dsh plugin --profile ${PROFILE} add ${PACKAGE}@${v}`,
       profileFileStale: (file, v) =>
         `profile 文件 ${file} 比启动器副本旧——重装 profile：  dsh plugin --profile ${PROFILE} add ${PACKAGE}@${v}`,
       filesDifferUnknown: (file, v) =>
-        `启动器与 profile 的文件 ${file} 不一致，且无法证明哪一侧更新——请重装 profile：  dsh plugin --profile ${PROFILE} add ${PACKAGE}@${v}（或 \`dsh-tui update\`）`,
+        `启动器与 profile 的文件 ${file} 不一致，且无法证明哪一侧更新——请重装 profile：  dsh plugin --profile ${PROFILE} add ${PACKAGE}@${v}（或 \`dsh-opencode-tui update\`）`,
       keySet: '已设置',
       keySetEnv: '已设置（环境变量）',
       keySetStore: '已设置（DSH 凭据库）',
@@ -570,27 +570,27 @@ const MSG = {
   },
   updateUnavailable: {
     en:
-      `[dsh-tui] \`update\` needs the profile's compiled copy, but it is missing or too old to carry the CLI entry.\n` +
+      `[dsh-opencode-tui] \`update\` needs the profile's compiled copy, but it is missing or too old to carry the CLI entry.\n` +
       `Update manually instead:\n  dsh plugin --profile ${PROFILE} add ${PACKAGE}@latest`,
     zh:
-      `[dsh-tui] \`update\` 需要 profile 的编译产物，但它缺失或版本过旧、不含 CLI 入口。\n` +
+      `[dsh-opencode-tui] \`update\` 需要 profile 的编译产物，但它缺失或版本过旧、不含 CLI 入口。\n` +
       `请改用手工升级：\n  dsh plugin --profile ${PROFILE} add ${PACKAGE}@latest`,
   },
   migrateUnavailable: {
     en:
-      `[dsh-tui] \`migrate\` needs the profile's compiled copy, but it is missing or too old to carry the CLI entry.\n` +
-      `Update first:\n  dsh-tui update`,
+      `[dsh-opencode-tui] \`migrate\` needs the profile's compiled copy, but it is missing or too old to carry the CLI entry.\n` +
+      `Update first:\n  dsh-opencode-tui update`,
     zh:
-      `[dsh-tui] \`migrate\` 需要 profile 的编译产物，但它缺失或版本过旧、不含 CLI 入口。\n` +
-      `请先升级：\n  dsh-tui update`,
+      `[dsh-opencode-tui] \`migrate\` 需要 profile 的编译产物，但它缺失或版本过旧、不含 CLI 入口。\n` +
+      `请先升级：\n  dsh-opencode-tui update`,
   },
   migrateFailed: {
-    en: reason => `[dsh-tui] \`migrate\` could not run: ${reason}`,
-    zh: reason => `[dsh-tui] \`migrate\` 无法运行：${reason}`,
+    en: reason => `[dsh-opencode-tui] \`migrate\` could not run: ${reason}`,
+    zh: reason => `[dsh-opencode-tui] \`migrate\` 无法运行：${reason}`,
   },
   updateHelpText: {
     en:
-      `Usage: dsh-tui|dst update [help|--help|-h]
+      `Usage: dsh-opencode-tui|dsh-tui|dst update [help|--help|-h]
 
 ` +
       `Align the TUI profile, dsh engine, and global launcher as one set.
@@ -600,7 +600,7 @@ const MSG = {
 ` +
       `  -h, --help             Show this help without modifying the installation`,
     zh:
-      `用法：dsh-tui|dst update [help|--help|-h]
+      `用法：dsh-opencode-tui|dsh-tui|dst update [help|--help|-h]
 
 ` +
       `一次对齐 TUI profile、dsh 引擎与全局启动器。
@@ -611,12 +611,12 @@ const MSG = {
       `  -h, --help             显示本帮助（不修改当前安装）`,
   },
   updateUnknownArg: {
-    en: arg => `[dsh-tui] \`update\` does not accept \`${arg}\`. Run \`dsh-tui update --help\` for usage.`,
-    zh: arg => `[dsh-tui] \`update\` 不接受参数 \`${arg}\`。运行 \`dsh-tui update --help\` 查看用法。`,
+    en: arg => `[dsh-opencode-tui] \`update\` does not accept \`${arg}\`. Run \`dsh-opencode-tui update --help\` for usage.`,
+    zh: arg => `[dsh-opencode-tui] \`update\` 不接受参数 \`${arg}\`。运行 \`dsh-opencode-tui update --help\` 查看用法。`,
   },
   helpText: {
     en:
-      `Usage: dsh-tui|dst [command] [options] [path|url]\n\n` +
+      `Usage: dsh-opencode-tui|dsh-tui|dst [command] [options] [path|url]\n\n` +
       `Commands:\n` +
       `  run / -p              Run one non-interactive DSH task (dst cli --help)\n` +
       `  cli <command>          Independent automation CLI and management commands\n` +
@@ -638,7 +638,7 @@ const MSG = {
       `Leading DSH options (e.g. --dump-config, --patch <path>) are forwarded unchanged.\n` +
       `Other arguments go to the app in \`dsh --profile ${PROFILE}\`.`,
     zh:
-      `用法：dsh-tui|dst [命令] [选项] [路径|URL]\n\n` +
+      `用法：dsh-opencode-tui|dsh-tui|dst [命令] [选项] [路径|URL]\n\n` +
       `命令：\n` +
       `  run / -p              无界面运行单个 DSH 任务（dst cli --help）\n` +
       `  cli <命令>             独立自动化 CLI 与管理命令\n` +
@@ -677,12 +677,12 @@ const sameDir = (a, b) => {
 
 const dshHome = process.env.DSH_HOME || join(homedir(), '.dsh')
 const profileDir = join(dshHome, 'profiles', PROFILE)
-const profilePkgDir = join(profileDir, 'node_modules', '@deepseek-harness-tui', 'dsh-tui')
+const profilePkgDir = join(profileDir, 'node_modules', '@chinazph666', 'dsh-opencode-tui')
 const profileBin = join(profilePkgDir, 'bin', 'dsh-tui.js')
 const installedPkgPath = join(profilePkgDir, 'package.json')
 const runningInsideProfile = sameDir(ownDir, profilePkgDir)
 const rescueProfileDir = join(dshHome, 'profiles', RESCUE_PROFILE)
-const rescueInstalledPkg = join(rescueProfileDir, 'node_modules', '@deepseek-harness-tui', 'dsh-tui', 'package.json')
+const rescueInstalledPkg = join(rescueProfileDir, 'node_modules', '@chinazph666', 'dsh-opencode-tui', 'package.json')
 // profile 层补丁文件：dsh 给**每个**新建 profile 都写它（默认只有注释与 `[]`），
 // 并在 bundle 层之后把它组合进 profile（dsh-app-boot `loadProfile` →
 // `composed.profile.patches`）。它与下面的 home 层是同一类隐藏面——见
@@ -756,7 +756,7 @@ if (cliInvocation) {
   const ownEntry = join(ownDir, 'cli', 'entry.mjs')
   const entry = existsSync(profileEntry) ? profileEntry : ownEntry
   if (!existsSync(entry)) {
-    console.error('[dsh-tui] CLI_ENTRY_MISSING: update the profile or reinstall the package; no task was started.')
+    console.error('[dsh-opencode-tui] CLI_ENTRY_MISSING: update the profile or reinstall the package; no task was started.')
     process.exit(3)
   }
   const { main } = await import(pathToFileURL(entry).href)
@@ -932,7 +932,7 @@ const runDoctorChecks = () => {
   const lines = []
   let hardFailure = false
   const report = (ok, label, detail) => lines.push(`${ok ? '✓' : '✗'} ${label}: ${detail}`)
-  lines.push(`dsh-tui doctor · ${PACKAGE} ${ownVersion ?? 'unknown'}`)
+  lines.push(`dsh-opencode-tui doctor · ${PACKAGE} ${ownVersion ?? 'unknown'}`)
   report(nodeSupported === true, 'node', nodeSupported === true
     ? `${process.version} · ${process.platform} ${process.arch}`
     : msg(nodeSupported === false ? 'nodeUnsupported' : 'nodeUnknown'))
@@ -1040,7 +1040,7 @@ const renderGuide = lines => {
   lines.push(L.reinstallTui)
   lines.push(`  dsh plugin --profile ${PROFILE} add ${PACKAGE}@${L.versionPlaceholder}`)
   lines.push(L.diagnostics)
-  lines.push(`  dsh-tui doctor`)
+  lines.push(`  dsh-opencode-tui doctor`)
   lines.push(L.globalUpgrade)
   lines.push(`  npm install -g --legacy-peer-deps ${PACKAGE}@${L.versionPlaceholder}`)
   lines.push(L.rescueProfile)
@@ -1614,7 +1614,7 @@ const bootstrapProfile = () => {
   }
   const pnpm = readPnpmStatus()
   if (!pnpm.supported) {
-    console.error(`[dsh-tui] ${pnpm.detail}`)
+    console.error(`[dsh-opencode-tui] ${pnpm.detail}`)
     process.exit(1)
   }
   console.log(msg('bootstrapStart'))
@@ -1694,15 +1694,15 @@ const checkProfileAlignment = async installedVersion => {
       const command = `dsh plugin --profile ${PROFILE} add ${PACKAGE}@${installedVersion}`
       console.error(
         issue.reason === 'missing'
-          ? `[dsh-tui] note: profile file ${issue.file} is missing for v${installedVersion}.\n  ${command}`
+          ? `[dsh-opencode-tui] note: profile file ${issue.file} is missing for v${installedVersion}.\n  ${command}`
           : issue.reason === 'stale'
-            ? `[dsh-tui] note: profile file ${issue.file} is older than the launcher copy for v${installedVersion}.\n  ${command}`
-            : `[dsh-tui] note: launcher and profile file ${issue.file} differ for v${installedVersion} and neither is provably newer.\n  ${command}`,
+            ? `[dsh-opencode-tui] note: profile file ${issue.file} is older than the launcher copy for v${installedVersion}.\n  ${command}`
+            : `[dsh-opencode-tui] note: launcher and profile file ${issue.file} differ for v${installedVersion} and neither is provably newer.\n  ${command}`,
       )
     } else {
       console.error(
-        `[dsh-tui] note: launcher file ${issue.file} is out of sync with profile v${installedVersion}.\n` +
-          `  dsh-tui update\n` +
+        `[dsh-opencode-tui] note: launcher file ${issue.file} is out of sync with profile v${installedVersion}.\n` +
+          `  dsh-opencode-tui update\n` +
           `  (or: ${launchInstallCommand(pm, installedVersion)})`,
       )
     }
@@ -1713,14 +1713,14 @@ const checkProfileAlignment = async installedVersion => {
   const [ownMajor, ownMinor] = majorMinor(ownVersion)
   if (installedMajor < ownMajor || (installedMajor === ownMajor && installedMinor < ownMinor)) {
     console.error(
-      `[dsh-tui] cannot start: the profile runs v${installedVersion} but this launcher is v${ownVersion}.\n` +
+      `[dsh-opencode-tui] cannot start: the profile runs v${installedVersion} but this launcher is v${ownVersion}.\n` +
         `  dsh plugin --profile ${PROFILE} add ${PACKAGE}@${ownVersion}`,
     )
     process.exit(1)
   }
   if (isVersionNewer(installedVersion, ownVersion)) {
     console.error(
-      `[dsh-tui] note: the profile is already v${installedVersion}; this launcher copy is v${ownVersion}.\n` +
+      `[dsh-opencode-tui] note: the profile is already v${installedVersion}; this launcher copy is v${ownVersion}.\n` +
         `  npm install -g --legacy-peer-deps ${PACKAGE}@${installedVersion}\n` +
         `(--legacy-peer-deps avoids an npm 12 peer-resolution crash, see issue #459)`,
     )
@@ -1728,7 +1728,7 @@ const checkProfileAlignment = async installedVersion => {
     // profile 更旧但同 minor（patch 级错位）：允许启动，指引用 add 把
     // profile 对齐到启动器版本（精确版本，@latest 可能越过对齐点）。
     console.error(
-      `[dsh-tui] note: the profile is running v${installedVersion} but this launcher is v${ownVersion}.\n` +
+      `[dsh-opencode-tui] note: the profile is running v${installedVersion} but this launcher is v${ownVersion}.\n` +
         `  dsh plugin --profile ${PROFILE} add ${PACKAGE}@${ownVersion}`,
     )
   }

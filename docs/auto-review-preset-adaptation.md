@@ -2,7 +2,7 @@
 
 - 日期：2026-10-13
 - 状态：设计稿 + issue 正文（#1544，2026-10-15 修订）+ 实施方案（§5）；已在 `feat/auto-review-preset-adaptation` 实现（§5 已按实现更新）
-- 关联：`ccch1mneyyy/dsh-TUI` #1544（已开）
+- 关联：`chinazph666/dsh-opencode-TUI` #1544（已开）
 - 上游（核对版本线，非引入版本）：`@deepseek-ai/dsh-experimental-auto-review@0.2.0-rc.2`、`@deepseek-ai/dsh-permission-presets@0.2.0-rc.2`；`0.2.1-rc.2` 复核对齐：`AUTO_PRESET_SPEC`（danger-full-access + ask）、`optionOf('auto')` 仍为裸名、`displayReason` en/zh、`AUTO_REVIEW_DENIED` 的 `reason`、卸载时 `set(session, 'danger-full-access')`、`permission-presets/catalog-changed` 均不变。
 - 范围：`src/dsh-adapter/channel/`（`mode-roster.ts`、`permissions.ts`、`mode-permission-actions.ts`、`command-completions.ts`、`extensions.ts`、`transcript.ts`）、`src/dsh-adapter/approvals.ts`、`src/dsh-adapter/subagents.ts`、`src/components/PermissionsPicker.tsx`、`src/screens/Chat.tsx`、`src/sessionModes.ts`、`src/i18n.ts`
 
@@ -134,7 +134,7 @@ TUI 目前能读到 registry 的 roster（Auto 会出现在 Shift+Tab / `/permis
   随装默认关闭，并补 `locale/`、`icon.svg`，拒绝改走 `ask` 审批路由；
   0.2.0-rc.2 与 0.2.0-rc.1 的 `lib/index.js`（均 24039 字节）、README、
   locale 逐字相同。更早源头为决策记录 2026-08-28-auto-review。
-- 重复检查：`gh issue list -R ccch1mneyyy/dsh-TUI --state all --search
+- 重复检查：`gh issue list -R chinazph666/dsh-opencode-TUI --state all --search
   "授权审查 OR 自动审查 OR auto-review OR experimental-auto"` 零命中同主题条目；
   相近项 #864（registry receiver 绑定，已关闭）、#1212（审批条被裁出屏，OPEN）。
 - 插件 tarball：`package.json`（名/版本）、`locale/zh.json`（标题与描述、

@@ -134,7 +134,7 @@
 - [feed/README.md](feed/README.md) 的「provenance（一票否决的缝）」与准入指南对齐：只否决
   不放行、不一致即降级、缺席不等于失败、将来只接否决不引入"官方认证"，并去掉对仓外 roadmap
   条目的引用。
-- [用户文档](https://github.com/ccch1mneyyy/dsh-TUI/blob/main/docs/plugins.md)（中英两版）的
+- [用户文档](https://github.com/chinazph666/dsh-opencode-TUI/blob/main/docs/plugins.md)（中英两版）的
   provenance 已知缺口改为指向准入指南的新节。
 
 本轮只改文档：协议正文、`registry/`、contract profile、fixture 与 `profileHash` 均未变，没有
@@ -161,7 +161,7 @@
 ### Added（实验性，不在冻结范围）
 
 - [准入与开发指南](docs/plugin-admission-and-development.md)接缝七新增「preset 内的行」：
-  bundle 用 `@deepseek-harness-tui/dsh-tui/preset-patch` 行替换 dsh-TUI 注册的 agent preset
+  bundle 用 `@chinazph666/dsh-opencode-tui/preset-patch` 行替换 dsh-TUI 注册的 agent preset
   里某一行的 `config`（按 id，含嵌套 group）。
 
 ## 2026-10-12（**发布第一版 apiVersion**：`tui.dsh/v1alpha1` 公开面冻结）

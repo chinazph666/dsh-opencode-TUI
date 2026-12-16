@@ -15,7 +15,7 @@
 import { execFileNoThrow } from './utils/execFileNoThrow.js'
 
 /** 要 star 的仓库（`owner/name`）。 */
-export const STAR_REPO = 'ccch1mneyyy/dsh-TUI'
+export const STAR_REPO = 'chinazph666/dsh-opencode-TUI'
 
 /** 一键 star 的结果：`starred` 以外都是"没成，但说清了为什么"。 */
 export type StarOutcome =
