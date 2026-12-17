@@ -11,7 +11,7 @@ import { getTheme, isLightThemeActive } from '../theme.js'
 import { BRAND_SPLASH_WORDS, BRAND_TAGLINE, type Brand } from '../branding.js'
 import { useTheme } from './design-system/ThemeProvider.js'
 import { interpolateColor, parseRGB } from './Spinner/spinnerUtils.js'
-import { paintedWidth, renderBigText } from './bigfont.js'
+import { bigTextWidth, paintedWidth, renderBigText } from './bigfont.js'
 import { COLUMN_GAP, WHALE_BOX_WIDTH, resolveSplashLayout } from './splashLayout.js'
 import { resolveSplashTitleFont, pickSplashFont, splashFontById, type SplashFont } from './splashFonts.js'
 import { pickSplashEgg, splashStarLine, type SplashEgg } from './splashEggs.js'
@@ -64,6 +64,9 @@ const VERSION = (() => {
  * centered under the art too.
  */
 const WHALE_CENTER = 18.5
+
+/** 本地 fork 的纯文字小标，嵌在 DEEPSEEK / HARNESS 大字下方。 */
+const FORK_LOGO_TEXT = 'chinazph666'
 
 /** 「高兴鲸娘」停留时长（点她之后自动回安静版）。 */
 const MAID_HAPPY_MS = 3000
@@ -594,12 +597,16 @@ export function LogoV2({
     : (uniformBrand ? 0 : bottomIndent)
   const bigDeepSeek = renderBigText(titleFont, top, t, titleFrom, titleTopTo, flash, 60, topKerning, topIndent)
   const bigHarness = renderBigText(titleFont, bottom, t, titleBottomFrom, titleBottomTo, flash, 60, bottomKerning, bottomShift)
+  const showForkLogo = brand === 'deepseek' && showBigTitle
+  const forkLogoPad = showForkLogo
+    ? Math.max(0, Math.round((bottomShift + bigTextWidth(font, bottom, bottomKerning) - stringWidth(FORK_LOGO_TEXT)) / 2))
+    : 0
   // 立绘槽位的**唯一真源**：文字列的实际行数。full = 词标 1 + 两排大字 +
   // 两排之间空 1 行 + 模型/目录/提示 3 行；minimal = 只有两排大字 + 空行
   //（信息行整块不画，见 chrome prop）。槽位与它等高，图片既不压过文字列
   // 也不留一截在下面（实机反馈「超出去、不和谐」）；大字换字体/换词时也
   // 自动跟着变，不写死数字。
-  const textColumnRows = bigDeepSeek.length + bigHarness.length + (chrome === 'minimal' ? 1 : 5)
+  const textColumnRows = bigDeepSeek.length + bigHarness.length + (chrome === 'minimal' ? 1 : 5) + (showForkLogo ? 1 : 0)
 
   return (
     <Box
@@ -715,6 +722,11 @@ export function LogoV2({
                     {row.replace(/\s+$/u, '')}
                   </Text>
                 ))}
+                {showForkLogo && (
+                  <Box paddingLeft={forkLogoPad}>
+                    <Text color="subtle" bold wrap="truncate-end">{FORK_LOGO_TEXT}</Text>
+                  </Box>
+                )}
               </>
             ) : (
               showPlainTitle && (

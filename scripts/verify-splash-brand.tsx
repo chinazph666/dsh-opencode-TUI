@@ -290,11 +290,13 @@ const screenHasBlock = (rows: string[], expected: readonly string[]): boolean =>
   const { rows } = rowsOf(view(<LogoV2 {...baseProps} />))
   check('deepseek 档（缺省 prop）：DEEPSEEK / HARNESS 照旧', screenHasBlock(rows, expectedTitleRows('DEEPSEEK', 'HARNESS')))
   check('deepseek 档：不画 CLAUDE / CODE', !screenHasBlock(rows, expectedTitleRows('CLAUDE', 'CODE')))
+  check('deepseek 档：HARNESS 下嵌 chinazph666 纯文字小标', rows.some(line => line.includes('chinazph666')))
 }
 {
   const { rows } = rowsOf(view(<LogoV2 {...baseProps} brand="codex" />))
   check('codex 档：CODEX / HARNESS 两行上屏（含中间空行）', screenHasBlock(rows, expectedTitleRows('CODEX', 'HARNESS')))
   check('codex 档：不画 DEEPSEEK', !screenHasBlock(rows, expectedTitleRows('DEEPSEEK', 'HARNESS')))
+  check('codex 档：不画 chinazph666 小标', !rows.some(line => line.includes('chinazph666')))
   check('codex 档欢迎语换成品牌 slogan（用 Codex 构建一切）',
     rows.some(line => line.includes('用 Codex 构建一切')) && !rows.some(line => line.includes('探索未至之境')))
 }
@@ -432,16 +434,29 @@ const screenHasBlock = (rows: string[], expected: readonly string[]): boolean =>
     const before = rowsOf(view(<LogoV2 {...baseProps} {...props} tip={pinnedTip} brand="deepseek" />))
     const after = rowsOf(view(<LogoV2 {...baseProps} {...props} tip={pinnedTip} brand="codex" />))
     const changed = after.rows.some((_, y) => codexTitle.every((line, dy) => textAt(after.rows[y + dy] ?? '') === line))
+    const beforeForkY = before.rows.findIndex(row => row.includes('chinazph666'))
+    check('DeepSeek fork mark is deepseek-only: ' + JSON.stringify(props),
+      beforeForkY >= 0 && !after.rows.some(row => row.includes('chinazph666')))
     // codex 品牌有权换立绘槽（恶魔精灵，无头回落 WhaleGirlArt）——parity 收窄
     // 到**文字列**（x ≥ TEXT_LEFT）：标题两块大字与标语行之外，信息行与布局
-    // 逐格一致；codex 只重画标题词（薰衣草紫墨）、品牌标语与立绘槽。
-    const skip = new Set<number>([...blockRowsOf(before.rows, expectedTitleRows('DEEPSEEK', 'HARNESS')), ...blockRowsOf(after.rows, codexTitle)])
+    // 逐格一致；codex 只重画标题词（薰衣草紫墨）、品牌标语与立绘槽。deepseek
+    // 多出一行本地 fork 的 `chinazph666` 小标，比较前把它从 deepseek 帧里剔除。
+    const beforeRows = before.rows.filter((_, y) => y !== beforeForkY)
+    const mapBeforeY = (y: number): number => (beforeForkY >= 0 && y >= beforeForkY ? y + 1 : y)
+    const skipBefore = new Set<number>(blockRowsOf(before.rows, expectedTitleRows('DEEPSEEK', 'HARNESS')))
+    const skipAfter = new Set<number>(blockRowsOf(after.rows, codexTitle))
     before.rows.forEach((row, y) => {
-      if (row.includes('探索未至之境') || row.includes('用 Codex 构建一切') || (after.rows[y] ?? '').includes('用 Codex 构建一切')) skip.add(y)
+      if (row.includes('探索未至之境') || row.includes('用 Codex 构建一切')) skipBefore.add(y)
     })
-    const sameTextColumn = before.rows.length === after.rows.length && before.rows.every((_, y) =>
-      skip.has(y)
-      || Array.from({ length: WIDTH - TEXT_LEFT }, (_, i) => i + TEXT_LEFT).every(x => JSON.stringify(cellAt(before.screen, x, y)) === JSON.stringify(cellAt(after.screen, x, y))))
+    after.rows.forEach((row, y) => {
+      if (row.includes('用 Codex 构建一切')) skipAfter.add(y)
+    })
+    const sameTextColumn = beforeRows.length === after.rows.length && after.rows.every((_, y) => {
+      const beforeY = mapBeforeY(y)
+      if (skipBefore.has(beforeY) || skipAfter.has(y)) return true
+      return Array.from({ length: WIDTH - TEXT_LEFT }, (_, i) => i + TEXT_LEFT)
+        .every(x => JSON.stringify(cellAt(before.screen, x, beforeY)) === JSON.stringify(cellAt(after.screen, x, y)))
+    })
     check('Codex repaints title+slogan (and its own art slot): ' + JSON.stringify(props), changed && sameTextColumn, 'Text-column cells (info lines, layout) must match')
   }
   // deepy/鲸娘皮肤是 DeepSeek 品牌资产：codex 档不消费——设了皮肤，屏幕与

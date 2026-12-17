@@ -2,7 +2,8 @@ import type { Brand } from '../branding.js'
 
 /** 启动页立绘槽的占行：鲸鱼自然高度、portrait 的 minimal 等高盒、吉祥物的侧栏默认盒。 */
 export const WHALE_ART_ROWS = 13
-export const PORTRAIT_ART_ROWS = 11
+/** deepseek 品牌下的娘立绘槽高：大字块 10 行 + 空行 1 行 + `chinazph666` 小标 1 行。 */
+export const PORTRAIT_ART_ROWS = 12
 export const MASCOT_ART_ROWS = 15
 
 export type SplashArtForm = 'whale' | 'portrait' | 'mascot'
@@ -23,9 +24,9 @@ export function resolveSplashArtForm(input: {
   return 'whale'
 }
 
-export function splashArtRows(form: SplashArtForm, imageBox?: SplashImageBox): number {
+export function splashArtRows(form: SplashArtForm, imageBox?: SplashImageBox, forkMark = true): number {
   if (form === 'whale') return WHALE_ART_ROWS
-  if (form === 'portrait') return PORTRAIT_ART_ROWS
+  if (form === 'portrait') return forkMark ? PORTRAIT_ART_ROWS : PORTRAIT_ART_ROWS - 1
   return imageBox?.rows ?? MASCOT_ART_ROWS
 }
 

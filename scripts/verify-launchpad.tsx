@@ -631,13 +631,14 @@ check('A6c 输入卡片只有一层圆角边框（╭ ╰ 各恰好一个，不�
   check('A6g 参数行仍紧贴框、入口行隔一行呼吸留白（hint = param + 2，中间是空行）',
     hint === param + 2 && (lines[param + 1] ?? 'x').trim() === '',
     'hint=' + hint + ' param=' + param + ' mid=' + JSON.stringify(lines[param + 1]))
-  // 词标与输入框之间留两行空白。
+  // 词标与输入框之间留两行空白；HARNESS 下方嵌一行 chinazph666 纯文字小标。
   const titleBottom = lines.reduce((acc, l, i) => l.includes('█') ? i : acc, -1)
+  const forkRow = lines.findIndex(l => l.includes('chinazph666'))
   const cardTop = lines.findIndex(l => l.includes('╭'))
-  check('A6g2 词标与输入框之间隔两行呼吸留白（第六版，cardTop = titleBottom + 3）',
-    titleBottom >= 0 && cardTop === titleBottom + 3
-      && (lines[titleBottom + 1] ?? 'x').trim() === '' && (lines[titleBottom + 2] ?? 'x').trim() === '',
-    `titleBottom=${titleBottom} cardTop=${cardTop}`)
+  check('A6g2 chinazph666 小标嵌在 HARNESS 下、词标与输入框隔两行留白（cardTop = forkRow + 3）',
+    titleBottom >= 0 && forkRow === titleBottom + 1 && cardTop === forkRow + 3
+      && (lines[forkRow + 1] ?? 'x').trim() === '' && (lines[forkRow + 2] ?? 'x').trim() === '',
+    `titleBottom=${titleBottom} forkRow=${forkRow} cardTop=${cardTop}`)
   check('A6h Tips 行 = 入口行 + 3（第六版：两行呼吸留白后居中收尾）',
     tip === hint + 3 && (lines[hint + 1] ?? 'x').trim() === '' && (lines[hint + 2] ?? 'x').trim() === '',
     `tip=${tip} hint=${hint} mid1=${JSON.stringify(lines[hint + 1])} mid2=${JSON.stringify(lines[hint + 2])}`)
@@ -1187,10 +1188,10 @@ for (const columns of [120, 48]) {
       && only.showHero && only.showCorners,
     'stage=' + only.stage + ' total=' + only.totalRows + ' rows=' + onlyRows)
   check('D5c params 缺席时整屏矮两行（参数行 + 只为它存在的呼吸留白；卡片恒 3 行）',
-    resolveLaunchpadLayout(COLS, ROWS, { whale: true, font: FONT, params: true }).totalRows
-      - resolveLaunchpadLayout(COLS, ROWS, { whale: true, font: FONT, params: false }).totalRows === 2
-      && resolveLaunchpadLayout(COLS, ROWS, { whale: true, font: FONT, params: false }).cardRows === 3
-      && resolveLaunchpadLayout(COLS, ROWS, { whale: true, font: FONT, params: false }).hintsGapRows === 0)
+    resolveLaunchpadLayout(COLS, ROWS, { whale: true, font: FONT, params: true, cornerRows: 1 }).totalRows
+      - resolveLaunchpadLayout(COLS, ROWS, { whale: true, font: FONT, params: false, cornerRows: 1 }).totalRows === 2
+      && resolveLaunchpadLayout(COLS, ROWS, { whale: true, font: FONT, params: false, cornerRows: 1 }).cardRows === 3
+      && resolveLaunchpadLayout(COLS, ROWS, { whale: true, font: FONT, params: false, cornerRows: 1 }).hintsGapRows === 0)
 }
 
 // ── T. 立绘形态 → 行数预算（2026-10「落地页标题显示不全」事故回归）────────────
@@ -1201,8 +1202,8 @@ for (const columns of [120, 48]) {
 // 真渲染却溢出，溢出的行被 `LogoV2` 文字列的 `flexShrink` 压掉，用户看到的
 // 就是大字缺行。这一组把「形态 → 行数」和「铭牌 → 行数」钉成同源。
 {
-  check('T1 三形态槽高：鲸鱼 13 / 娘 11（= 大字块）/ 吉祥物 15',
-    WHALE_ART_ROWS === 13 && PORTRAIT_ART_ROWS === 11 && MASCOT_ART_ROWS === 15,
+  check('T1 三形态槽高：鲸鱼 13 / 娘 12（= 大字块 + 小标）/ 吉祥物 15',
+    WHALE_ART_ROWS === 13 && PORTRAIT_ART_ROWS === 12 && MASCOT_ART_ROWS === 15,
     `${WHALE_ART_ROWS}/${PORTRAIT_ART_ROWS}/${MASCOT_ART_ROWS}`)
   check('T1b portrait 槽高 = 大字块行数（与 LogoV2 的 textColumnRows 同源，不许各写一个数）',
     PORTRAIT_ART_ROWS === BIG_TITLE_ROWS,
@@ -1232,11 +1233,12 @@ for (const columns of [120, 48]) {
   const compactRows = splashArtRows('mascot', nativeBox)
   const compactLayout = budget(compactRows, 4, 38)
   check('T8 紧凑槽行数进入高度预算，38行仍能完整显示标题与输入框',
-    compactRows === 9 && compactLayout.heroRows === 21 && compactLayout.totalRows <= 38
+    compactRows === 9 && compactLayout.heroRows === 22 && compactLayout.totalRows <= 38
       && compactLayout.showBigTitle && compactLayout.showWhale,
     JSON.stringify(compactLayout))
   check('T9 图片槽不影响普通鲸鱼/portrait的行数',
-    splashArtRows('whale', nativeBox) === 13 && splashArtRows('portrait', nativeBox) === 11)
+    splashArtRows('whale', nativeBox) === 13 && splashArtRows('portrait', nativeBox) === 12
+      && splashArtRows('portrait', nativeBox, false) === 11)
   // 事故现场复刻：默认档（吉祥物 15 + 三内核铭牌）预算 44 行；42 行终端里必须
   // **撤呼吸**降到 42 行以内——绝不允许再出现「判定放得下、实际溢出」。
   check('T5 事故现场：默认档在 42 行终端撤呼吸压到 ≤42（判定与渲染不许再分叉）',
@@ -2387,11 +2389,13 @@ for (const cols of [120, 100, 72, 60, 48]) {
   // 1 行留白——撤留白绝不把输入框挤掉（卡片与 Tips 都还在）。
   const tip = lines.findIndex(l => l.includes('● Tips'))
   const titleBottom = lines.reduce((acc, l, i) => l.includes('█') ? i : acc, -1)
+  const forkRow = lines.findIndex(l => l.includes('chinazph666'))
   const cardTop = lines.findIndex(l => l.includes('╭'))
-  check('H6b 紧凑档两处呼吸都撤回 1 行（cardTop=titleBottom+2、tip=hint+2），输入框与 Tips 仍在',
-    s.screen().includes('● Tips') && cardTop === titleBottom + 2 && tip === hint + 2
+  check('H6b 紧凑档两处呼吸都撤回 1 行（cardTop=titleBottom+3、tip=hint+2），输入框与 Tips 仍在',
+    s.screen().includes('● Tips') && forkRow === titleBottom + 1 && cardTop === titleBottom + 3
+      && tip === hint + 2
       && s.screen().includes('╭') && s.screen().includes('❯'),
-    `titleBottom=${titleBottom} cardTop=${cardTop} hint=${hint} tip=${tip}`)
+    `titleBottom=${titleBottom} forkRow=${forkRow} cardTop=${cardTop} hint=${hint} tip=${tip}`)
   s.close()
 }
 
@@ -3144,7 +3148,14 @@ await checkPaletteCardGeometry(60, '窄终端（cardWidth = columns - 4）')
   // ③ 行不在场的四种成因——每种都断言「屏上无 ⧉」且「行数与无选区帧相同」。
   {
     /** 100 列下的版面（默认立绘 / 默认字体 / 带参数行）——四种成因共用同一套输入。 */
-    const layoutAt100 = (rows: number) => resolveLaunchpadLayout(100, rows, { whale: true, font: FONT, params: true })
+    const layoutAt100 = (rows: number) => resolveLaunchpadLayout(100, rows, {
+      whale: true,
+      font: FONT,
+      params: true,
+      forkMark: true,
+      cornerRows: 1,
+      artRows: splashArtRows('whale'),
+    })
     /**
      * 一个「行不在场」的现场：同一组渲染参数各跑一次有/无选区，比较行数与字形。
      * 行数相等是这组的核心（不许为了放徽标多画一行），无 `⧉` 是可见判据。
@@ -3181,9 +3192,9 @@ await checkPaletteCardGeometry(60, '窄终端（cardWidth = columns - 4）')
     // ② 窄矮档：showHints=false（100×33 = no-hints 档）——动作行整块撤掉，徽标没有容身的那一行。
     await absent('窄矮档 showHints=false（100×33）', { columns: 100, rows: 33 },
       `stage=${layoutAt100(33).stage}`)
-    // ③ 呼吸留白被撤：100×36 是 full 但 hintsGapRows=0，参数行与动作行紧贴。
-    await absent('呼吸留白被撤 hintsGapRows=0（100×36）', { columns: 100, rows: 36 },
-      `stage=${layoutAt100(36).stage} gap=${layoutAt100(36).hintsGapRows}`)
+    // ③ 呼吸留白被撤：100×35 是 no-tip 但 hintsGapRows=0，参数行与动作行紧贴。
+    await absent('呼吸留白被撤 hintsGapRows=0（100×35）', { columns: 100, rows: 35 },
+      `stage=${layoutAt100(35).stage} gap=${layoutAt100(35).hintsGapRows}`)
     // ④ 动作行放不下：22 列时 fitChips **一条都留不下**（hintsFit=false），同样整条
     //    不画。（24 列还有 1 条装得下，那时徽标照画——窄不等于没有动作行。）
     await absent('动作标签放不下 hintsFit=false（22×40）', { columns: 22, rows: 40 },

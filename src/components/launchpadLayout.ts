@@ -50,7 +50,7 @@ const DEFAULT_ART_ROWS = WHALE_ART_ROWS
  * 槽里（`textColumnRows` = 两排大字 + 空行），落地页是 `chrome="minimal"`，
  * 槽高就是大字块的行数。两处一漂移，预算就重新和渲染分叉。
  */
-export const BIG_TITLE_ROWS = 11
+export const BIG_TITLE_ROWS = 12
 /** 只留文字的档位：一行纯标题。 */
 const PLAIN_TITLE_ROWS = 1
 
@@ -164,6 +164,8 @@ export function resolveLaunchpadLayout(
     params?: boolean
     artRows?: number
     cornerRows?: number
+    /** deepseek 品牌的 `chinazph666` 小标行（随大字一起画；claude/codex 不画）。 */
+    forkMark?: boolean
   },
 ): LaunchpadLayout {
   const { font } = options
@@ -184,7 +186,8 @@ export function resolveLaunchpadLayout(
   // 上下排布时头部 = 立绘 + 间隔 1 + 大字；退化档位取各自实际行数。
   // 立绘行数按**当天上场的形态**算（鲸鱼 13 / 娘与吉祥物 15），不写死。
   const artRows = showWhale ? (options.artRows ?? DEFAULT_ART_ROWS) : 0
-  const titleRows = showBigTitle ? BIG_TITLE_ROWS : PLAIN_TITLE_ROWS
+  const forkRows = options.forkMark === false ? 0 : 1
+  const titleRows = showBigTitle ? BIG_TITLE_ROWS - (1 - forkRows) : PLAIN_TITLE_ROWS
   const heroRows = showHero ? (artRows > 0 ? artRows + 1 + titleRows : titleRows) : 0
   // 头部整块（含根盒 marginTop）实际占的行数：阶梯与 totalRows 都按它算。
   const heroBlockRows = showHero ? heroRows + HERO_TOP_MARGIN : 0

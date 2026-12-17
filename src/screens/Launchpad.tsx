@@ -883,13 +883,15 @@ export function Launchpad({
   const titleFont = resolveSplashTitleFont(font, brand, dailyEgg)
   // 预算与 LogoV2 共享形态、图片槽：紧凑图片已缩减占位时不能仍按侧栏的15行算。
   const splashArtForm = resolveSplashArtForm({ brand, whaleGirl, mascotSkin })
-  const artRows = splashArtRows(splashArtForm, mascotBox)
+  const forkMark = (brand ?? 'deepseek') === 'deepseek'
+  const artRows = splashArtRows(splashArtForm, mascotBox, forkMark)
   const layout: LaunchpadLayout = resolveLaunchpadLayout(columns, rows, {
     params: hasParams,
     whale,
     whaleGirl,
     font: titleFont,
     artRows,
+    forkMark,
     // 右下角铭牌自身行数：第一行（目录 + TUI 版号）+ 一行一个内核（第八版）。
     cornerRows: 1 + kernelRows.length,
   })
@@ -1410,7 +1412,7 @@ export function Launchpad({
           第一行 = dsh-tui，其后一行一个内核（当前那个打 ▸ 且主题蓝，其余 dim；
           整块可点开选择器）。kernels 缺省时右侧只有第一行（绝不编造内核号）。 */}
       {layout.showCorners && (
-        <Box flexShrink={0} flexDirection="column">
+        <Box flexShrink={0} flexDirection="column" marginTop={1}>
           <Box flexShrink={0} flexDirection="row" justifyContent="space-between" height={1}>
             {cornerLeft !== '' && onOpenWorkspace !== undefined ? (
               <CornerChip
