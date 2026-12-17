@@ -40,6 +40,7 @@ import {
 	setTerminalFocused,
 } from "../terminal-focus-state.js";
 import { TerminalQuerier, xtversion } from "../terminal-querier.js";
+import { normalEscapeFlushTimeout } from "../escape-flush-config.js";
 import {
 	DISABLE_KITTY_KEYBOARD,
 	DISABLE_MODIFY_OTHER_KEYS,
@@ -715,7 +716,7 @@ export default class App extends PureComponent<Props, State> {
 		if (this.props.stdin.readableLength > 0) {
 			this.incompleteEscapeTimer = setTimeout(
 				this.flushIncomplete,
-				this.NORMAL_TIMEOUT,
+				normalEscapeFlushTimeout(),
 			);
 			return;
 		}
@@ -814,7 +815,7 @@ export default class App extends PureComponent<Props, State> {
 				this.keyParseState.win32Paste?.active === true;
 			this.incompleteEscapeTimer = setTimeout(
 				this.flushIncomplete,
-				inPaste ? this.PASTE_TIMEOUT : this.NORMAL_TIMEOUT,
+				inPaste ? this.PASTE_TIMEOUT : normalEscapeFlushTimeout(),
 			);
 		}
 	};

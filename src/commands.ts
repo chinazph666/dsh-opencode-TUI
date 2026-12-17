@@ -66,7 +66,7 @@ export const LOCAL_COMMANDS: LocalCommand[] = [
   { name: 'new', description: 'Start a new conversation' },
   { name: 'clear', description: 'Clear the conversation' },
   { name: 'compact', description: 'Summarize earlier turns to free context space' },
-  { name: 'resume', description: 'Continue a saved session' },
+  { name: 'resume', description: 'Switch session' },
   { name: 'rename', description: 'Rename the current session' },
   { name: 'recap', description: 'Generate a recap of recent session activity' },
   { name: 'rewind', description: 'Return the session to an earlier message' },

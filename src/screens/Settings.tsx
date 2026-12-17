@@ -1733,6 +1733,7 @@ export function Settings({
         {host === undefined && <Text color="warning">{`${t('settings-unavailable')} `}</Text>}
         {focusable.length > 0 && <Text dimColor>{`${effFocus + 1}/${focusable.length}`}</Text>}
       </Box>
+      <Text dimColor wrap="truncate-end">{t('settings-opencode-hint')}</Text>
       {tabs !== undefined && (
         <Box height={1} flexShrink={0} overflow="hidden">
           {tabs.indexes.map((index, cell) => {

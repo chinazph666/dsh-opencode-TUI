@@ -512,10 +512,10 @@ const dict = {
   'context-loaded': { zh: '已加载上下文', en: 'Context loaded' },
   'context-panel-expand': { zh: ' 展开', en: ' to expand' },
   'context-panel-collapse': { zh: ' 折叠', en: ' to collapse' },
-  'copied-chars': { zh: '已复制 {{n}} 个字符', en: 'Copied {{n}} characters' },
+  'copied-chars': { zh: '已复制 {{n}} 个字符', en: 'Message copied to clipboard ({{n}} chars)' },
   'copy-refused-stale': { zh: '选区内容已变化，已取消复制', en: 'Content under the selection changed; copy cancelled' },
   'copy-usage': { zh: '用法：/copy [N]（N = 倒数第 N 条回复，默认 1；如 /copy 2）', en: 'Usage: /copy [N] (N = Nth-latest reply, default 1; e.g. /copy 2)' },
-  'copy-no-reply': { zh: '没有可复制的助手回复', en: 'No assistant reply to copy' },
+  'copy-no-reply': { zh: '没有可复制的助手回复', en: 'No assistant messages found to copy' },
   'copy-out-of-range': { zh: '只有 {{count}} 条可复制的回复', en: { one: 'Only {{count}} reply available', other: 'Only {{count}} replies available' } },
   'copy-streaming': { zh: '回复仍在生成，完成后再复制', en: 'The reply is still streaming; copy after it finishes' },
   'copy-folded': { zh: '该回复已折叠且无法从会话记录恢复，请用 /export', en: 'That reply is folded and could not be restored; use /export' },
@@ -791,7 +791,7 @@ const dict = {
   'hooks-mount-hint': { zh: '需要时可在 cordis.yml 挂载对应 hooks 插件。', en: 'Mount the matching hooks plugin in cordis.yml when needed.' },
   'update-unavailable': { zh: '当前运行方式不支持自动更新（需经 dsh --profile 启动），请在终端执行 dsh plugin --profile <name> update @chinazph666/dsh-opencode-tui', en: 'Automatic update is unavailable in this launch mode (needs dsh --profile). Run dsh plugin --profile <name> update @chinazph666/dsh-opencode-tui in a terminal.' },
   'update-working': { zh: '当前回合仍在运行，请等待完成后再更新 TUI。', en: 'The current turn is still running. Wait for it to finish before updating the TUI.' },
-  'update-starting': { zh: '正在更新 @chinazph666/dsh-opencode-tui，完成后会自动重启并恢复当前会话……', en: 'Updating @chinazph666/dsh-opencode-tui. The TUI will restart and resume this session when finished…' },
+  'update-starting': { zh: '正在更新 @chinazph666/dsh-opencode-tui，完成后会自动重启并恢复当前会话……', en: 'Checking for updates... Updating OpenCode... The TUI will restart and resume this session when finished.' },
   'update-available': { zh: '发现新版本：v{{latest}}（当前 v{{current}}）· 输入 /update 一次性对齐 TUI、dsh 引擎与启动器', en: 'New version available: v{{latest}} (current v{{current}}) · type /update to align the TUI, dsh engine and launcher together' },
   'update-check-failed': { zh: '无法确认新版本（网络或 registry 不可达），已尝试直接更新……', en: 'Could not confirm a newer version (network or registry unreachable); attempting the update anyway…' },
   'update-refused-deadlock': { zh: '已取消更新：镜像 registry 目前只能装到 v{{latest}}，而该版本在旧全局启动器的 patch 下会启动死锁（#183/#307）；官方最新为 v{{authoritative}}，待镜像同步后再 /update。', en: 'Update cancelled: the mirror registry can only serve v{{latest}}, which deadlocks boot under older global-launcher patches (#183/#307); official latest is v{{authoritative}} — retry /update after the mirror syncs.' },
@@ -854,7 +854,7 @@ const dict = {
   'update-host-group-unproven': { zh: '无法证明 dsh 所属的 pnpm 安装组只含它自己（单包安装会替换整组并移除同组其他工具）', en: 'the pnpm group that owns dsh cannot be proven to contain only it (a one-package install replaces the whole group and removes its other tools)' },
   'update-host-not-writable': { zh: 'dsh 的全局安装目录不可写', en: 'the dsh global prefix is not writable' },
   // ── /reload (pi-style soft reload) ────────────────────────────────────
-  'reload-header': { zh: '已重读偏好文件：', en: 'Preferences reloaded:' },
+  'reload-header': { zh: '已重读偏好文件：', en: 'Configuration reloaded:' },
   'reload-applied': { zh: '{{kind}}  {{from}} → {{to}}（已应用）', en: '{{kind}}  {{from}} → {{to}} (applied)' },
   'reload-unchanged': { zh: '{{kind}}  无变化', en: '{{kind}}  unchanged' },
   'reload-skipped-env': { zh: '{{kind}}  跳过：环境变量优先', en: '{{kind}}  skipped: env override wins' },
@@ -867,7 +867,7 @@ const dict = {
   'reload-kind-model': { zh: '模型', en: 'model' },
   'reload-kind-activity': { zh: '活动指示', en: 'activity' },
   // ── /restart (process restart with session resume) ────────────────────
-  'restart-starting': { zh: '正在重启 dsh-opencode-tui，完成后自动恢复当前会话……', en: 'Restarting dsh-opencode-tui. The session resumes when it comes back…' },
+  'restart-starting': { zh: '正在重启 dsh-opencode-tui，完成后自动恢复当前会话……', en: 'Restarting service... The session resumes when it comes back.' },
   'restart-during-turn': { zh: '当前回合仍在运行，正在中断重启；排队输入（连同图片）会在重启后暂存，不会自动发送。若进程无法正常收尾，退出后会打印恢复本会话的命令，并注明排队输入保存在哪里。', en: 'The current turn is still running; interrupting and restarting. Queued input is held after the restart, images included, not sent automatically. If the process cannot shut down cleanly it exits and prints the command that resumes this session and where the queued input is kept.' },
   'restart-unavailable': { zh: '当前运行方式不支持进程内重启（未挂载重启通道）。', en: 'Restart is unavailable in this launch mode (no restart channel mounted).' },
   'streaming-folded': { zh: '…（前 {{count}} 字符流式期间已折叠，落定后完整显示）', en: '…(first {{count}} chars folded while streaming; full text renders once the turn settles)' },
@@ -876,7 +876,7 @@ const dict = {
   'vim-off': { zh: 'vim 模式已关闭', en: 'vim mode off' },
   'terminal-setup-hint': { zh: '推荐 Windows Terminal（≥110 列、等宽字体、TrueColor）。', en: 'Recommended: Windows Terminal (≥110 columns, monospace, TrueColor).' },
   'terminal-paste-hint': { zh: '{{keys}} 粘贴文本、文件路径或图片；Ctrl+Shift+V 终端原生粘贴；右键粘贴同样可用；快捷键可在 /settings 修改。', en: '{{keys}} pastes text, file paths, or images; Ctrl+Shift+V is native terminal paste; right-click paste also works; remappable via /settings.' },
-  'connect-none': { zh: '当前环境未提供远程连接服务。', en: 'No remote connection service is available in this environment.' },
+  'connect-none': { zh: '当前环境未提供远程连接服务。', en: 'Connect an integration: no remote connection service is available in this environment.' },
   'theme-switch-failed': { zh: '主题「{{name}}」切换失败（无法写入 ~/.dsh-tui/theme.json）', en: 'Theme "{{name}}" switch failed (cannot write ~/.dsh-tui/theme.json)' },
   'btw-usage': { zh: '用法：/btw <问题> —— 不打断当前对话的快速侧问', en: 'Usage: /btw <question> — quick side question without interrupting the conversation' },
   'panel-title-btw': { zh: '侧问', en: 'btw' },
@@ -1287,6 +1287,7 @@ const dict = {
 
   // ── components/HelpMenu.tsx ─────────────────────────────────────────
   'help-for-commands': { zh: '/ 查看命令', en: '/ for commands' },
+  'help-opencode-hint': { zh: '按 Ctrl+P 查看所有可用操作和命令', en: 'Press Ctrl+P to see all available actions and commands' },
   'help-this-help': { zh: '? 查看本帮助', en: '? for this help' },
   'help-verbose-output': { zh: '{{key}} 详细输出', en: '{{key}} for verbose output' },
   'help-open-trajectory': { zh: '{{key}} 打开会话轨迹', en: '{{key}} to open trajectory' },
@@ -1358,6 +1359,7 @@ const dict = {
 
   // ── screens/Settings.tsx (/settings, issue #165) ───────────────────
   'settings-title': { zh: '插件设置', en: 'Plugin settings' },
+  'settings-opencode-hint': { zh: 'OpenCode 兼容选项：新会话位置 · 复制行为 · 更新亮点', en: 'OpenCode defaults: New session location · Copy behavior · Release highlights' },
   'settings-unavailable': { zh: '设置服务未挂载——只读', en: 'settings service absent — read-only' },
   'settings-empty': { zh: '没有可配置的插件设置（尚无插件注册设置区块）', en: 'No configurable plugin settings (no plugin has registered a section)' },
   'settings-group-empty': { zh: '此分组没有可配置字段', en: 'No configurable fields in this group' },

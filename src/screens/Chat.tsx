@@ -28,6 +28,9 @@ import type { LlmModelInfo, LlmProviderInfo } from '../adapter/ports/channel-vie
 import { cleanBlockLines, cleanCommandReport, cleanRenderText, cleanScalarText } from '../dsh-adapter/sanitize.js'
 import { readModelRecents, recordModelUse, type ModelRecentsRef } from '../modelRecents.js'
 import { WORKING_GATE_NOTICES } from '../commands.js'
+import { isOpencodeCommandName, opencodeCommandCompletions, OPENCODE_COMMANDS, OPENCODE_HOME_EXAMPLES, resolveOpencodeTypedName } from '../opencode/catalog.js'
+import { createOverlay, editOverlayText, filterOverlayItems, moveOverlayIndex, parseItemAction, serializeItemAction, type OpencodeOverlayInit, type OpencodeOverlayItem, type OpencodeOverlayState } from '../opencode/state.js'
+import { OpencodeOverlay } from '../opencode/OpencodeOverlay.js'
 import { presetDeprecationMessage, takePresetDeprecationNotices } from '../preset-deprecation.js'
 import type { ChannelUi as Channel } from '../adapter/channel/ui-policy.js'
 import { sessionCwdMatches, type ChatRow, type ComposerImageRef, type EffortOption, type ExternalCommandOutcome, type PermissionPresetSnapshot, type PresetOption, type SkillInfo } from '../dsh-adapter/channel.js'
@@ -62,6 +65,8 @@ import { ChannelPicker } from '../components/ChannelPicker.js'
 import { ExtensionDialog } from '../components/ExtensionDialog.js'
 import { consumeBoundaryRecoveryRemount } from '../ink/update-overflow-guard.js'
 import { InputEvent } from '../ink/events/input-event.js'
+import { INITIAL_STATE, parseMultipleKeypresses } from '../ink/parse-keypress.js'
+import { setNormalEscapeFlushTimeout } from '../ink/escape-flush-config.js'
 import type { DOMElement } from '../ink/dom.js'
 import { useSearchHighlight } from '../ink/hooks/use-search-highlight.js'
 import { ChatTitle } from '../components/ChatTitle.js'
@@ -890,6 +895,29 @@ export function Chat({
    * list while the fresh one loads, exactly as the boolean era did.
    */
   const [overlay, dispatchOverlay] = React.useReducer(chatOverlayReducer, NO_OVERLAY)
+  // OpenCode-compatible shell state: one picker/dialog/message can own the
+  // prompt slot, and the home suggestions appear after /new or /clear.
+  const [opencodeOverlay, setOpencodeOverlay] = React.useState<OpencodeOverlayState | null>(null)
+  const opencodeOverlayRef = React.useRef<OpencodeOverlayState | null>(null)
+  const opencodeReplayRef = React.useRef<{ text: string; timer: ReturnType<typeof setTimeout> | null } | null>(null)
+  const helpJustClosedRef = React.useRef(false)
+  const [opencodeHome, setOpencodeHome] = React.useState(false)
+  const opencodeLeaderRef = React.useRef(false)
+  React.useEffect(() => {
+    opencodeOverlayRef.current = opencodeOverlay
+  }, [opencodeOverlay])
+  React.useEffect(() => {
+    if (channel.rows.length > 0) setOpencodeHome(false)
+  }, [channel.rows.length])
+  React.useEffect(() => {
+    setNormalEscapeFlushTimeout(opencodeOverlay !== null || helpOpen ? 12 : undefined)
+    return () => setNormalEscapeFlushTimeout(undefined)
+  }, [opencodeOverlay !== null, helpOpen])
+  React.useEffect(() => {
+    if (helpOpen) return
+    const timer = setTimeout(() => { helpJustClosedRef.current = false }, 0)
+    return () => clearTimeout(timer)
+  }, [helpOpen])
   // Latest committed overlay for async callbacks: an open that lands after a
   // round trip must know what was up when it started, without threading
   // `overlay` through the callback identity (memoized transcript rows).
@@ -1201,7 +1229,7 @@ export function Chat({
    * 键盘归选择器（Esc 关它回到落地页），渲染也要把 pickerPanels 带进
    * 落地页分支——不然整屏 early-return 把 overlay 吞了，"点了没反应"。
    */
-  const launchpadOverlayUp = launchpadShown && LAUNCHPAD_OVERLAY_KINDS.has(overlay.kind)
+  const launchpadOverlayUp = launchpadShown && (LAUNCHPAD_OVERLAY_KINDS.has(overlay.kind) || opencodeOverlay !== null)
   /**
    * 渲染在**覆盖层**（而不是整屏 early-return）的那几个命令。
    *
@@ -3267,12 +3295,455 @@ export function Chat({
     })()
   }
 
+  const openOpencode = (init: OpencodeOverlayInit): void => {
+    setHelpOpen(false)
+    dispatchOverlay({ type: 'close' })
+    const next = createOverlay(init)
+    opencodeOverlayRef.current = next
+    setOpencodeOverlay(next)
+  }
+  const closeOpencode = (): void => {
+    opencodeOverlayRef.current = null
+    setOpencodeOverlay(null)
+  }
+  const updateOpencodeOverlay = (updater: (current: OpencodeOverlayState) => OpencodeOverlayState): void => {
+    const current = opencodeOverlayRef.current
+    if (current === null) return
+    const next = updater(current)
+    if (next === current) return
+    opencodeOverlayRef.current = next
+    setOpencodeOverlay(next)
+  }
+  const openOpencodeMessage = (kind: string, title: string, lines: readonly string[], hint?: string): void => {
+    openOpencode({ kind, title, lines, hint })
+  }
+
+  /** Build the opencode-style list payload for session browsing. */
+  const opencodeSessionItems = (): OpencodeOverlayItem[] => agentViewRows.map(row => ({
+    id: row.id,
+    label: row.current ? `${row.title} (current)` : row.title || row.id,
+    description: [row.cwd, row.status].filter(Boolean).join(' · '),
+    action: serializeItemAction('resume', row.id),
+  }))
+
+  const openSessionsOverlay = (kind: 'sessions' | 'open'): void => {
+    openOpencode({
+      kind,
+      title: kind === 'sessions' ? 'Sessions' : 'Search sessions and projects',
+      searchable: true,
+      placeholder: kind === 'sessions' ? 'Search sessions' : 'Search sessions and projects',
+      emptyText: kind === 'sessions' ? 'No sessions available' : 'No recent sessions or projects',
+      items: opencodeSessionItems(),
+      hint: '↑/↓ select · Enter open · Esc close',
+    })
+    if (channel.ready !== false && agentViewRows.length === 0 && typeof channel.listSessions === 'function') {
+      void channel.listSessions().then((sessions) => {
+        const items = sessions.map(session => ({
+          id: session.id,
+          label: session.title?.text ?? session.id,
+          description: session.cwd,
+          action: serializeItemAction('resume', session.id),
+        }))
+        setOpencodeOverlay(current => current !== null && current.kind === kind && current.items.length === 0
+          ? { ...current, items }
+          : current)
+      }).catch(() => undefined)
+    }
+  }
+
+  const openModelsOverlay = (): void => {
+    const items: OpencodeOverlayItem[] = channel.model !== ''
+      ? [{
+          id: `${channel.provider}/${channel.model}`,
+          label: `${channel.provider}/${channel.model}`,
+          description: 'current model',
+          action: serializeItemAction('model', `${channel.provider}/${channel.model}`),
+        }]
+      : []
+    openOpencode({
+      kind: 'models',
+      title: 'Select model',
+      subtitle: 'Search models',
+      searchable: true,
+      placeholder: 'Search models',
+      emptyText: 'No models available',
+      items,
+      hint: '↑/↓ select · Enter switch · Esc close',
+    })
+    if (channel.ready !== false && typeof channel.listModels === 'function') {
+      void channel.listModels().then((models) => {
+        const next = models.map(model => ({
+          id: `${model.provider}/${model.id}`,
+          label: `${model.provider}/${model.id}`,
+          description: model.name,
+          action: serializeItemAction('model', `${model.provider}/${model.id}`),
+        }))
+        setOpencodeOverlay(current => current !== null && current.kind === 'models' && next.length > 0
+          ? { ...current, items: next }
+          : current)
+      }).catch(() => undefined)
+    }
+  }
+
+  const openAgentsOverlay = (): void => {
+    openOpencode({
+      kind: 'agents',
+      title: 'Select agent',
+      searchable: true,
+      placeholder: 'Search agents',
+      emptyText: 'No agents available',
+      items: [],
+      hint: '↑/↓ select · Enter switch · Esc close',
+    })
+    if (channel.ready !== false && typeof channel.listPresets === 'function') {
+      void channel.listPresets().then((presets) => {
+        const items = presets.map(preset => ({
+          id: preset.id,
+          label: preset.name ?? preset.id,
+          description: preset.description ?? (preset.broken ?? undefined),
+          action: serializeItemAction('agent', preset.id),
+        }))
+        setOpencodeOverlay(current => current !== null && current.kind === 'agents' && items.length > 0
+          ? { ...current, items }
+          : current)
+      }).catch(() => undefined)
+    }
+  }
+
+  const openSkillsOverlay = (): void => {
+    openOpencode({
+      kind: 'skills',
+      title: 'Select a skill',
+      searchable: true,
+      placeholder: 'Search skills',
+      emptyText: 'No skills available',
+      items: [],
+      hint: '↑/↓ select · Enter insert · Esc close',
+    })
+    if (channel.ready !== false && typeof channel.listSkills === 'function') {
+      void channel.listSkills().then((skills) => {
+        const items = (skills ?? []).map(skill => ({
+          id: skill.name,
+          label: skill.name,
+          description: skill.description,
+          action: serializeItemAction('skill', skill.name),
+        }))
+        setOpencodeOverlay(current => current !== null && current.kind === 'skills' && items.length > 0
+          ? { ...current, items, emptyText: items.length === 0 ? 'No skills found' : current.emptyText }
+          : current)
+      }).catch(() => undefined)
+    }
+  }
+
+  const openThemesOverlay = (): void => {
+    const items = listThemeCatalog(themeHost).map(entry => ({
+      id: entry.name,
+      label: entry.displayName ?? entry.name,
+      description: entry.name === themeName ? 'current theme' : entry.source,
+      action: serializeItemAction('theme', entry.name),
+    }))
+    openOpencode({
+      kind: 'themes',
+      title: 'Themes',
+      searchable: true,
+      placeholder: 'Search themes',
+      items,
+      hint: '↑/↓ select · Enter apply · Esc close',
+    })
+  }
+
+  const mergeOpencodeLaunchpadCompletions = (
+    existing: ReturnType<Channel['commandCompletions']>,
+    input: string,
+  ): ReturnType<Channel['commandCompletions']> => {
+    if (!input.startsWith('/')) return existing
+    const extra = opencodeCommandCompletions(input)
+    if (extra.length === 0) return existing
+    const seen = new Set(existing.map(item => item.name))
+    const merged = [...existing]
+    for (const item of extra) {
+      if (seen.has(item.name)) continue
+      seen.add(item.name)
+      merged.push(item)
+    }
+    return merged
+  }
+
+  const openPaletteOverlay = (): void => {
+    const existing = channel.commandList
+      .filter(command => !command.skill)
+      .map(command => ({
+        id: command.name,
+        label: `/${command.name}`,
+        description: command.description,
+        action: serializeItemAction('command', command.name),
+      }))
+    const seen = new Set(existing.map(item => item.id))
+    const opencode = OPENCODE_COMMANDS
+      .filter(command => !seen.has(command.name))
+      .map(command => ({
+        id: command.name,
+        label: `/${command.name}`,
+        description: command.description,
+        action: serializeItemAction('command', command.name),
+      }))
+    openOpencode({
+      kind: 'palette',
+      title: 'Commands',
+      subtitle: 'Search commands and actions',
+      searchable: true,
+      placeholder: 'Search commands...',
+      items: [...existing, ...opencode],
+      hint: '↑/↓ select · Enter run · Esc close',
+    })
+  }
+
   /** Not-ready refusal (`ChannelUi.ready`) for paths that bypass the composer:
    *  true, after a notice, when `name` (undefined: plain text) must wait. */
   const refusedAtStartup = (name: string | undefined): boolean => {
-    if (channel.ready !== false || (name !== undefined && isBootSafeCommand(name))) return false
+    if (channel.ready !== false || (name !== undefined && (isBootSafeCommand(name) || isOpencodeCommandName(name)))) return false
     channel.notify(t('startup-not-ready', { backend: kernelCurrentOption?.shortLabel ?? channel.backendCapabilities.backendId }), { color: 'warning', timeoutMs: 2500 })
     return true
+  }
+
+  /** OpenCode shell-native commands that have no legacy handler. */
+  const handleOpencodeShellCommand = (name: string, rawInput: string): boolean | undefined => {
+    if (name === 'sessions') {
+      openSessionsOverlay('sessions')
+      return true
+    }
+    if (name === 'open') {
+      openSessionsOverlay('open')
+      return true
+    }
+    if (name === 'models') {
+      openModelsOverlay()
+      return true
+    }
+    if (name === 'agents') {
+      if (channel.ready === false) {
+        openAgentsOverlay()
+        return true
+      }
+      return undefined
+    }
+    if (name === 'variants') {
+      const levels = channel.effortLevels ?? []
+      const items: OpencodeOverlayItem[] = channel.ready === false || levels.length === 0
+        ? []
+        : levels.map(level => ({
+            id: level,
+            label: level,
+            description: channel.reasoningEffort === level ? 'current variant' : undefined,
+            action: serializeItemAction('variant', level),
+          }))
+      openOpencode({
+        kind: 'variants',
+        title: 'Select model variant',
+        searchable: true,
+        placeholder: 'Search model variants',
+        emptyText: 'No variants available',
+        items,
+        hint: '↑/↓ select · Enter apply · Esc close',
+      })
+      return true
+    }
+    if (name === 'themes') {
+      openThemesOverlay()
+      return true
+    }
+    if (name === 'plugins') {
+      openOpencode({
+        kind: 'plugins',
+        title: 'Plugins',
+        lines: ['Manage installed plugins and bundled extensions.'],
+        items: [
+          { id: 'manage', label: 'Open plugin manager', description: 'Inspect, install, enable or disable plugins', action: serializeItemAction('command', 'plugin') },
+        ],
+        hint: '↑/↓ select · Enter open · Esc close',
+      })
+      return true
+    }
+    if (name === 'mcps') {
+      let status: readonly string[] = []
+      if (channel.ready !== false) {
+        try { status = channel.mcpStatus() } catch { status = [] }
+      }
+      openOpencode({
+        kind: 'mcps',
+        title: 'MCP servers',
+        lines: status.length > 0 ? status : ['No MCP servers configured.'],
+        items: status.length > 0
+          ? status.map((line, index) => ({ id: `mcp-${index}`, label: line }))
+          : [],
+        hint: 'Esc close',
+      })
+      return true
+    }
+    if (name === 'skills') {
+      if (channel.ready === false) {
+        openSkillsOverlay()
+        return true
+      }
+      return undefined
+    }
+    if (name === 'usage') {
+      openOpencodeMessage('usage', 'Usage', [
+        'Workspace usage',
+        'Sign in to OpenCode Console to view detailed workspace usage.',
+        `Session tokens: ${formatTokens(channel.tokens.input)} input · ${formatTokens(channel.tokens.output)} output`,
+      ], 'Esc close')
+      return true
+    }
+    if (name === 'debug') {
+      openOpencodeMessage('debug', 'Debug', [
+        'Share this when reporting an issue:',
+        `version: ${readInstalledTuiVersion() ?? 'unknown'}`,
+        `backend: ${channel.backendCapabilities?.backendId ?? 'unknown'}`,
+        `session: ${channel.agentId || '(none)'}`,
+        `cwd: ${channel.cwd || '(unknown)'}`,
+        `model: ${channel.provider ? `${channel.provider}/` : ''}${channel.model || '(unknown)'}`,
+      ], 'Esc close')
+      return true
+    }
+    if (name === 'editor') {
+      openOpencodeMessage('editor', 'Open editor', [
+        'Press Ctrl+G to edit the current prompt in $VISUAL / $EDITOR.',
+        'Open editor',
+      ], 'Esc close')
+      return true
+    }
+    if (name === 'cd') {
+      const target = rawInput.trim()
+      if (target === '') {
+        openOpencodeMessage('cd', 'Change directory', ['Directory is required'], 'Esc close')
+        return true
+      }
+      let ok = false
+      try {
+        ok = statSync(target).isDirectory()
+      } catch {
+        ok = false
+      }
+      if (!ok) {
+        openOpencodeMessage('cd', 'Change directory', [`Directory not found: ${target}`], 'Esc close')
+        return true
+      }
+      if (channel.ready !== false && typeof channel.resolveWorkspace === 'function') {
+        void channel.resolveWorkspace(target).then((resolved) => {
+          if (resolved === undefined) {
+            channel.notify(`Failed to change directory to ${target}`, { color: 'error' })
+            return
+          }
+          return channel.switchWorkspace(resolved).then(changed => {
+            channel.notify(changed ? `Changed directory to ${target}` : `Failed to change directory to ${target}`,
+              changed ? undefined : { color: 'error' })
+          })
+        }).catch(() => channel.notify(`Failed to change directory to ${target}`, { color: 'error' }))
+      } else {
+        openOpencodeMessage('cd', 'Change directory', [`Directory: ${target}`], 'Esc close')
+      }
+      return true
+    }
+    if (name === 'worktrees') {
+      openOpencode({
+        kind: 'worktrees',
+        title: 'Worktrees',
+        lines: [`Current directory: ${channel.cwd || process.cwd()}`],
+        emptyText: 'No worktrees found',
+        items: [],
+        hint: 'Esc close',
+      })
+      return true
+    }
+    if (name === 'terminal') {
+      openOpencodeMessage('terminal', 'Terminal', [
+        'No embedded terminal panel is available.',
+        'Use !<command> in the prompt to run a shell command.',
+      ], 'Esc close')
+      return true
+    }
+    if (name === 'diff') {
+      openOpencodeMessage('diff', 'Diff', ['No changes to show'], 'Esc close')
+      return true
+    }
+    if (name === 'stats') {
+      openOpencodeMessage('stats', 'Usage statistics', [
+        'Usage statistics',
+        'Shareable usage statistics are not configured.',
+        `Session tokens: ${formatTokens(channel.tokens.input)} input · ${formatTokens(channel.tokens.output)} output`,
+      ], 'Esc close')
+      return true
+    }
+    if (name === 'pair') {
+      openOpencodeMessage('pair', 'Pair', [
+        'Pair a device with this session.',
+        'Device pairing is not configured for this TUI.',
+      ], 'Esc close')
+      return true
+    }
+    if (name === 'highlights') {
+      openOpencodeMessage('highlights', `What's new in dsh-opencode-TUI`, [
+        `dsh-opencode-TUI ${readInstalledTuiVersion() ?? ''}`.trim(),
+        'OpenCode-style commands, command palette (Ctrl+P), and prompt helpers are available.',
+      ], 'Esc close')
+      return true
+    }
+    if (name === 'undo') {
+      const userRows = channel.rows.filter(row => row.kind === 'user')
+      if (userRows.length === 0) {
+        openOpencodeMessage('undo', 'Undo', ['Nothing to undo'], 'Esc close')
+      } else {
+        setHelpOpen(false)
+        openRewind()
+      }
+      return true
+    }
+    if (name === 'redo') {
+      openOpencodeMessage('redo', 'Redo', ['Redo: nothing to redo'], 'Esc close')
+      return true
+    }
+    if (name === 'timeline') {
+      if (channel.commandList.some(command => command.external && command.name === 'timeline')) return undefined
+      const lines = channel.rows.length === 0
+        ? ['No timeline entries yet.']
+        : channel.rows.slice(-12).map((row, index) => `${index + 1}. [${row.kind}] ${row.text.slice(0, 60)}`)
+      openOpencode({ kind: 'timeline', title: 'Timeline', lines, items: [], hint: 'Esc close' })
+      return true
+    }
+    if (name === 'find') {
+      const items = channel.rows
+        .filter(row => row.text.trim() !== '')
+        .map(row => ({
+          id: `row-${row.id}`,
+          label: row.text.slice(0, 80),
+          description: row.kind,
+        }))
+      openOpencode({
+        kind: 'find',
+        title: 'Find in session',
+        searchable: true,
+        placeholder: 'Search in session',
+        emptyText: 'No matches',
+        items,
+        hint: 'Type to search · Esc close',
+      })
+      return true
+    }
+    if (name === 'goal') {
+      if (channel.commandList.some(command => command.external && command.name === 'goal')
+        || channel.backendGoals?.() !== undefined) return undefined
+      const goal = channel.goal
+      const lines = goal === undefined
+        ? ['No goal is set']
+        : [
+            `Goal: ${goal.objective}`,
+            `Status: ${goal.phase}`,
+          ]
+      openOpencode({ kind: 'goal', title: 'Goal', lines, items: [], hint: 'Esc close' })
+      return true
+    }
+    return undefined
   }
 
   /** Move the unsent draft to chat, inserting a newline at the launchpad caret. */
@@ -3325,12 +3796,17 @@ export function Chat({
   const submitLaunchpad = (submit: string, clearDraft: () => void, pauseInput: () => void): string | void => {
     const text = submit.trim()
     const parsed = text.startsWith('/') ? parseCommandName(text) : undefined
+    const dispatchName = parsed === undefined
+      ? undefined
+      : isOpencodeCommandName(parsed.name)
+        ? resolveOpencodeTypedName(parsed.name)
+        : parsed.name
     // Refused BEFORE the page closes, so the draft stays on it.
-    if (text !== '' && refusedAtStartup(parsed?.name)) return
+    if (text !== '' && refusedAtStartup(dispatchName)) return
     const images = composerImageRefsForText(text, launchpadImagesRef.current)
-    const command = parsed === undefined ? undefined : channel.commandList.find(entry => entry.name === parsed.name)
+    const command = dispatchName === undefined ? undefined : channel.commandList.find(entry => entry.name === dispatchName || entry.name === parsed?.name)
     const knownCommand = parsed !== undefined && (
-      isLocalCommandName(parsed.name) || isHiddenCommandName(parsed.name) || command !== undefined
+      isLocalCommandName(parsed.name) || isHiddenCommandName(parsed.name) || command !== undefined || isOpencodeCommandName(parsed.name)
     )
     const modelRoutedSkill = command?.skill === true && command.external !== true
     // Match the composer's image admission before consuming the draft.
@@ -3365,14 +3841,15 @@ export function Chat({
     // channel.commandList 的插件/registry 命令）里有名字才是命令；hidden
     // 命令照旧认。模型路由技能与判定之外的 / 开头行走 submit，与聊天页一致。
     if (parsed !== undefined && knownCommand && !modelRoutedSkill) {
-      if (launchpadScreenCommands.has(parsed.name)) {
+      const commandName = dispatchName ?? parsed.name
+      if (launchpadScreenCommands.has(commandName)) {
         pauseInput()
         authorizeLaunchpadCover()
-      } else if (!overlayCommandNames.has(parsed.name)) {
+      } else if (!overlayCommandNames.has(commandName)) {
         pauseInput()
         setLaunchpadOpen(false)
       }
-      void runCommand(parsed.name, parsed.rawInput, images, pauseInput)
+      void runCommand(commandName, parsed.rawInput, images, pauseInput)
       return
     }
     // 直接发送：与 composer 回车同一条提交路径。发出去之后输入框是空的
@@ -3421,6 +3898,8 @@ export function Chat({
     onTransition?: () => void,
   ): boolean | Promise<boolean> => {
     if (refusedAtStartup(name)) return true
+    const opencodeResult = handleOpencodeShellCommand(name, rawInput)
+    if (opencodeResult !== undefined) return opencodeResult
     switch (name) {
       case 'activity': {
         // Ported from the pi working-activity extension: bare `/activity`
@@ -3678,6 +4157,8 @@ export function Chat({
         // is recoverable via /resume, so discarding the live view is
         // non-destructive — no second confirmation is required.
         setHelpOpen(false)
+        setOpencodeHome(true)
+        if (channel.ready === false) return true
         void channel.newSession().then((ok) => {
           if (!ok) return
           // A new session is a fresh terminal page, not merely an emptied
@@ -3703,7 +4184,8 @@ export function Chat({
         return true
       }
       case 'clear':
-        channel.clear()
+        if (channel.ready !== false) channel.clear()
+        setOpencodeHome(true)
         // channel.clear() resets row ids to 0; stale expanded/selection
         // state would mis-highlight fresh rows. Also retire any moving
         // reveal cursors for the discarded transcript immediately.
@@ -3714,6 +4196,10 @@ export function Chat({
         setSelectionActive(false)
         return true
       case 'compact': {
+        if (channel.ready === false) {
+          openOpencodeMessage('compact', 'Compact session', ['Failed to compact: the session is not ready yet.'], 'Esc close')
+          return true
+        }
         // The TUI's own transaction is the primary path: it owns the
         // `tui/compact` decision event, the progress row with live token
         // count, Esc cancellation, and the settle before a session switch
@@ -3983,13 +4469,18 @@ export function Chat({
         setHelpOpen(false)
         const title = rawInput.trim()
         if (title.length === 0) {
-          channel.pushLocal('/rename', [
-            t('rename-current', { title: channel.sessionTitle || '—' }),
-            t('rename-usage'),
-          ])
+          openOpencode({
+            kind: 'rename',
+            title: 'Rename session',
+            subtitle: t('rename-current', { title: channel.sessionTitle || '—' }),
+            inputOnly: true,
+            placeholder: 'Session title',
+            input: channel.sessionTitle,
+            hint: 'Enter rename · Esc cancel',
+          })
           return true
         }
-        channel.renameSession(title)
+        if (channel.ready !== false) channel.renameSession(title)
         channel.notify(t('rename-done', { title }))
         return true
       }
@@ -4011,13 +4502,23 @@ export function Chat({
         // conversation the user enters via /resume — the live session and
         // its running turn stay untouched.
         setHelpOpen(false)
-        void channel.forkSession()
+        openOpencode({
+          kind: 'fork',
+          title: 'Fork session',
+          lines: ['Fork the current session into a resumable copy.'],
+          items: [
+            { id: 'latest', label: 'Fork from latest message', description: 'Create a persisted copy', action: serializeItemAction('fork', 'latest') },
+          ],
+          hint: '↑/↓ select · Enter fork · Esc close',
+        })
         return true
       }
       case 'exit':
       case 'quit':
       case 'q':
-        onExit()
+        setHelpOpen(false)
+        try { channel.notify('Goodbye', { timeoutMs: 2000 }) } catch { /* owner may already be gone */ }
+        setTimeout(() => { onExit() }, 60)
         return true
       case 'status': {
         const usage = channel.lastUsage
@@ -4043,8 +4544,19 @@ export function Chat({
         const occupancyLine = contextOccupancyLine(channel)
         if (occupancyLine !== undefined) lines.push(occupancyLine)
         if (channel.sessionTitle) lines.push(t('status-title', { title: channel.sessionTitle }))
+        let mcpLines: readonly string[] = []
+        if (channel.ready !== false) {
+          try { mcpLines = channel.mcpStatus() } catch { mcpLines = [] }
+        }
+        lines.push('MCP servers')
+        if (mcpLines.length === 0) lines.push('No MCP servers')
+        else lines.push(...mcpLines)
         setHelpOpen(false)
-        channel.pushLocal('/status', lines)
+        if (channel.ready === false) {
+          openOpencode({ kind: 'status', title: 'Status', lines, items: [], hint: 'Esc close' })
+        } else {
+          channel.pushLocal('/status', lines)
+        }
         return true
       }
       case 'cost': {
@@ -4295,13 +4807,16 @@ export function Chat({
         return true
       }
       case 'export': {
-        const target = channel.exportSession()
-        channel.notify(
-          target === null
-            ? t('export-failed')
-            : t('export-saved', { target }),
-          target === null ? { color: 'error', timeoutMs: 8000 } : { timeoutMs: 8000 },
-        )
+        openOpencode({
+          kind: 'export',
+          title: 'Export session',
+          items: [
+            { id: 'markdown', label: 'Markdown', description: 'Save the session as a Markdown file', action: serializeItemAction('export', 'markdown') },
+            { id: 'json', label: 'JSON', description: 'Copy the session transcript as JSON', action: serializeItemAction('export', 'json') },
+            { id: 'copy', label: 'Copy to clipboard', description: 'Copy the current transcript', action: serializeItemAction('export', 'copy') },
+          ],
+          hint: '↑/↓ select · Enter export · Esc cancel',
+        })
         return true
       }
       case 'copy': {
@@ -4544,7 +5059,22 @@ export function Chat({
           return runPermissionCommand(rawInput, images)
         }
         const native = backendPermissionCommand(channel.backendModes?.()?.snapshot(), rawInput, modeDisplayName(channel.mode))
-        if (native === undefined) return false
+        if (native === undefined) {
+          if (channel.ready === false) {
+            openOpencode({
+              kind: 'permission',
+              title: 'Permission',
+              lines: [
+                'Permission mode: default',
+                'Approval policy: approve on request',
+              ],
+              items: [],
+              hint: 'Esc close',
+            })
+            return true
+          }
+          return false
+        }
         if (native.kind === 'unknown') {
           channel.notify(t('permission-mode-unknown', { id: native.id }), { color: 'error' })
           return true
@@ -4619,7 +5149,13 @@ export function Chat({
       case 'update':
         setHelpOpen(false)
         if (onUpdate === undefined) {
-          channel.notify(t('update-unavailable'), { color: 'warning' })
+          openOpencode({
+            kind: 'update',
+            title: 'Update',
+            lines: ['Checking for updates...', t('update-unavailable')],
+            items: [],
+            hint: 'Esc close',
+          })
         } else if (channel.working) {
           channel.notify(t(WORKING_GATE_NOTICES.update), { color: 'warning' })
         } else {
@@ -4697,7 +5233,17 @@ export function Chat({
           lines.push(t(key, { kind: reloadKindLabel(skip.kind) }))
         }
         lines.push(t('reload-footer'))
-        channel.pushLocal('/reload', lines)
+        if (channel.ready === false) {
+          openOpencode({
+            kind: 'reload',
+            title: 'Configuration reloaded',
+            lines: ['Reloading configuration...', ...lines],
+            items: [],
+            hint: 'Esc close',
+          })
+        } else {
+          channel.pushLocal('/reload', lines)
+        }
         return true
       }
       case 'goal': {
@@ -4845,6 +5391,13 @@ export function Chat({
         const question = rawInput.trim()
         if (!question) {
           channel.notify(t('btw-usage'), { timeoutMs: 3000 })
+          openOpencode({
+            kind: 'btw',
+            title: '/btw',
+            inputOnly: true,
+            placeholder: 'Ask anything',
+            hint: 'Enter ask · Esc cancel',
+          })
           return true
         }
         const btwResult = btwThreads.submit(String(channel.agentId), question, (q, options) => channel.sideQuestion(q, options), { recentTurnsLimit: getBtwContextTurns(), contextBudget: getBtwContextBudget() })
@@ -4897,7 +5450,17 @@ export function Chat({
         return true
       case 'connect':
         setHelpOpen(false)
-        channel.pushLocal('/connect', [t('connect-none')])
+        if (channel.ready === false) {
+          openOpencode({
+            kind: 'connect',
+            title: 'Connect an integration',
+            lines: [t('connect-none')],
+            items: [],
+            hint: 'Esc close',
+          })
+        } else {
+          channel.pushLocal('/connect', [t('connect-none')])
+        }
         return true
       default: {
         // Plugin-registered command (DSH command registry): dispatch through
@@ -5381,7 +5944,275 @@ export function Chat({
   }, [channel.working, channel.cancelPending])
   React.useEffect(() => () => clearInterruptWatchdog(), [clearInterruptWatchdog])
 
+  const executeOpencodeOverlayItem = (item: OpencodeOverlayItem): void => {
+    const parsed = parseItemAction(item.action)
+    if (parsed === undefined) {
+      closeOpencode()
+      return
+    }
+    const { action, id } = parsed
+    if (action === 'command') {
+      closeOpencode()
+      void runCommand(id, '')
+      return
+    }
+    if (action === 'resume') {
+      closeOpencode()
+      if (channel.ready === false) {
+        openOpencodeMessage('sessions', 'Sessions', ['Could not load sessions: the session is not ready yet.'], 'Esc close')
+        return
+      }
+      void channel.resumeTo(id).then((result) => {
+        if (!result.ok) channel.notify('Could not load sessions', { color: 'error', timeoutMs: 5000 })
+      }).catch(() => channel.notify('Could not load sessions', { color: 'error', timeoutMs: 5000 }))
+      return
+    }
+    if (action === 'model') {
+      closeOpencode()
+      const slash = id.indexOf('/')
+      const provider = slash < 0 ? channel.provider : id.slice(0, slash)
+      const model = slash < 0 ? id : id.slice(slash + 1)
+      if (channel.ready === false) {
+        openOpencodeMessage('models', 'Select model', [`Selected model: ${id}`], 'Esc close')
+        return
+      }
+      void channel.switchModel(provider, model).then((ok) => {
+        channel.notify(ok ? `Switched model to ${id}` : `Failed to switch model to ${id}`, ok ? undefined : { color: 'error' })
+      }).catch(() => channel.notify(`Failed to switch model to ${id}`, { color: 'error' }))
+      return
+    }
+    if (action === 'agent') {
+      closeOpencode()
+      if (channel.ready !== false) {
+        void channel.switchPreset(id).then(ok => channel.notify(ok ? `Switched agent to ${id}` : `Failed to switch agent to ${id}`, ok ? undefined : { color: 'error' })).catch(() => undefined)
+      }
+      return
+    }
+    if (action === 'variant') {
+      closeOpencode()
+      if (channel.ready !== false) {
+        void channel.setEffort(id).then(ok => channel.notify(ok ? `Model variant: ${id}` : `Failed to set variant ${id}`, ok ? undefined : { color: 'error' })).catch(() => undefined)
+      }
+      return
+    }
+    if (action === 'theme') {
+      closeOpencode()
+      const ok = setTheme(id)
+      channel.notify(ok ? t('theme-switched-saved', { name: id }) : t('theme-unknown', { name: id }), { color: ok ? 'success' : 'error' })
+      return
+    }
+    if (action === 'skill') {
+      closeOpencode()
+      setHistoryFill(`/${id} `)
+      return
+    }
+    if (action === 'export') {
+      closeOpencode()
+      if (id === 'markdown') {
+        const target = channel.ready === false ? null : channel.exportSession()
+        channel.notify(target === null ? t('export-failed') : t('export-saved', { target }),
+          target === null ? { color: 'error', timeoutMs: 8000 } : { timeoutMs: 8000 })
+      } else {
+        const payload = id === 'json'
+          ? JSON.stringify(channel.rows.map(row => ({ kind: row.kind, text: row.text })), null, 2)
+          : channel.rows.map(row => row.text).join('\n')
+        void setClipboard(payload).then(raw => {
+          if (raw) writeRaw?.(raw)
+          channel.notify('Message copied to clipboard', { timeoutMs: 2500 })
+        }).catch(() => channel.notify('Copy failed', { color: 'error', timeoutMs: 4000 }))
+      }
+      return
+    }
+    if (action === 'fork') {
+      closeOpencode()
+      if (channel.ready === false) {
+        openOpencodeMessage('fork', 'Fork session', ['Failed to fork: the session is not ready yet.'], 'Esc close')
+        return
+      }
+      void channel.forkSession().then(ok => {
+        if (!ok) channel.notify('Failed to fork session', { color: 'error', timeoutMs: 5000 })
+      }).catch(() => channel.notify('Failed to fork session', { color: 'error', timeoutMs: 5000 }))
+      return
+    }
+    closeOpencode()
+  }
+
+  const submitOpencodeInput = (kind: string, value: string): void => {
+    const text = value.trim()
+    if (kind === 'rename') {
+      closeOpencode()
+      if (text === '') {
+        openOpencodeMessage('rename', 'Rename session', ['Session title cannot be empty.'], 'Esc close')
+        return
+      }
+      if (channel.ready !== false) channel.renameSession(text)
+      channel.notify(t('rename-done', { title: text }))
+      return
+    }
+    if (kind === 'btw') {
+      closeOpencode()
+      if (text === '') return
+      if (channel.ready === false) {
+        openOpencodeMessage('btw', '/btw', ['Ask anything: the session is not ready yet.'], 'Esc close')
+        return
+      }
+      void runCommand('btw', text)
+      return
+    }
+    closeOpencode()
+  }
+
+  const handleOpencodeOverlayKey = (
+    input: string,
+    key: {
+      escape?: boolean
+      upArrow?: boolean
+      downArrow?: boolean
+      return?: boolean
+      backspace?: boolean
+      delete?: boolean
+      ctrl?: boolean
+      meta?: boolean
+      super?: boolean
+      tab?: boolean
+    },
+    event: { stopImmediatePropagation(): void; keypress?: { sequence?: string } },
+  ): void => {
+    const current = opencodeOverlayRef.current
+    if (current === null) return
+    // A lone ESC followed immediately by text can arrive in one parse token
+    // (the terminal coalesces the writes). Close the overlay and replay the
+    // tail into the prompt after the overlay commits.
+    const rawSequence = event.keypress?.sequence ?? ''
+    if (
+      input !== ''
+      && !key.escape
+      && !key.upArrow && !key.downArrow
+      && !key.ctrl && !key.super && !key.tab
+      && rawSequence.startsWith('\u001b')
+    ) {
+      closeOpencode()
+      const timer = setTimeout(() => { flushOpencodeReplay() }, 0)
+      opencodeReplayRef.current = { text: input, timer }
+      event.stopImmediatePropagation()
+      return
+    }
+    if (key.escape || (key.ctrl && input === 'c')) {
+      closeOpencode()
+      event.stopImmediatePropagation()
+      return
+    }
+    if (key.upArrow || key.downArrow) {
+      if (!current.inputOnly) {
+        const count = filterOverlayItems(current).length
+        updateOpencodeOverlay(prev => ({ ...prev, index: moveOverlayIndex(prev.index, key.upArrow ? -1 : 1, count) }))
+      }
+      event.stopImmediatePropagation()
+      return
+    }
+    if (key.return || input === '\r') {
+      if (current.inputOnly) {
+        submitOpencodeInput(current.kind, current.input)
+      } else {
+        const filtered = filterOverlayItems(current)
+        const item = filtered[Math.max(0, Math.min(current.index, filtered.length - 1))]
+        if (item !== undefined) executeOpencodeOverlayItem(item)
+        else closeOpencode()
+      }
+      event.stopImmediatePropagation()
+      return
+    }
+    if (key.backspace || key.delete) {
+      updateOpencodeOverlay(prev => editOverlayText(prev, { backspace: true }))
+      event.stopImmediatePropagation()
+      return
+    }
+    if (!key.ctrl && !key.meta && !key.super && !key.tab && input !== '') {
+      updateOpencodeOverlay(prev => editOverlayText(prev, { append: input }))
+    }
+    event.stopImmediatePropagation()
+  }
+
+  const flushOpencodeReplay = (): void => {
+    const pending = opencodeReplayRef.current
+    if (pending === null) return
+    opencodeReplayRef.current = null
+    if (pending.timer !== null) clearTimeout(pending.timer)
+    if (pending.text === '') return
+    const [keys] = parseMultipleKeypresses({ ...INITIAL_STATE }, pending.text)
+    for (const keypress of keys) {
+      if (keypress.kind === 'key') inputEmitter.emit('input', new InputEvent(keypress))
+    }
+  }
+
+  const queueInputReplay = (text: string): void => {
+    if (text === '') return
+    const existing = opencodeReplayRef.current
+    if (existing !== null) {
+      existing.text += text
+      return
+    }
+    const timer = setTimeout(() => { flushOpencodeReplay() }, 0)
+    opencodeReplayRef.current = { text, timer }
+  }
+
   useInput((input, key, event) => {
+    if (opencodeOverlayRef.current !== null) {
+      handleOpencodeOverlayKey(input, key, event)
+      return
+    }
+    if (opencodeReplayRef.current !== null) {
+      const pending = opencodeReplayRef.current
+      pending.text += key.return ? `${input}\r` : input
+      event.stopImmediatePropagation()
+      return
+    }
+    if (helpJustClosedRef.current) {
+      helpJustClosedRef.current = false
+      const replay = key.upArrow
+        ? '\u001b[A'
+        : key.downArrow
+          ? '\u001b[B'
+          : key.return
+            ? '\r'
+            : input
+      queueInputReplay(replay)
+      event.stopImmediatePropagation()
+      return
+    }
+    if (helpOpen && (key.escape || (key.ctrl && (input === 'c' || input === 'd')))) {
+      setHelpOpen(false)
+      helpJustClosedRef.current = true
+      event.stopImmediatePropagation()
+      return
+    }
+    if (opencodeLeaderRef.current) {
+      opencodeLeaderRef.current = false
+      if (key.return || input === '\r') {
+        const text = promptControllerRef.current?.text() ?? ''
+        if (text.trim() !== '') {
+          promptControllerRef.current?.clear()
+          if (channel.ready !== false && channel.working) {
+            try { channel.submit(text) } catch { /* reported by the prompt normally */ }
+          }
+          const queuedText = text.trim()
+          openOpencode({
+            kind: 'queue',
+            title: 'Queued prompts',
+            lines: ['Queued prompts', `Pending: ${queuedText}`],
+            items: [],
+            hint: 'Esc close',
+          })
+        }
+        event.stopImmediatePropagation()
+        return
+      }
+    }
+    if (key.ctrl && input === 'x' && !helpOpen) {
+      opencodeLeaderRef.current = true
+      event.stopImmediatePropagation()
+      return
+    }
     // 开屏"求 star"弹窗开着时键盘全归它（↑/↓/Enter/Esc 由它自己的
     // useInput 处理），滚轮也不许滚动它身后的转录——和下面的整屏界面
     // 同一套让位规则。
@@ -5410,6 +6241,11 @@ export function Chat({
     // picker back onto the launchpad). The launchpad's own useInput is paused
     // via inputPaused for exactly this window, so keys the picker does not
     // consume cannot leak into the draft.
+    if (actionMatches('contextPanel', input, key) && launchpadShown && !launchpadOverlayUp) {
+      openPaletteOverlay()
+      event.stopImmediatePropagation()
+      return
+    }
     if (launchpadShown && !launchpadOverlayUp) return
     // The session tree owns the whole terminal while it is up: plain letters
     // drive its search, clicks and Enter drive its action menu.
@@ -6291,6 +7127,11 @@ export function Chat({
       // panel while it is on screen (transcript still empty); once rows take
       // over and the panel disappears the key has nothing left to do.
       toggleLoadedContext()
+      return
+    }
+    if (actionMatches('contextPanel', input, key) && !helpOpen) {
+      openPaletteOverlay()
+      event.stopImmediatePropagation()
       return
     }
     if (actionMatches('history', input, key) && !helpOpen) {
@@ -7341,7 +8182,7 @@ export function Chat({
    *  overlay union covers every picker/dialog and /tips in one check;
    *  message-selection mode and the /btw panel live outside it. */
   const promptSelectionActive =
-    selectionActive || overlay.kind !== 'none' || btwOverlayVisible
+    selectionActive || overlay.kind !== 'none' || btwOverlayVisible || opencodeOverlay !== null
 
   // These panels replace the visible composer, but PromptInput remains
   // mounted (suspended) so an async registry command cannot lose its exact
@@ -7443,7 +8284,9 @@ export function Chat({
         notice={launchpadNotice}
         // 参数行四段点开的既有选择器（第五版）：pickerPanels 与聊天页共用
         // 同一份 JSX，盖在落地页之上；选择器开着时落地页键盘让位（inputPaused）。
-        overlayPanel={launchpadOverlayUp ? pickerPanels : undefined}
+        overlayPanel={opencodeOverlay !== null
+          ? <OpencodeOverlay overlay={opencodeOverlay} />
+          : launchpadOverlayUp ? pickerPanels : undefined}
         inputPaused={launchpadOverlayUp}
         onParamPick={(segment, pauseInput) => {
           // 四段 → 既有命令：model→/model、effort→/effort、preset→/preset、
@@ -7524,8 +8367,10 @@ export function Chat({
             : presetOptions.find(option => option.id === channel.agentPreset)?.name ?? channel.agentPreset
         }
         permission={launchpadPermission}
-        commands={launchpadOverlayUp || !launchpadDraft.startsWith('/') ? undefined : channel.commandCompletions(launchpadDraft)}
-        commandCompletions={text => channel.commandCompletions(text)}
+        commands={launchpadOverlayUp || !launchpadDraft.startsWith('/')
+          ? undefined
+          : mergeOpencodeLaunchpadCompletions(channel.commandCompletions(launchpadDraft), launchpadDraft)}
+        commandCompletions={text => mergeOpencodeLaunchpadCompletions(channel.commandCompletions(text), text)}
         onCommandPick={submitLaunchpad}
         cwd={channel.displayCwd}
         branch={channel.gitBranch}
@@ -7965,6 +8810,14 @@ export function Chat({
         ) : questionPanelNode !== null ? (
           questionPanelNode
         ) : null}
+        {opencodeHome && opencodeOverlay === null && (
+          <Box flexDirection="column" paddingLeft={2} marginTop={1}>
+            <Text dimColor>Suggested prompts</Text>
+            {OPENCODE_HOME_EXAMPLES.map(example => (
+              <Text key={example} dimColor wrap="truncate-end">{`  ${example}`}</Text>
+            ))}
+          </Box>
+        )}
         <PromptInput
           key="prompt-input"
           channel={channel}
@@ -8060,6 +8913,11 @@ export function Chat({
         {dialogOverlayOpen && (
         <OverlayAbove maxHeight={Math.max(terminalRows - 8, 1)}>
           {pickerPanels}
+        </OverlayAbove>
+        )}
+        {opencodeOverlay !== null && (
+        <OverlayAbove maxHeight={Math.max(terminalRows - 8, 1)}>
+          <OpencodeOverlay overlay={opencodeOverlay} />
         </OverlayAbove>
         )}
         </Box>

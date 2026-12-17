@@ -148,6 +148,9 @@ export function HelpMenu({
         </Box>
       )}
       <Box paddingX={2} flexShrink={0}>
+        <Text dimColor wrap="truncate-end">{t('help-opencode-hint')}</Text>
+      </Box>
+      <Box paddingX={2} flexShrink={0}>
         <Text dimColor wrap="truncate-end">{t('help-scroll-hint')}</Text>
       </Box>
     </Box>

@@ -38,7 +38,8 @@ import type {
 import type { TranscriptImage } from '../dsh-adapter/transcript-images.js'
 import type { TuiMentionHost } from '../dsh-adapter/mention-providers.js'
 import type { AttachedContext } from '../adapter/ports/channel-view.js'
-import { isBootSafeCommand, isHiddenCommandName, isLocalCommandName, isUnavailableLocalCommand, parseCommandName, workingHoldOf } from '../commands.js'
+import { isBootSafeCommand, isHiddenCommandName, isLocalCommandName, isUnavailableLocalCommand, parseCommandName, workingHoldOf, type CommandCompletion } from '../commands.js'
+import { isOpencodeCommandName, opencodeCommandCompletions, resolveOpencodeTypedName, OPENCODE_SHELL_HINT } from '../opencode/catalog.js'
 import { appendHistory, HISTORY_LIMIT, historyProjectKey, loadHistoryOldestFirst } from '../history.js'
 import { mentionAtCaret } from '../utils/mentions.js'
 import {
@@ -229,6 +230,21 @@ interface DraftImageLease {
  * or any editing key unfolds first. Enter still submits the FULL text:
  * folding never drops data.
  */
+function mergeOpencodeCompletions(
+  existing: readonly CommandCompletion[],
+  extra: readonly { name: string; description: string; replacement: string; commandLine: string }[],
+): readonly CommandCompletion[] {
+  if (extra.length === 0) return existing
+  const seen = new Set(existing.map(item => item.name))
+  const merged = [...existing]
+  for (const item of extra) {
+    if (seen.has(item.name)) continue
+    seen.add(item.name)
+    merged.push(item)
+  }
+  return merged
+}
+
 const FOLD_MIN_LINES = 6
 const FOLD_MIN_CHARS = 600
 const isBigInput = (text: string): boolean =>
@@ -777,6 +793,8 @@ export function PromptInput({
    * delete removes it — typing NEVER unfolds the block.
    */
   const [foldBlock, setFoldBlock] = React.useState<{ start: number; end: number } | null>(null)
+  /** OpenCode-style paste summary for the last bracketed multi-line paste. */
+  const [opencodePaste, setOpencodePaste] = React.useState<{ text: string; lines: number } | null>(null)
   /** Synchronous mirror used by batched keys, controller clear, and mouse drag. */
   const foldBlockRef = React.useRef<{ start: number; end: number } | null>(null)
   /**
@@ -1290,7 +1308,10 @@ export function PromptInput({
   // clicks read, and the default selection stays the first normal-region row.
   // The region is marked by colour only — it costs no display row.
   const completionInput = value
-  const completions = value.startsWith('/') ? channel.commandCompletions(value) : []
+  const completionsFor = (text: string) => text.startsWith('/')
+    ? mergeOpencodeCompletions(channel.commandCompletions(text), opencodeCommandCompletions(text))
+    : []
+  const completions = completionsFor(value)
   const holdOf = (commandLine: string): boolean =>
     workingHoldOf(commandLine, channel.commandList.find(
       command => command.name === commandLine.replace(/^\//, '').split(/[\t ]/u)[0],
@@ -2120,29 +2141,37 @@ export function PromptInput({
     if (!text.startsWith('/')) return false
     const parsed = parseCommandName(text)
     if (parsed === undefined) return false
-    // Not ready (`ChannelUi.ready`): only boot-safe commands run; the rest
-    // are refused before dispatch so the draft stays. The one chokepoint.
-    if (channel.ready === false && !isBootSafeCommand(parsed.name)) {
+    const opencode = isOpencodeCommandName(parsed.name)
+    const dispatchName = resolveOpencodeTypedName(parsed.name)
+    const command = channel.commandList.find(entry => entry.name === dispatchName || entry.name === parsed.name)
+    // A local command may be intentionally absent from the published catalog
+    // (the service-gated `/team`): a typed name is still this app's command,
+    // never text for the model. Backend-unavailable locals were refused below.
+    const known = command !== undefined || opencode || isHiddenCommandName(parsed.name) || isLocalCommandName(parsed.name)
+    // Not ready (`ChannelUi.ready`): only boot-safe commands run. OpenCode
+    // commands are local UI surfaces, so they stay reachable even when the
+    // backend is still starting up (or failed to open). Unknown slash input
+    // is answered with an explicit error instead of the startup notice.
+    if (channel.ready === false && !isBootSafeCommand(dispatchName) && !opencode) {
+      if (!known) {
+        channel.notify(`Unknown command: /${parsed.name}`, { color: 'error', timeoutMs: 4000 })
+        return true
+      }
       notifyNotReady()
       return true
     }
-    const command = channel.commandList.find(entry => entry.name === parsed.name)
     // A built-in the bound backend does not serve is hidden from the menu and
     // Tab, and a typed one must neither run nor reach the model as text. A
     // partial embedder channel carries no snapshot: everything is served.
     // oxlint-disable-next-line typescript/no-unnecessary-condition -- partial embedder channels omit the snapshot
     const capabilities = channel.backendCapabilities as Channel['backendCapabilities'] | undefined
-    if (command === undefined && isUnavailableLocalCommand(parsed.name, capabilities)) {
-      channel.notify(t('cmd-unavailable-backend', { cmd: parsed.name, backend: capabilities === undefined ? '' : backendLabel ?? capabilities.backendId }), {
+    if (command === undefined && !(channel.ready === false && opencode) && isUnavailableLocalCommand(dispatchName, capabilities)) {
+      channel.notify(t('cmd-unavailable-backend', { cmd: dispatchName, backend: capabilities === undefined ? '' : backendLabel ?? capabilities.backendId }), {
         color: 'warning',
         timeoutMs: 4000,
       })
       return true
     }
-    // A local command may be intentionally absent from the published catalog
-    // (the service-gated `/team`): a typed name is still this app's command,
-    // never text for the model. Backend-unavailable locals were refused above.
-    const known = command !== undefined || isHiddenCommandName(parsed.name) || isLocalCommandName(parsed.name)
     if (!known) return false
     const generation = syncImageGeneration()
     const revision = draftRevisionRef.current
@@ -2172,7 +2201,7 @@ export function PromptInput({
     const lease = captureDraftImageLease()
     const draftText = valueRef.current
     const draftImages = imageRefsFor(draftText)
-    const handled = onRunCommand(parsed.name, parsed.rawInput, images)
+    const handled = onRunCommand(dispatchName, parsed.rawInput, images)
     if (handled === true) {
       // A local command consumed the line inside the screen.
       warnStaleImageTokens(text, images)
@@ -2346,7 +2375,7 @@ export function PromptInput({
     // same stdin batch before React has rendered the command menu (#1310).
     const current = valueRef.current
     if (!expandedRef.current && !selectionActive) {
-      if (current.startsWith('/') && !current.includes('\n') && channel.commandCompletions(current).length > 0) {
+      if (current.startsWith('/') && !current.includes('\n') && completionsFor(current).length > 0) {
         clearDraftUndoably()
         return true
       }
@@ -2655,6 +2684,9 @@ export function PromptInput({
         return
       }
       // One paste is ONE undo step however many characters it carries.
+      const pastedLines = text.split('\n').length
+      if (pastedLines >= 2) setOpencodePaste({ text, lines: pastedLines })
+      else setOpencodePaste(null)
       const at = insertAtCaret(text, 'step')
       // A big paste becomes a fold block right away (hover peeks
       // at it); an existing block is replaced by the new paste's span.
@@ -2897,7 +2929,7 @@ export function PromptInput({
       // Not ready: the line becomes the draft first, so a refused command keeps it.
       if (channel.ready === false) setInput(line)
       if (line.startsWith('/')) {
-        const matches = channel.commandCompletions(line)
+        const matches = completionsFor(line)
         if (matches.length === 1) {
           dispatchCompletion(matches[0]!.commandLine, 'submit')
           return
@@ -4707,6 +4739,46 @@ export function PromptInput({
           </Box>
         </Box>
       )}
+      {(() => {
+        const showMentionEmpty =
+          mention !== undefined &&
+          mention.query !== '' &&
+          mentionMatches.length === 0 &&
+          !expanded &&
+          !helpOpen &&
+          !selectionActive &&
+          !fileOverlayOpen &&
+          !fileMenuDismissed(mention.start)
+        const showShellHint =
+          value.startsWith('!') &&
+          !value.includes('\n') &&
+          !expanded &&
+          !helpOpen &&
+          !selectionActive &&
+          !overlayOpen &&
+          !fileOverlayOpen
+        const showSlashHint = value === '/' && overlayOpen && !selectionActive && !helpOpen
+        const pastedLines = opencodePaste !== null && value.includes(opencodePaste.text)
+          ? opencodePaste.lines
+          : null
+        if (!showMentionEmpty && !showShellHint && !showSlashHint && pastedLines === null) return null
+        return (
+          <Box flexDirection="column" paddingLeft={2}>
+            {showMentionEmpty && (
+              <Text dimColor wrap="truncate-end">No matching files, agents, or references</Text>
+            )}
+            {showShellHint && (
+              <Text dimColor wrap="truncate-end">{OPENCODE_SHELL_HINT}</Text>
+            )}
+            {showSlashHint && (
+              <Text dimColor wrap="truncate-end">Show command palette · Search commands</Text>
+            )}
+            {pastedLines !== null && (
+              <Text dimColor wrap="truncate-end">{`[Pasted ~${pastedLines} lines]`}</Text>
+            )}
+          </Box>
+        )
+      })()}
       {/* The prompt's own top/bottom border rows, self-drawn so the effort
           overlay can play on them (sweep → tier name → fade; see
           EffortInputBorder). Idle colour keeps the plan-mode accent the old
