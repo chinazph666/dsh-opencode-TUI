@@ -170,7 +170,7 @@ Unrecognized keys are ignored, `Esc` does nothing, clear with `Ctrl+C`/`dd`.
 
 | Key | Action |
 |---|---|
-| `Shift+Tab` | cycle session mode (default → plan → full access); mounted third-party permission presets follow in registry order at the end of the cycle |
+| `Shift+Tab` | toggle Build / Plan mode (opencode CLI alignment); third-party permission presets are chosen via `/permission` |
 | `Shift+↑` | message selection mode (`↑/↓` move, `Enter` expand one, `Esc` exit) |
 | `Ctrl+T` (⌘T) | open the trace scene (same as `/trace`) |
 | `Alt+R` | on the launchpad, **continue the most recent session** (same as the `Continue "…"` entry; bound only while the launchpad is up, no-op when there is nothing to continue). Remappable in `/settings` |
@@ -530,9 +530,9 @@ Switching within a session requires DSH `0.1.2-alpha.3` or later; older versions
   back to `standard`).
   **A session that already has messages can't switch** (blank-only): the choice only becomes the default for the next `/new`.
   This is a **kernel agent preset** deciding which tools the model can use; `/settings → Minimal UI` (极简界面) on the display side is unrelated.
-- Cycle session mode with `Shift+Tab`: default (workspace-write + approval) → plan (read-only) →
-  full (danger-full-access).
-- Third-party permission presets follow in registry order at the end.
+- Toggle session mode with `Shift+Tab` between Build (workspace-write + approval) and Plan
+  (read-only + plan mode), aligned with the opencode CLI.
+- Third-party permission presets and full access stay available through `/permission`.
 - **After approving a plan or `/plan off`, sandbox and approval policy return to the pre-plan state**.
 
 ### 4.7 Questionnaires and approvals

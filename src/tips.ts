@@ -133,8 +133,8 @@ export const TIPS: readonly Tip[] = [
   {
     id: 'keys-shift-tab',
     group: 'keys',
-    zh: 'Shift+Tab 循环会话模式：默认→计划→完全访问（挂了第三方权限预设时按 registry 顺序追加到末尾）',
-    en: 'Shift+Tab cycles modes: default → plan → full access (third-party presets append in registry order)',
+    zh: 'Shift+Tab 切换 Build/Plan 模式：Build 可写，Plan 只读规划',
+    en: 'Shift+Tab toggles Build/Plan mode: Build can modify files, Plan is read-only',
   },
   {
     id: 'keys-shift-up',

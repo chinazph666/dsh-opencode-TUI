@@ -431,6 +431,9 @@ export function Launchpad({
   effort,
   preset,
   permission,
+  modeLabel,
+  modePlan = false,
+  onCycleMode,
   selection,
   commands,
   commandCompletions,
@@ -522,6 +525,12 @@ export function Launchpad({
   preset?: string | undefined
   /** 当前权限预设名（`Chat` 读 `channel.permissionPresets()` 的当前身份）；缺省不画。 */
   permission?: string | undefined
+  /** 当前会话模式名（Build / Plan）；opencode 风格常驻模式标识，缺省不画。 */
+  modeLabel?: string | undefined
+  /** 当前是否 Plan 模式（决定模式标识使用 planMode 主题色）。 */
+  modePlan?: boolean | undefined
+  /** Shift+Tab：切换 Build <-> Plan（与 Chat composer 同一 channel.cycleMode 路径）。 */
+  onCycleMode?: (() => void) | undefined
   /** IDE 选区快照，由 Chat 透传 `channel.selection`。 */
   selection?: ChannelSelection | undefined
   /**
@@ -843,9 +852,13 @@ export function Launchpad({
   // ≤ 下限的短段也不减）；压到各自下限仍超 → 今天的尾部省段），组件不再自己写
   // 累加循环——宽度记账、降级语义与 `…` 的形态都在 `components/launchpadParams.ts`，
   // 纯函数层与屏幕层的回归在 `scripts/verify-launchpad.tsx` 的 Q / R 组。
-  const paramBudget = Math.max(24, Math.min(columns - 4, 72)) - 2
+  const modeText = modeLabel !== undefined && modeLabel !== '' ? modeLabel : undefined
+  const modeReserve = modeText === undefined
+    ? 0
+    : stringWidth(modeText) + (paramParts.length > 0 ? stringWidth(PARAM_SEPARATOR) : 0)
+  const paramBudget = Math.max(24, Math.min(columns - 4, 72)) - 2 - modeReserve
   const fittedParams = fitParamParts(paramParts, paramBudget)
-  const hasParams = fittedParams.length > 0
+  const hasParams = fittedParams.length > 0 || modeText !== undefined
   // 选区徽标复用聊天页的同一份文案函数：文案、单复数与被裁掉空选区（isEmpty）
   // 判定都只有一处真相源。徽标**不进** `paramBudget`——参数行是安全读数（权限
   // preset 名）唯一的位置，挤掉它比不显示徽标代价大得多。
@@ -943,6 +956,14 @@ export function Launchpad({
     const query = queryRef.current
     const caret = caretRef.current
     const composing = key.ctrl || key.meta || key.super
+    // opencode CLI alignment: Shift+Tab toggles Build <-> Plan on the first
+    // screen too. Completion palette / picker overlays keep owning Tab keys;
+    // plain Tab still moves the landing focus ring below.
+    if (key.tab && key.shift && onCycleMode !== undefined && !paletteOpen) {
+      onCycleMode()
+      event.stopImmediatePropagation()
+      return
+    }
     // 终端原生粘贴（bracketed paste：Ctrl+Shift+V / 右键 / Shift+Insert）：
     // ink 把载荷标成 isPasted 交给 useInput；标记字节（\x1b[200~ / 201~）在
     // 解析层已被剥掉，这里的 input 就是纯载荷。换行折叠成单行（见上）。
@@ -1246,6 +1267,10 @@ export function Launchpad({
               单例层（Chat 在落地页分支末尾挂 TooltipLayer），本屏只写锚点。 */}
           {hasParams && (
             <Box paddingLeft={2} height={1} flexDirection="row">
+              {modeText !== undefined && (
+                <Text color={modePlan ? 'planMode' : 'suggestion'} bold>{modeText}</Text>
+              )}
+              {modeText !== undefined && fittedParams.length > 0 && <Text dimColor>{PARAM_SEPARATOR}</Text>}
               {fittedParams.map((part, index) => (
                 <React.Fragment key={part.segment}>
                   {index > 0 && <Text dimColor>{PARAM_SEPARATOR}</Text>}

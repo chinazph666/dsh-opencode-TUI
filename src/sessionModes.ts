@@ -13,11 +13,13 @@ import { t } from './i18n.js'
 import { permissionPresetLabel } from './permissionPresetLabels.js'
 
 /** The shipped cycle when cordis.yml pins no `modes` — array order IS the
- *  Shift+Tab cycle order; index 0 is the unmarked base mode. */
+ *  Shift+Tab cycle order; index 0 is the unmarked base mode. Aligned with
+ *  opencode CLI: Shift+Tab toggles Build (workspace-write) and Plan
+ *  (read-only + plan mode). Full access stays available through
+ *  `/permission danger-full-access` or an explicit `modes` configuration. */
 export const DEFAULT_SESSION_MODES: readonly SessionModeSpec[] = [
-  { id: 'default', plan: false, sandbox: 'workspace-write', approval: 'ask' },
+  { id: 'build', plan: false, sandbox: 'workspace-write', approval: 'ask' },
   { id: 'plan', plan: true, sandbox: 'read-only', approval: 'ask' },
-  { id: 'full', plan: false, sandbox: 'danger-full-access', approval: 'never' },
 ]
 
 /** Preset names the TUI treats as the canonical built-ins. They are covered
@@ -149,13 +151,14 @@ export function resolveSessionModes(raw: readonly SessionModeSpec[] | undefined)
 
 /** Display name: a dynamic runtime preset's label (localized at render time
  *  for presets the TUI owns, so `/lang` applies without a roster rebuild) >
- *  explicit `label` > built-in i18n (`mode-default`/`mode-plan`/`mode-full`
- *  for those ids) > the raw id. */
+ *  explicit `label` > built-in i18n (`mode-build`/`mode-plan`/`mode-default`/
+ *  `mode-full`) > the raw id. */
 export function modeDisplayName(spec: SessionModeSpec): string {
   if (spec.permission !== undefined && spec.label !== undefined && spec.id === `permission:${spec.permission}`) {
     return permissionPresetLabel({ value: spec.permission, name: spec.label })
   }
   if (spec.label !== undefined) return spec.label
+  if (spec.id === 'build') return t('mode-build')
   if (spec.id === 'default') return t('mode-default')
   if (spec.id === 'plan') return t('mode-plan')
   if (spec.id === 'full') return t('mode-full')

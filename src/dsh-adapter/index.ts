@@ -298,7 +298,7 @@ export interface Config {
   /** Shift+Tab session-mode cycle (array order IS the cycle order; index 0
    *  is the unmarked base mode). Each entry bundles any subset of the
    *  `plan`/`sandbox`/`approval` atoms; absent → the built-in
-   *  default/plan/full cycle (see sessionModes.ts). */
+   *  Build/Plan cycle (see sessionModes.ts). */
   modes?: SessionModeSpec[]
   /** Upstream auto-retry for DSH sessions (default on): seed a retry
    *  policy (5 attempts, transport-drop-aware failure codes) on the

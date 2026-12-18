@@ -5,6 +5,7 @@ import { sanitizeEditableText, sanitizePastedText } from '../utils/inputPaste.js
 import { unlink } from 'node:fs/promises'
 import { basename, resolve } from 'node:path'
 import { t } from '../i18n.js'
+import { modeDisplayName } from '../sessionModes.js'
 import { Box, Text, useInput, useTerminalSize, useTheme, type ScrollBoxHandle } from '../ui.js'
 import { COMPOSER_IMAGE_TOKEN, imageTokenSpans, imageTokenAround, snapOffImageToken, expandImageTokenRange, type ImageTokenSpan } from './composerImageTokens.js'
 import { EffortChargeGlyph } from './EffortChargeGlyph.js'
@@ -463,6 +464,8 @@ export interface PromptController {
   consumeSelectionCopy(): boolean
   /** Consume a local overlay/editor Esc before Chat's working-turn interrupt. */
   consumeEscape(): boolean
+  /** Open the current draft in $VISUAL/$EDITOR (OpenCode `/editor`). */
+  openEditor(): void
   /** Toggle vim editing mode (`/vim`); returns the new state (true = on). */
   toggleVim(): boolean
   /** True while vim mode is on (either submode). Esc belongs to vim then —
@@ -1169,12 +1172,15 @@ export function PromptInput({
         clearVimUndo()
         return next
       },
-      vimActive: () => vimEnabledRef.current,    }
+      vimActive: () => vimEnabledRef.current,
+      openEditor: () => openEditorRef.current(),
+    }
     return () => {
       controllerRef.current = null
     }
   })
   const [selectedCommand, setSelectedCommand] = React.useState(0)
+  const [dismissedSlash, setDismissedSlash] = React.useState<string | null>(null)
   // ctrl+r history fill: replace the input when a new fill arrives, then
   // tell the caller to clear it.
   const lastFill = React.useRef<string | null>(null)
@@ -1205,6 +1211,7 @@ export function PromptInput({
   const clipboardBusyRef = React.useRef(false)
   /** True while the external editor owns the terminal (editor-key round-trip). */
   const editorBusyRef = React.useRef(false)
+  const openEditorRef = React.useRef<() => void>(() => {})
   /** Enter dedupe window: cmd pipelines can deliver one Enter as `\r`+`\n`. */
   const lastEnterAtRef = React.useRef(0)
   /**
@@ -1328,6 +1335,7 @@ export function PromptInput({
     : [...normalCompletions, ...completions.filter(completion => holdOf(completion.commandLine))]
   const overlayOpen =
     suggestions.length > 0 &&
+    dismissedSlash !== value &&
     !expanded &&
     !helpOpen &&
     !selectionActive &&
@@ -2172,7 +2180,12 @@ export function PromptInput({
       })
       return true
     }
-    if (!known) return false
+    if (!known) {
+      // OpenCode-style slash input is never forwarded to the model: an unknown
+      // command gets an explicit error and the draft stays editable.
+      channel.notify(`Unknown command: /${parsed.name}`, { color: 'error', timeoutMs: 4000 })
+      return true
+    }
     const generation = syncImageGeneration()
     const revision = draftRevisionRef.current
     const editSequence = inputEditSequenceRef.current
@@ -2376,6 +2389,12 @@ export function PromptInput({
     const current = valueRef.current
     if (!expandedRef.current && !selectionActive) {
       if (current.startsWith('/') && !current.includes('\n') && completionsFor(current).length > 0) {
+        // OpenCode: Esc hides the completion popup and keeps the typed text;
+        // a second Esc on the same text falls through to the clear path.
+        if (dismissedSlash !== current) {
+          setDismissedSlash(current)
+          return true
+        }
         clearDraftUndoably()
         return true
       }
@@ -2555,6 +2574,51 @@ export function PromptInput({
     const line = before.split('\n').pop() ?? ''
     return line.length
   }
+
+  const openExternalEditor = (): void => {
+    if (editorBusyRef.current) return
+    // Opening the editor starts a new async draft lifecycle immediately:
+    // fence an older paste before the terminal handoff, but retain already
+    // bound image capabilities. setInput below prunes only tokens the user
+    // actually removed in the editor.
+    syncImageGeneration()
+    advanceDraftRevision()
+    const editorLease = captureDraftImageLease()
+    editorBusyRef.current = true
+    void (async () => {
+      try {
+        const outcome = await editInExternalEditor(valueRef.current)
+        // Session switches, clears, history restores, and unmount all
+        // revoke this editor round-trip. Never write its old draft into a
+        // newer composer after the terminal handoff returns.
+        if (!draftImageLeaseIsCurrent(editorLease)) return
+        if (outcome.kind === 'edited') {
+          // Snapshot the block BEFORE clearing it: the refill is one undo
+          // step (D4), and Ctrl+Z must bring back the fold chip the draft
+          // had, not the already-cleared null.
+          const beforeBlock = foldBlockRef.current
+          updateFoldBlock(null)
+          setInput(outcome.text, outcome.text.length, 'step', beforeBlock)
+          setSelectedCommand(0)
+          setFileSelected(0)
+        } else if (outcome.kind === 'unavailable') {
+          channel.notify(t('input-editor-unavailable'), { color: 'warning' })
+        } else if (outcome.kind === 'failed') {
+          channel.notify(t('input-editor-failed', { name: outcome.message }), {
+            color: 'warning',
+          })
+        }
+      } catch {
+        if (!draftImageLeaseIsCurrent(editorLease)) return
+        channel.notify(t('input-editor-failed', { name: 'unknown' }), {
+          color: 'warning',
+        })
+      } finally {
+        editorBusyRef.current = false
+      }
+    })()
+  }
+  openEditorRef.current = openExternalEditor
 
   useInput((input, key, event) => {
     if (selectionActive) return
@@ -2856,46 +2920,7 @@ export function PromptInput({
     // never kill the process, and the busy flag must always clear or the
     // editor key stays locked forever.
     if (actionMatches('editor', input, key)) {
-      // Opening the editor starts a new async draft lifecycle immediately:
-      // fence an older paste before the terminal handoff, but retain already
-      // bound image capabilities. setInput below prunes only tokens the user
-      // actually removed in the editor.
-      syncImageGeneration()
-      advanceDraftRevision()
-      const editorLease = captureDraftImageLease()
-      editorBusyRef.current = true
-      void (async () => {
-        try {
-          const outcome = await editInExternalEditor(value)
-          // Session switches, clears, history restores, and unmount all
-          // revoke this editor round-trip. Never write its old draft into a
-          // newer composer after the terminal handoff returns.
-          if (!draftImageLeaseIsCurrent(editorLease)) return
-          if (outcome.kind === 'edited') {
-            // Snapshot the block BEFORE clearing it: the refill is one undo
-            // step (D4), and Ctrl+Z must bring back the fold chip the draft
-            // had, not the already-cleared null.
-            const beforeBlock = foldBlockRef.current
-            updateFoldBlock(null)
-            setInput(outcome.text, outcome.text.length, 'step', beforeBlock)
-            setSelectedCommand(0)
-            setFileSelected(0)
-          } else if (outcome.kind === 'unavailable') {
-            channel.notify(t('input-editor-unavailable'), { color: 'warning' })
-          } else if (outcome.kind === 'failed') {
-            channel.notify(t('input-editor-failed', { name: outcome.message }), {
-              color: 'warning',
-            })
-          }
-        } catch {
-          if (!draftImageLeaseIsCurrent(editorLease)) return
-          channel.notify(t('input-editor-failed', { name: 'unknown' }), {
-            color: 'warning',
-          })
-        } finally {
-          editorBusyRef.current = false
-        }
-      })()
+      openExternalEditor()
       return
     }
 
@@ -3681,11 +3706,16 @@ export function PromptInput({
       // so ↑ goes back to cursor movement.
       if (dockSelectedRef.current !== null) setDockSelected(null)
       // An active selection is REPLACED by the typed text, caret after it.
+      // Read the synchronous mirrors: one stdin read can dispatch several
+      // typed keys before React re-renders, and a closure `value`/`cursor`
+      // would overwrite each earlier key (dropping or reordering chars).
+      const currentValue = valueRef.current
+      const currentCursor = cursorRef.current
       const sel = selectionRef.current
-      const at = sel ? sel.start : cursor
+      const at = sel ? sel.start : currentCursor
       const next = sel
-        ? value.slice(0, sel.start) + input + value.slice(sel.end)
-        : value.slice(0, cursor) + input + value.slice(cursor)
+        ? currentValue.slice(0, sel.start) + input + currentValue.slice(sel.end)
+        : currentValue.slice(0, currentCursor) + input + currentValue.slice(currentCursor)
       // Replacing a selection is atomic, exactly like `insertAtCaret`: the
       // replaced span must not fold into the surrounding typed run.
       setInput(next, at + input.length, sel ? 'step' : 'group')
@@ -4380,6 +4410,13 @@ export function PromptInput({
           ink: 'inverseText',
         }
       : undefined
+  // opencode-style always-visible mode chip (Build / Plan) on the prompt
+  // border's top-left: independent of the session-title beta toggle.
+  const modeLabel: InputBorderLabel = {
+    text: modeDisplayName(channel.mode),
+    color: channel.mode.plan === true ? 'planMode' : (sessionAccent ?? 'accent'),
+    ink: 'inverseText',
+  }
 
   // 浮层最佳路径（/ 命令卡、@ 文件卡、帮助/队列）经渲染器 absolute-overlay
   // 机制覆盖转录尾部与状态行。若覆盖期间上方兄弟重绘（spinner 滴答、流式
@@ -4789,6 +4826,7 @@ export function PromptInput({
         columns={columns}
         idleColor={promptAccent}
         topRightLabel={topRightLabel}
+        topLeftLabel={modeLabel}
       >
         <Box flexDirection="row" alignItems="flex-start" width="100%">
           {/* ⌂ 会话列表入口：点击打开会话浏览；hover 提亮为输入框强调色。

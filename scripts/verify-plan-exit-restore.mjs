@@ -224,15 +224,15 @@ const FULL_PLAN_MODES = [
   const channel = createChannel(ctx, agent, baseOptions)
   await channel.cycleMode()
   await channel.cycleMode()
-  check('two cycles land on full', channel.mode.id === 'full' && channel.modeIndex === 2, `${channel.mode.id}/${channel.modeIndex}`)
+  check('two cycles return to build', channel.mode.id === 'build' && channel.modeIndex === 0, `${channel.mode.id}/${channel.modeIndex}`)
   check(
     'cycling away dispatched exactly /plan then /plan off',
     commands.length === 2 && commands[0] === '/plan' && commands[1] === '/plan off',
     JSON.stringify(commands),
   )
   check(
-    'sandbox sequence seeds default then plan then full (no restore flash)',
-    appended.filter(e => e.type === 'sandbox/mode').map(e => e.data.mode).join(',') === 'workspace-write,read-only,danger-full-access',
+    'sandbox sequence seeds build then plan then build (no restore flash)',
+    appended.filter(e => e.type === 'sandbox/mode').map(e => e.data.mode).join(',') === 'workspace-write,read-only,workspace-write',
     JSON.stringify(appended.filter(e => e.type === 'sandbox/mode')),
   )
   check(
@@ -262,7 +262,7 @@ const FULL_PLAN_MODES = [
     appended.filter(e => e.type === 'approval/policy').map(e => e.data.policy).join(',') === 'ask',
     JSON.stringify(appended.filter(e => e.type === 'approval/policy')),
   )
-  check('mode indicator back on default', channel.mode.id === 'default' && channel.modeIndex === 0, `${channel.mode.id}/${channel.modeIndex}`)
+  check('mode indicator back on build', channel.mode.id === 'build' && channel.modeIndex === 0, `${channel.mode.id}/${channel.modeIndex}`)
 }
 
 // ---- no-op approval service: the explicit event backstop still lands -----
@@ -305,7 +305,7 @@ const FULL_PLAN_MODES = [
     appended.length === 1 && appended[0].type === 'plan/mode',
     JSON.stringify(appended),
   )
-  check('mode stays default', channel.mode.id === 'default' && channel.modeIndex === 0, `${channel.mode.id}/${channel.modeIndex}`)
+  check('mode stays build', channel.mode.id === 'build' && channel.modeIndex === 0, `${channel.mode.id}/${channel.modeIndex}`)
 }
 
 // Deferred /plan writes at pre-step, after the mode command has returned.

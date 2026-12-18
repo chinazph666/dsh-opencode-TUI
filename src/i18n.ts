@@ -1020,8 +1020,9 @@ const dict = {
 
   // ── channel.ts — Shift+Tab session modes ────────────────────────────
   'mode-switched': { zh: '模式 → {{name}}', en: 'Mode → {{name}}' },
+  'mode-build': { zh: 'Build', en: 'Build' },
   'mode-default': { zh: '默认', en: 'default' },
-  'mode-plan': { zh: '计划模式', en: 'plan mode' },
+  'mode-plan': { zh: 'Plan', en: 'Plan' },
   'mode-full': { zh: '完全访问', en: 'full access' },
   'mode-plan-unavailable': { zh: '当前 preset 未注册 /plan 命令，无法切换计划模式', en: 'The active preset does not register /plan; cannot toggle plan mode' },
   'mode-switch-failed': { zh: '模式切换失败 · {{err}}', en: 'Mode switch failed · {{err}}' },
@@ -1300,7 +1301,7 @@ const dict = {
   'help-move-cursor': { zh: '←/→ 移动光标', en: '←/→ to move cursor' },
   'help-word-jumps': { zh: '{{mod}}←/→ 或 Alt/Option+←/→ 按词跳转', en: '{{mod}}←/→ or Alt/Option+←/→ for word jumps' },
   'help-complete-command': { zh: 'tab 补全命令', en: 'tab to complete command' },
-  'help-cycle-mode': { zh: 'shift+tab 切换模式', en: 'shift+tab to cycle mode' },
+  'help-cycle-mode': { zh: 'shift+tab 切换 Build/Plan 模式', en: 'shift+tab toggles Build/Plan mode' },
   'help-open-editor': { zh: '{{key}} 打开编辑器', en: '{{key}} to open editor' },
   'help-fold-todos': { zh: '{{key}} 运行时折叠／空闲时隐藏待办', en: '{{key}} to fold running / hide idle todos' },
   'goal-todo-hide-hint': { zh: '{{key}} 隐藏／恢复', en: '{{key}} to hide/restore' },

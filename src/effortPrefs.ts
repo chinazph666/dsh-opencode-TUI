@@ -1,7 +1,7 @@
 /**
  * Persisted reasoning-effort preference (`~/.dsh-tui/effort.json`). Set via
  * `/effort` (slider or `/effort <id>`; `/effort status` reports the current
- * level) — note Shift+Tab cycles session modes (default/plan/full), not
+ * level) — note Shift+Tab cycles session modes (Build/Plan), not
  * effort levels. The choice lands here so the next boot starts on it. The
  * file is best-effort; a level the current route's tier list does not offer
  * falls back to the nearest LOWER tier (nearestLowerEffort, never up) with a

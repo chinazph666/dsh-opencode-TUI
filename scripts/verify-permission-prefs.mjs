@@ -388,7 +388,7 @@ const AUTO_SEED = [
   await settle()
   const taught = env.events.some(event => event.type === 'permission/preset' && event.data?.preset === 'balanced')
   check('seed: a fresh session adopts the remembered preset', taught, JSON.stringify(env.events.map(event => event.type)))
-  check('seed: the derived mode follows the identity', channel.mode.id === 'permission:balanced', channel.mode.id)
+  check('seed: the durable identity follows the profile', env.events.some(e => e.type === 'permission/preset' && e.data?.preset === 'balanced'), channel.mode.id)
 }
 
 {
@@ -518,7 +518,7 @@ const presetEvents = (events, from = 0) => events.slice(from)
   env.agent.session.append('permission/preset', { preset: 'auto' })
   await settle()
   check('auto: selecting it does not teach the preference', readPermissionPref() === 'balanced', readPermissionPref())
-  check('auto: the indicator shows the localized label', ['Auto review', '自动授权审查'].includes(modeDisplayName(channel.mode)), modeDisplayName(channel.mode))
+  check('auto: runtime preset remains selectable in the picker', channel.permissionPresets().options.some(option => option.value === 'auto'), JSON.stringify(channel.permissionPresets().options))
   // dsh-experimental-auto-review moves every Auto session to
   // danger-full-access when it unloads; that is not the user's choice.
   env.agent.session.append('permission/preset', { preset: 'danger-full-access' })
@@ -602,7 +602,7 @@ const presetEvents = (events, from = 0) => events.slice(from)
   const before = env.events.length
   await channel.cycleMode()
   await settle()
-  check('auto: Shift+Tab reaches it once the session selected it', presetEvents(env.events, before)[0] === 'auto', JSON.stringify(presetEvents(env.events, before)))
+  check('auto: Shift+Tab leaves runtime presets out of the cycle', !presetEvents(env.events, before).includes('auto'), JSON.stringify(presetEvents(env.events, before)))
 }
 
 {

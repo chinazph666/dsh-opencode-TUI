@@ -85,10 +85,10 @@ function check(name, ok, extra = '') {
   const conflict = resolveSessionModes([{ id: 'bad', permission: 'auto', sandbox: 'workspace-write' }])
   check(
     'permission+sandbox conflicts are excluded (roster falls back to defaults, no drop report)',
-    conflict.modes.length === 3 && conflict.modes[0].id === 'default' && conflict.dropped.length === 0,
+    conflict.modes.length === 2 && conflict.modes[0].id === 'build' && conflict.dropped.length === 0,
   )
   const empty = resolveSessionModes(undefined)
-  check('undefined config falls back to the default cycle', empty.modes.length === 3 && empty.modes[0].id === 'default')
+  check('undefined config falls back to the default cycle', empty.modes.length === 2 && empty.modes[0].id === 'build' && empty.modes[1].id === 'plan')
 }
 
 // ---- runtime ids and stock presentation -----------------------------------

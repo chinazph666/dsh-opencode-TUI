@@ -213,7 +213,7 @@ export function attachDshExtensions(
     ctx.get('tuiMessageObserver') as TuiMessageObserverRuntime | undefined,
   )
   // Shift+Tab session-mode cycle: cordis.yml `modes` wins; absent/empty/
-  // atom-less → the built-in default/plan/full cycle (sessionModes.ts).
+  // atom-less → the built-in Build/Plan cycle (sessionModes.ts).
   // Configured entries may additionally pin a durable `permission` preset
   // identity (permission + plan allowed; permission + sandbox/approval is
   // contradictory and dropped with a warning).
@@ -228,8 +228,8 @@ export function attachDshExtensions(
       `dsh-tui: session modes ${droppedModeIds.map(id => `"${id}"`).join(', ')} declare no plan/sandbox/approval/permission atom; dropped from the Shift+Tab cycle`,
     )
   }
-  // Runtime permission roster: third-party presets enter the Shift+Tab cycle
-  // after the configured/default modes, rebuilt from the live service snapshot.
+  // Runtime permission roster: canonical preset lookup for /permission; the
+  // Shift+Tab cycle itself stays configured/default modes only (Build/Plan).
   const permissionRoster = createPermissionModeRoster(ctx, {
     configuredModes: configuredSessionModes,
     agent: () => binding.agent,

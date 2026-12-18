@@ -59,15 +59,14 @@ function makeEnv({ withCommands = true, withApproval = true } = {}) {
       },
     }),
   }
+  const planDefinition = Object.freeze({ name: 'plan', description: 'Toggle plan mode', handler() {} })
   const services = {
     llm,
     ...(withCommands
       ? {
           commands: {
             list: () => [],
-            find: (_agent, name) => name === 'plan'
-              ? { name: 'plan', description: 'Toggle plan mode', handler() {} }
-              : undefined,
+            find: (_agent, name) => name === 'plan' ? planDefinition : undefined,
             execute: async (agent, line, _signal) => {
               commands.push(line)
               if (line.startsWith('/plan')) {
@@ -150,11 +149,11 @@ const baseOptions = {
   )
 }
 
-// ---- default cycle: default → plan → full → default ----------------------
+// ---- default cycle: Build → Plan → Build --------------------------------
 {
   const { ctx, agent, commands, approvalPolicies, appended } = makeEnv()
   const channel = createChannel(ctx, agent, baseOptions)
-  check('fresh session derives base mode', channel.modeIndex === 0 && channel.mode.id === 'default', `${channel.modeIndex}/${channel.mode.id}`)
+  check('fresh session derives base mode', channel.modeIndex === 0 && channel.mode.id === 'build', `${channel.modeIndex}/${channel.mode.id}`)
 
   await channel.cycleMode()
   check(
@@ -181,30 +180,18 @@ const baseOptions = {
     JSON.stringify(commands),
   )
   check(
-    'cycle 2 appends sandbox danger-full-access',
-    appended.some(e => e.type === 'sandbox/mode' && e.data.mode === 'danger-full-access'),
-  )
-  check(
-    'cycle 2 sets approval never',
-    approvalPolicies.length === 2 && approvalPolicies[1] === 'never',
-    JSON.stringify(approvalPolicies),
-  )
-  check('cycle 2 lands on full', channel.mode.id === 'full' && channel.modeIndex === 2, `${channel.mode.id}/${channel.modeIndex}`)
-
-  await channel.cycleMode()
-  check(
-    'cycle 3 appends sandbox workspace-write',
+    'cycle 2 appends sandbox workspace-write',
     appended.some(e => e.type === 'sandbox/mode' && e.data.mode === 'workspace-write'),
   )
   check(
-    'cycle 3 sets approval ask',
-    approvalPolicies.length === 3 && approvalPolicies[2] === 'ask',
+    'cycle 2 keeps approval ask',
+    approvalPolicies.length === 1,
     JSON.stringify(approvalPolicies),
   )
-  check('cycle 3 returns to default', channel.mode.id === 'default' && channel.modeIndex === 0, `${channel.mode.id}/${channel.modeIndex}`)
+  check('cycle 2 returns to build', channel.mode.id === 'build' && channel.modeIndex === 0, `${channel.mode.id}/${channel.modeIndex}`)
   check(
     'each switch notified',
-    channel.notifications.filter(n => n.text.includes('→')).length === 3,
+    channel.notifications.filter(n => n.text.includes('→')).length === 2,
     JSON.stringify(channel.notifications.map(n => n.text)),
   )
 }
@@ -235,7 +222,7 @@ const baseOptions = {
 {
   const { ctx, agent, commands } = makeEnv()
   const channel = createChannel(ctx, agent, { ...baseOptions, modes: [{ id: 'noop' }] })
-  check('atom-less config falls back to defaults', channel.mode.id === 'default', channel.mode.id)
+  check('atom-less config falls back to defaults', channel.mode.id === 'build', channel.mode.id)
   await channel.cycleMode()
   check(
     'fallback cycle still dispatches /plan',
@@ -255,7 +242,7 @@ const baseOptions = {
     appended.length === 0,
     JSON.stringify(appended),
   )
-  check('mode unchanged after aborted switch', channel.mode.id === 'default', channel.mode.id)
+  check('mode unchanged after aborted switch', channel.mode.id === 'build', channel.mode.id)
   check(
     'abort warned',
     channel.notifications.some(n => n.text.includes('/plan')),

@@ -261,6 +261,11 @@ interface OpenOptions {
   kernelPick?: boolean
   /** IDE 选区快照（Chat 透传 `channel.selection` 的那一条线）；不给 = 没有选区。 */
   selection?: { path: string; startLine: number; endLine: number; isEmpty: boolean } | undefined
+  /** opencode-style mode label (Build / Plan) shown on the landing screen. */
+  modeLabel?: string
+  modePlan?: boolean
+  /** Wire Shift+Tab to an onCycleMode event instead of the focus ring. */
+  onCycleMode?: boolean
 }
 
 async function openLaunchpad(events: Ev[], options: OpenOptions = {}) {
@@ -323,6 +328,9 @@ async function openLaunchpad(events: Ev[], options: OpenOptions = {}) {
         effort={paramFixture.effort}
         preset={paramFixture.preset}
         permission={paramFixture.permission}
+        modeLabel={options.modeLabel}
+        modePlan={options.modePlan}
+        onCycleMode={options.onCycleMode === true ? () => { events.push({ type: 'cycle' }) } : undefined}
         commands={query.startsWith('/') ? complete(query) : undefined}
         commandCompletions={complete}
         onCommandPick={(commandLine) => { events.push({ type: 'command', value: commandLine }) }}
@@ -1084,6 +1092,34 @@ for (const columns of [120, 48]) {
   check('C9c 再 Tab 绕回输入框（-1）',
     last(ev, 'focus')?.value === -1, JSON.stringify(last(ev, 'focus')))
   s.close()
+}
+{
+  // opencode CLI alignment: the landing screen shows Build/Plan and Shift+Tab
+  // cycles the mode instead of moving the focus ring backwards; plain Tab
+  // keeps its focus-ring/completion behavior.
+  const ev: Ev[] = []
+  const s = await openLaunchpad(ev, { modeLabel: 'Build', modePlan: false, onCycleMode: true })
+  await settled(() => s.screen().includes('Build'))
+  check('C10 launchpad shows Build mode before the parameter row',
+    s.screen().includes('Build  ·  glm-5.3  ·  Max  ·  Standard  ·  default'),
+    s.screen().split('\n').filter(line => line.includes('Build')).join('|'))
+  const before = ev.length
+  await s.send('\u001b[Z')
+  check('C10b Shift+Tab invokes onCycleMode without moving the focus ring',
+    await settled(() => last(ev, 'cycle') !== undefined)
+      && !ev.slice(before).some(e => e.type === 'focus'),
+    JSON.stringify(ev.slice(before)))
+  await s.send('\t')
+  check('C10c plain Tab still enters the parameter focus ring',
+    await settled(() => last(ev, 'focus')?.value === -2), JSON.stringify(ev.slice(-3)))
+  s.close()
+  const evPlan: Ev[] = []
+  const plan = await openLaunchpad(evPlan, { modeLabel: 'Plan', modePlan: true, onCycleMode: true })
+  await settled(() => plan.screen().includes('Plan'))
+  check('C10d launchpad shows Plan mode before the parameter row',
+    plan.screen().includes('Plan  ·  glm-5.3  ·  Max  ·  Standard  ·  default'),
+    plan.screen().split('\n').filter(line => line.includes('Plan')).join('|'))
+  plan.close()
 }
 {
   const ev: Ev[] = []
@@ -2493,12 +2529,13 @@ for (const batch of [false, true]) {
   const ev2: Ev[] = []
   const s2 = await openLaunchpad(ev2, {
     commands: [{ name: 'setup', description: 'Re-run the first-run guide', commandLine: '/setup', replacement: '/setup ' }],
+    onCycleMode: true,
   })
   await s2.send('/')
   await s2.send('\u001b[Z')
-  check('K4a 补全面板开着时 Shift+Tab 不执行命令、不改变输入或焦点',
-    last(ev2, 'command') === undefined && last(ev2, 'query')?.value === '/'
-      && last(ev2, 'focus')?.value === -1,
+  check('K4a 补全面板开着时 Shift+Tab 不执行命令、不切换模式、不改变输入或焦点',
+    last(ev2, 'command') === undefined && last(ev2, 'cycle') === undefined
+      && last(ev2, 'query')?.value === '/' && last(ev2, 'focus')?.value === -1,
     JSON.stringify(ev2))
   await s2.send('\t')
   check('K4 Tab 只补全选中命令，保留尾随空格并把光标移到末尾',

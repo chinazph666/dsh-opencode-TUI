@@ -51,6 +51,19 @@ After launch, sign in via `/auth` or `/provider`, or set `DEEPSEEK_API_KEY`.
 
 ## Features
 
+### OpenCode-Style Command Shell
+
+The prompt and command surface follow the OpenCode TUI interaction model:
+
+- `Ctrl+P` opens the `Commands` palette (searchable); `/` opens slash completion, and `Esc` hides the popup while keeping your input.
+- Unknown slash commands show an explicit error and are never sent to the model.
+- `@` mentions complete workspace files, agents, and skills; `!<command>` runs a local shell command without entering model context.
+- Bracketed multi-line paste shows an OpenCode-style `[Pasted ~N lines]` summary.
+- OpenCode command set includes `/sessions` (`/continue`, `/projects`), `/new`, `/clear`, `/open`, `/fork`, `/compact`, `/undo`, `/redo`, `/rename [title]`, `/timeline`, `/find`, `/copy [N]`, `/export`, `/btw [question]`, `/goal`, `/models`, `/agents`, `/variants`, `/connect`, `/settings`, `/status`, `/usage`, `/themes`, `/help`, `/reload`, `/debug`, `/plugins`, `/mcps`, `/skills`, `/editor`, `/cd`, `/worktrees`, `/terminal`, `/diff`, `/stats`, `/pair`, `/highlights`, `/permission`, `/restart`, `/update`, and `/exit`.
+- `/agents` opens the OpenCode `Select agent` preset picker; the DSH subagent roster remains available as `/subagents`.
+- `/sessions` reads persisted sessions and marks the current one; `/clear` keeps the OpenCode home prompt suggestions.
+- `/editor` launches `$VISUAL/$EDITOR` and restores the edited draft; `/update` asks for confirmation before applying updates.
+
 ### Split Workspace, Side-by-Side Diffs & Agent Teams
 
 Streaming thinking, split diff cards, a resizable `Ctrl+B` side panel (9 built-in panels, plus a task timeline with the DSH timeline plugin), clickable timeline rail, segmented context bar, and live TPS gauge — rendered natively in your terminal.
@@ -96,7 +109,8 @@ Switch between **DSH**, **Claude**, and **Codex** with `/kernel`; `dsh-opencode-
 | `dst -p "task"` · `dsh-opencode-tui cli <command>` | Headless automation CLI ([Automation CLI](docs/cli.en.md)) |
 | `dsh-opencode-tui update` · `doctor` · `safe` | One-shot aligned upgrade · environment checks · read-only diagnostics & rescue profile |
 | `dsh-opencode-tui migrate [agent]` | Read-only import from Claude Code, Codex, OMP, zcode, or Grok Build |
-| `/model` `/kernel` `/resume` `/team` `/settings` | Model & effort · switch kernel · session manager · Agent Teams · settings |
+| `/model` `/kernel` `/sessions` `/team` `/settings` | Model & effort · switch kernel · session list · Agent Teams · settings |
+| `Ctrl+P` · `/` · `@` · `!` | Command palette · slash completion · file/agent mentions · local shell mode |
 | `Ctrl+B` · `Ctrl+O` · `Ctrl+R` · `Esc×2` · `?` | Side panel · toggle details · project history search · rewind · all shortcuts |
 
 Full commands, Mermaid / LaTeX / Kitty & Sixel images (with colored half-block transcript thumbnails when graphics are unavailable), notifications, and mouse controls: [Interaction and commands](docs/interaction.en.md) · [User guide](docs/user-guide.en.md).

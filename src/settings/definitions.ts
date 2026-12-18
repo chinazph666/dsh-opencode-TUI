@@ -433,8 +433,8 @@ export const SETTING_DEFINITIONS = {
   'statusBar.mode': {
     label: 'Show session mode',
     descriptions: { zh: '显示会话模式' },
-    hint: 'Show the active non-default session mode.',
-    hintDescriptions: { zh: '显示当前启用的非默认会话模式。' },
+    hint: 'Show the current session mode (Build/Plan).',
+    hintDescriptions: { zh: '显示当前会话模式（Build/Plan）。' },
     kind: 'boolean',
     group: 'status-bar',
   },

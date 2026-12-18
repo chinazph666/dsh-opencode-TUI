@@ -1958,8 +1958,8 @@ export async function apply(ctx: Context, runtimeConfig: RuntimeConfig<Config>, 
     // persisted `/preset` choice; undefined adopts the roster default.
     get configuredPreset() { return rowFacts.config === undefined ? config.preset : rowFacts.config.preset },
     agentPreset,
-    // Shift+Tab session-mode cycle (undefined → the built-in default/
-    // plan/full cycle in sessionModes.ts).
+    // Shift+Tab session-mode cycle (undefined → the built-in Build/Plan
+    // cycle in sessionModes.ts).
     get modes() { return rowFacts.config === undefined ? config.modes : rowFacts.config.modes },
     // Edit/Write diff presentation (schema default 'auto'); the /settings
     // screen edits this key live through the dsh-tui namespace.

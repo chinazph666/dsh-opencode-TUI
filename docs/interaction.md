@@ -14,7 +14,7 @@
 | `Tab` | 补全 `/` 命令或 `@` 文件；模型工作且输入非空时排入当前回合之后的 follow-up |
 | `Ctrl+Enter` | 打断当前回合并立即处理输入消息 |
 | `Shift+Enter` / `Ctrl+J` | 在光标处插入换行；终端无法上报 Shift 修饰键时可用 `Ctrl+J`（LF）兜底，macOS Terminal.app 用 `Option+Enter` |
-| `Shift+Tab` | 在配置的会话模式间循环（默认：默认 → 计划模式 → 完全访问）；运行时可用的第三方 permission preset 按 registry 顺序追加到循环末尾，`custom`/`status`、canonical 预设、重复 identity 和不安全 token 不加入 |
+| `Shift+Tab` | 在配置的会话模式间循环（默认：Build ↔ Plan，对齐 opencode CLI）；第三方 permission preset 通过 `/permission` 选择，不再追加到默认循环 |
 | `Alt/Option+Up` | 把最后一条尚未处理的消息取回输入框编辑 |
 | `Up/Down` | 菜单选择；普通输入中浏览历史或在多行文本间移动 |
 | `Ctrl+V` / `Alt+V` | 从系统剪贴板插入文本或文件；图片作为持久附件发送。终端拦截 `Ctrl+V` 时用 `Alt+V` |

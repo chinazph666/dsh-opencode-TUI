@@ -51,6 +51,19 @@ dsh-opencode-tui        # 主命令
 
 ## 功能特性
 
+### OpenCode 风格命令与交互
+
+输入框与命令交互对标 OpenCode TUI：
+
+- `Ctrl+P` 打开可搜索的 `Commands` 命令面板；`/` 打开斜杠命令补全，`Esc` 只隐藏浮窗并保留输入。
+- 未知斜杠命令给出明确提示且不会发送给模型。
+- `@` 补全工作区文件、Agent 与技能；`!<command>` 在本地执行 shell 命令，不进入模型上下文。
+- 括号粘贴多行文本显示 OpenCode 风格 `[Pasted ~N lines]` 摘要。
+- 支持 OpenCode 命令集合：`/sessions`（`/continue`、`/projects`）、`/new`、`/clear`、`/open`、`/fork`、`/compact`、`/undo`、`/redo`、`/rename [title]`、`/timeline`、`/find`、`/copy [N]`、`/export`、`/btw [question]`、`/goal`、`/models`、`/agents`、`/variants`、`/connect`、`/settings`、`/status`、`/usage`、`/themes`、`/help`、`/reload`、`/debug`、`/plugins`、`/mcps`、`/skills`、`/editor`、`/cd`、`/worktrees`、`/terminal`、`/diff`、`/stats`、`/pair`、`/highlights`、`/permission`、`/restart`、`/update`、`/exit`。
+- `/agents` 打开 OpenCode 风格的 `Select agent` 预设选择器；DSH 原有子代理名册保留为 `/subagents`。
+- `/sessions` 读取持久化会话列表并标记当前会话；`/clear` 后保留 OpenCode 首页 Suggested prompts。
+- `/editor` 调用 `$VISUAL/$EDITOR` 并将编辑结果回填草稿；`/update` 执行前先弹出确认面板。
+
 ### 分屏工作台、分栏 Diff 与 Agent Teams
 
 流式思考、双栏代码对比、`Ctrl+B` 可调宽侧栏（9 个内置面板，开启 DSH timeline 插件后另有任务时间线）、时间轴跳转、分段上下文条与实时 TPS 仪表，全部原生渲染在终端里。
@@ -96,7 +109,8 @@ dsh-opencode-tui        # 主命令
 | `dst -p "任务"` · `dsh-opencode-tui cli <命令>` | 无界面自动化 CLI（[自动化 CLI](docs/cli.md)） |
 | `dsh-opencode-tui update` · `doctor` · `safe` | 一键对齐版本 · 环境体检 · 只读诊断与救援 profile |
 | `dsh-opencode-tui migrate [agent]` | 只读导入 Claude Code / Codex / OMP / zcode / Grok Build 对话 |
-| `/model` `/kernel` `/resume` `/team` `/settings` | 模型与推理强度 · 切内核 · 统一会话管理 · Agent Teams · 设置 |
+| `/model` `/kernel` `/sessions` `/team` `/settings` | 模型与推理强度 · 切内核 · 会话列表 · Agent Teams · 设置 |
+| `Ctrl+P` · `/` · `@` · `!` | 命令面板 · 斜杠补全 · 文件/Agent 提及 · 本地 shell 模式 |
 | `Ctrl+B` · `Ctrl+O` · `Ctrl+R` · `Esc×2` · `?` | 侧栏面板 · 展开详情 · 项目历史搜索 · 时间回溯 · 全部快捷键 |
 
 完整命令、Mermaid / LaTeX / Kitty 与 Sixel 图像渲染（无图形协议时对话缩略图自动回退为彩色半块字符）、通知与鼠标交互见 [交互与命令](docs/interaction.md) · [使用说明](docs/user-guide.md)。

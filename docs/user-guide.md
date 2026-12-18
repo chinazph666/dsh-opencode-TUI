@@ -153,7 +153,7 @@ dsh-tui
 
 | 键 | 功能 |
 |---|---|
-| `Shift+Tab` | 循环会话模式（默认 → plan 计划 → full 完全访问）；挂载了第三方权限预设时，它们按 registry 顺序排在循环末尾 |
+| `Shift+Tab` | 切换 Build / Plan 模式（对齐 opencode CLI）；第三方权限预设改由 `/permission` 选择 |
 | `Shift+↑` | 消息选择模式（`↑/↓` 移动，`Enter` 展开单条，`Esc` 退出） |
 | `Ctrl+T`（⌘T） | 打开轨迹场景（同 `/trace`） |
 | `Alt+R` | 落地页上**继续最近一条会话**（同入口行的「继续「…」」；仅启动页生效，无可继续会话时无动作）。键位可在 `/settings` 改 |
@@ -482,9 +482,9 @@ dsh-TUI 不预装通用技能；`/skills` 浏览 DSH 发现的技能，可直调
   与旧会话日志回落到 `standard`）。
   **已产生对话的会话不能切换**（blank-only）：选择只保存为下次 `/new` 的默认。
   这里的 preset 是**内核 Agent 预设**，决定模型能用哪些工具；界面上的 `/settings → 极简界面`（Minimal UI）与它无关。
-- 会话模式用 `Shift+Tab` 循环：default（workspace-write + 审批）→ plan（read-only）→
-  full（danger-full-access）。
-- 第三方权限预设按 registry 顺序排在末尾。
+- 会话模式用 `Shift+Tab` 在 Build 与 Plan 之间切换：Build（workspace-write + 审批）↔
+  Plan（read-only + 计划模式），对齐 opencode CLI。
+- 第三方权限预设与 full access 通过 `/permission` 选择。
 - **批准计划或 `/plan off` 之后，沙箱与审批策略回到进入计划模式之前的状态**。
 
 ### 4.7 问卷与审批

@@ -72,9 +72,8 @@ function makeChannel(options = {}) {
   const rows = []
   let modeIndex = options.modeIndex ?? 0
   let MODES = options.modes ?? [
-    { id: 'default', plan: false, sandbox: 'workspace-write', approval: 'ask' },
+    { id: 'build', plan: false, sandbox: 'workspace-write', approval: 'ask' },
     { id: 'plan', plan: true, sandbox: 'read-only', approval: 'ask' },
-    { id: 'full', plan: false, sandbox: 'danger-full-access', approval: 'never' },
   ]
   const listeners = new Set()
   const channel = {
@@ -253,13 +252,13 @@ await settle(() => screen().includes('/effort off'))
 stdin.write('\r')
 check('/effort off applied', await settled(() => channel.setEffortCalls.includes('off')), JSON.stringify(channel.setEffortCalls))
 
-// 5. Shift+Tab cycles the mode; StatusLine shows the label.
+// 5. Shift+Tab toggles Build <-> Plan; the prompt shows the mode label.
 stdin.write('\x1b[Z')
-check('statusline shows mode label', await settled(() => screen().includes('计划模式') || /plan mode/.test(screen())), screen().slice(-300))
+check('statusline shows mode label', await settled(() => screen().includes('Plan')), screen().slice(-300))
 stdin.write('\x1b[Z')
-check('second backtab → full', await settled(() => channel.mode.id === 'full'), channel.mode.id)
+check('second backtab → build', await settled(() => channel.mode.id === 'build' && screen().includes('Build')), channel.mode.id)
 stdin.write('\x1b[Z')
-check('third backtab → default (no segment)', await settled(() => channel.modeIndex === 0), String(channel.modeIndex))
+check('third backtab → plan again', await settled(() => channel.modeIndex === 1), String(channel.modeIndex))
 channel.setModesForTest([
   { id: 'full', plan: false, sandbox: 'danger-full-access', approval: 'never' },
 ])

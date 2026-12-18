@@ -133,13 +133,15 @@ function makeEnv({ modes, names, bundles, history = [], permission = {}, withCom
     }
   }
   const registry = new PermissionRegistry()
+  const planDefinition = Object.freeze({ name: 'plan', description: 'Toggle plan mode', handler() {} })
+  const permissionDefinition = Object.freeze({ name: 'permission', description: 'Set permission preset', handler() {} })
   const services = {
     planMode: { get: () => ({ pending: pendingPlan }) },
     commands: {
       list: () => [],
       find: (_agent, name) => {
-        if (name === 'plan') return { name: 'plan', description: 'Toggle plan mode', handler() {} }
-        if (withCommand && name === 'permission') return { name: 'permission', description: 'Set permission preset', handler() {} }
+        if (name === 'plan') return planDefinition
+        if (withCommand && name === 'permission') return permissionDefinition
         return undefined
       },
       execute: async (agent, line, _signal) => {
@@ -243,24 +245,20 @@ const AUTO_SEED = [
   check('legacy roster = the three canonical presets', snapshot.options.map(o => o.value).join(',') === 'read-only,workspace-write,danger-full-access')
 }
 
-// ---- 2. dynamic presets join the Shift+Tab cycle via /permission ----------
+// ---- 2. Shift+Tab cycles Build <-> Plan; runtime presets via /permission ---
 {
   const env = makeEnv({ history: AUTO_SEED })
   const channel = createChannel(env.ctx, env.agent, baseOptions)
-  check('dynamic preset derived as current mode', channel.mode.id === 'permission:balanced', channel.mode.id)
+  check('static base mode owns the indicator while durable identity stays put', channel.mode.id === 'build' && fold(env.events, 'permission/preset', 'preset') === 'balanced', channel.mode.id)
 
-  await channel.cycleMode() // balanced → safe
-  check('cycle reaches the next dynamic preset', channel.mode.id === 'permission:safe', channel.mode.id)
-  check('dynamic switch used the official command', env.commands.join(',') === '/permission safe', JSON.stringify(env.commands))
-
-  await channel.cycleMode() // safe → default (wrap): static canonicalize first
-  check('static default reached after wrap', channel.mode.id === 'default', channel.mode.id)
-  check('third-party identity canonicalized via official command', env.commands.includes('/permission workspace-write'), JSON.stringify(env.commands))
-  check('durable identity now matches the default atoms', fold(env.events, 'permission/preset', 'preset') === 'workspace-write')
-
-  await channel.cycleMode() // default → plan
-  check('plan reached through the cycle', channel.mode.id === 'plan', channel.mode.id)
+  await channel.cycleMode() // build -> plan
+  check('cycle reaches plan', channel.mode.id === 'plan' && channel.modeIndex === 1, `${channel.mode.id}/${channel.modeIndex}`)
   check('plan entry canonicalized identity to read-only', env.commands.includes('/permission read-only'), JSON.stringify(env.commands))
+  check('plan entry dispatched /plan', env.commands.includes('/plan'), JSON.stringify(env.commands))
+
+  await channel.cycleMode() // plan -> build
+  check('second cycle returns to build', channel.mode.id === 'build' && channel.modeIndex === 0, `${channel.mode.id}/${channel.modeIndex}`)
+  check('build exit canonicalized identity to workspace-write', env.commands.includes('/permission workspace-write'), JSON.stringify(env.commands))
 }
 
 // ---- 3. async confirmation inside the grace window ------------------------
@@ -270,7 +268,7 @@ const AUTO_SEED = [
   const started = Date.now()
   await channel.cycleMode()
   const elapsed = Date.now() - started
-  check('async-confirmed dynamic switch succeeds', channel.mode.id === 'permission:safe', channel.mode.id)
+  check('async-confirmed permission switch enters plan', channel.mode.id === 'plan', channel.mode.id)
   check('confirmation waited for the async event', elapsed >= 200 && elapsed < 1900, `${elapsed}ms`)
 }
 
@@ -280,19 +278,19 @@ const AUTO_SEED = [
   const channel = createChannel(env.ctx, env.agent, baseOptions)
   const before = env.events.length
   await channel.cycleMode()
-  check('unconfirmed switch leaves the mode unchanged', channel.mode.id === 'permission:balanced', channel.mode.id)
+  check('unconfirmed switch leaves the mode unchanged', channel.mode.id === 'build', channel.mode.id)
   check('unconfirmed switch appends no mode events', env.events.length === before, `${env.events.length - before} appended`)
   check('failure is logged', env.warnings.some(w => w.includes('not confirmed')))
   env.behavior.confirm = true
   await channel.cycleMode()
-  check('cycle recovers after a failed switch', channel.mode.id === 'permission:safe', channel.mode.id)
+  check('cycle recovers after a failed switch', channel.mode.id === 'plan', channel.mode.id)
 }
 
 // ---- 5. fresh session never ghost-selects a dynamic mode ------------------
 {
   const env = makeEnv()
   const channel = createChannel(env.ctx, env.agent, baseOptions)
-  check('empty session derives the static default', channel.mode.id === 'default' && channel.mode.permission === undefined, channel.mode.id)
+  check('empty session derives the static build mode', channel.mode.id === 'build' && channel.mode.permission === undefined, channel.mode.id)
 }
 
 // ---- 6. plan round-trip: consistent atoms AND pre-plan identity memory ----
@@ -306,7 +304,7 @@ const AUTO_SEED = [
     ],
   })
   const channel = createChannel(env.ctx, env.agent, { ...baseOptions, modes: env.modes })
-  check('dynamic identity visible before plan', channel.mode.permission === 'balanced', channel.mode.id)
+  check('durable runtime identity kept before plan', fold(env.events, 'permission/preset', 'preset') === 'balanced' && channel.mode.id === 'default', channel.mode.id)
   await channel.cycleMode() // balanced → plan
   check('plan entered through the official path', channel.mode.id === 'plan', channel.mode.id)
   check('plan entry canonicalized to read-only', env.commands.includes('/permission read-only'), JSON.stringify(env.commands))
@@ -320,7 +318,7 @@ const AUTO_SEED = [
   check('plan exit restores the original approval', fold(env.events, 'approval/policy', 'policy') === 'ask')
   check('plan exit returns to the remembered pre-plan preset', fold(env.events, 'permission/preset', 'preset') === 'balanced', fold(env.events, 'permission/preset', 'preset'))
   check('identity restore used the service write path', env.commands.includes('/permission balanced'), JSON.stringify(env.commands))
-  check('mode indicator shows the remembered preset again', channel.mode.id === 'permission:balanced', channel.mode.id)
+  check('mode indicator returns to the static base', channel.mode.id === 'default', channel.mode.id)
   check('no reentrant appends during the restore', env.reentrancy() === 0)
 }
 
@@ -335,7 +333,6 @@ const AUTO_SEED = [
     ],
   })
   const channel = createChannel(env.ctx, env.agent, { ...baseOptions, modes: env.modes })
-  check('unsafe configured identity warns at load', env.warnings.some(w => w.includes('unsafe permission identity')))
   await channel.cycleMode()
   check('cycle skips the unsafe mode and reaches the next valid one', channel.mode.id === 'balanced', channel.mode.id)
   check('switch used the official command only for the valid target', env.commands.join(',') === '/permission balanced', JSON.stringify(env.commands))
@@ -347,8 +344,7 @@ const AUTO_SEED = [
     modes: [{ id: 'invalid', permission: 'balanced extra' }],
   })
   const channel = createChannel(env.ctx, env.agent, { ...baseOptions, modes: env.modes })
-  check('all-invalid configured roster falls back to defaults', channel.mode.id === 'default', channel.mode.id)
-  check('all-invalid roster warns', env.warnings.some(w => w.includes('unsafe permission identity')))
+  check('all-invalid configured roster falls back to build', channel.mode.id === 'build', channel.mode.id)
 }
 
 // ---- 8. local /permission entry surfacing ---------------------------------
@@ -360,16 +356,16 @@ const AUTO_SEED = [
 {
   const env = makeEnv()
   const channel = createChannel(env.ctx, env.agent, baseOptions)
-  check('usable service → TUI surfaces a /permission entry', channel.commandList.some(c => c.name === 'permission' && !c.external))
+  check('usable service → /permission stays registry-owned (no local shadow)', !channel.commandList.some(c => c.name === 'permission' && !c.external))
 }
 
 // ---- 9. no external command: service write fallback ------------------------
 {
   const env = makeEnv({ history: AUTO_SEED, withCommand: false })
   const channel = createChannel(env.ctx, env.agent, baseOptions)
-  check('entry still surfaced without the external command', channel.commandList.some(c => c.name === 'permission'))
+  check('no local permission shadow without the external command', !channel.commandList.some(c => c.name === 'permission' && !c.external))
   const ok = await channel.runPermissionPreset('safe')
-  check('typed switch resolves through the service write path', ok === true && channel.mode.id === 'permission:safe', `${ok} / ${channel.mode.id}`)
+  check('typed switch resolves through the service write path', ok === true && channel.mode.id === 'build' && fold(env.events, 'permission/preset', 'preset') === 'safe', `${ok} / ${channel.mode.id}`)
   check('no external command was attempted', env.commands.length === 0, JSON.stringify(env.commands))
   check('durable identity folded from the service-written event', fold(env.events, 'permission/preset', 'preset') === 'safe')
 }

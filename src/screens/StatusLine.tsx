@@ -344,10 +344,9 @@ export function StatusLine({
       node: <Text color="inactiveShimmer">{channel.reasoningEffort}</Text>,
     })
   }
-  const modeNeedsExplicitMarker = channel.mode.plan === true
+  const modeMarked = channel.modeIndex > 0 || channel.mode.plan === true
     || channel.mode.sandbox === 'danger-full-access'
     || channel.mode.approval === 'never'
-  const modeMarked = channel.modeIndex > 0 || modeNeedsExplicitMarker
   // Backend-native permission modes are a SAFETY readout (bypassPermissions
   // = every confirmation switched off), so the segment outranks the
   // `statusBar.mode` field switch: it shows whenever the backend reports a
@@ -357,7 +356,7 @@ export function StatusLine({
   // (DSH) the rule stays byte-identical to before: `statusBar.mode` AND
   // modeMarked.
   if (backendMode === undefined
-    ? statusBar.mode && modeMarked
+    ? statusBar.mode
     : channel.minimalUi !== true) {
     // Backend modes carry their own colour rule — the two destructive ids
     // warn, plan keeps its own colour, everything else (the unmarked base
@@ -367,7 +366,7 @@ export function StatusLine({
     const modeColour = backendMode === undefined
       ? channel.mode.plan === true
         ? 'planMode'
-        : modeMarked ? 'warning' : 'inactiveShimmer'
+        : 'inactiveShimmer'
       : backendMode.id === 'bypassPermissions' || backendMode.id === 'dontAsk'
         ? 'warning'
         : backendMode.id === 'plan' ? 'planMode' : 'inactiveShimmer'

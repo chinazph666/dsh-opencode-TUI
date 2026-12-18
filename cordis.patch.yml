@@ -500,13 +500,14 @@
         # 优先于它，它只决定"还没有选择过"的会话。
         effort: max
         # Shift+Tab session-mode cycle (array order IS the cycle order;
-        # absent → the built-in default/plan/full trio below). Each entry
-        # may declare any subset of the plan (on/off), sandbox (read-only/
-        # workspace-write/danger-full-access), and approval (ask/never)
-        # atoms; undeclared atoms are untouched. Entry index 0 is the
-        # unmarked base mode.
+        # absent → the built-in Build/Plan pair below, aligned with the
+        # opencode CLI). Each entry may declare any subset of the plan
+        # (on/off), sandbox (read-only/workspace-write/danger-full-access),
+        # and approval (ask/never) atoms; undeclared atoms are untouched.
+        # Entry index 0 is the base mode. Full access stays available via
+        # `/permission danger-full-access` or an explicit `modes` entry.
         # modes:
-        #   - id: default
+        #   - id: build
         #     plan: false
         #     sandbox: workspace-write
         #     approval: ask
@@ -514,10 +515,6 @@
         #     plan: true
         #     sandbox: read-only
         #     approval: ask
-        #   - id: full
-        #     plan: false
-        #     sandbox: danger-full-access
-        #     approval: never
         # Deployment default for the Agent preset: the persisted `/preset`
         # preference (~/.dsh-tui/agent-preset.json) outranks it, and
         # DSH_TUI_PRESET (this run's explicit instruction) outranks both; the

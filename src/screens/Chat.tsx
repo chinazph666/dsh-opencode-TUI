@@ -907,8 +907,12 @@ export function Chat({
     opencodeOverlayRef.current = opencodeOverlay
   }, [opencodeOverlay])
   React.useEffect(() => {
-    if (channel.rows.length > 0) setOpencodeHome(false)
-  }, [channel.rows.length])
+    // Keep the OpenCode home prompt examples until a real user/assistant turn
+    // exists (startup/context rows and `/clear` must not dismiss them).
+    if (channel.rows.some(row => row.kind === 'user' || row.kind === 'assistant' || row.kind === 'tool')) {
+      setOpencodeHome(false)
+    }
+  }, [channel.rows])
   React.useEffect(() => {
     setNormalEscapeFlushTimeout(opencodeOverlay !== null || helpOpen ? 12 : undefined)
     return () => setNormalEscapeFlushTimeout(undefined)
@@ -3336,18 +3340,22 @@ export function Chat({
       items: opencodeSessionItems(),
       hint: '↑/↓ select · Enter open · Esc close',
     })
-    if (channel.ready !== false && agentViewRows.length === 0 && typeof channel.listSessions === 'function') {
-      void channel.listSessions().then((sessions) => {
-        const items = sessions.map(session => ({
+    if (channel.ready !== false && typeof channel.listSessions === 'function') {
+      const toItems = (sessions: readonly { id: string; title?: { text?: string }; cwd?: string }[]): OpencodeOverlayItem[] =>
+        sessions.map(session => ({
           id: session.id,
-          label: session.title?.text ?? session.id,
+          label: `${session.title?.text ?? session.id}${session.id === channel.sessionId ? ' (current)' : ''}`,
           description: session.cwd,
           action: serializeItemAction('resume', session.id),
         }))
-        setOpencodeOverlay(current => current !== null && current.kind === kind && current.items.length === 0
+      const apply = (sessions: readonly { id: string; title?: { text?: string }; cwd?: string }[]): void => {
+        if (sessions.length === 0) return
+        const items = toItems(sessions)
+        setOpencodeOverlay(current => current !== null && current.kind === kind
           ? { ...current, items }
           : current)
-      }).catch(() => undefined)
+      }
+      void channel.listSessions().then(apply).catch(() => undefined)
     }
   }
 
@@ -3493,6 +3501,7 @@ export function Chat({
       subtitle: 'Search commands and actions',
       searchable: true,
       placeholder: 'Search commands...',
+      emptyText: 'No matching commands',
       items: [...existing, ...opencode],
       hint: '↑/↓ select · Enter run · Esc close',
     })
@@ -3521,11 +3530,8 @@ export function Chat({
       return true
     }
     if (name === 'agents') {
-      if (channel.ready === false) {
-        openAgentsOverlay()
-        return true
-      }
-      return undefined
+      openAgentsOverlay()
+      return true
     }
     if (name === 'variants') {
       const levels = channel.effortLevels ?? []
@@ -3573,9 +3579,7 @@ export function Chat({
         kind: 'mcps',
         title: 'MCP servers',
         lines: status.length > 0 ? status : ['No MCP servers configured.'],
-        items: status.length > 0
-          ? status.map((line, index) => ({ id: `mcp-${index}`, label: line }))
-          : [],
+        items: [],
         hint: 'Esc close',
       })
       return true
@@ -3607,10 +3611,20 @@ export function Chat({
       return true
     }
     if (name === 'editor') {
-      openOpencodeMessage('editor', 'Open editor', [
-        'Press Ctrl+G to edit the current prompt in $VISUAL / $EDITOR.',
-        'Open editor',
-      ], 'Esc close')
+      setHelpOpen(false)
+      closeOpencode()
+      if (promptControllerRef.current?.openEditor !== undefined) {
+        // Slash invocation consumes the command line before the editor opens
+        // (OpenCode clears the prompt before running `/editor`). Defer so the
+        // composer's own post-command draft clear settles first and cannot
+        // revoke the editor round-trip lease.
+        promptControllerRef.current.clear()
+        setTimeout(() => { promptControllerRef.current?.openEditor?.() }, 0)
+      } else {
+        openOpencodeMessage('editor', 'Open editor', [
+          'Press Ctrl+G to edit the current prompt in $VISUAL / $EDITOR.',
+        ], 'Esc close')
+      }
       return true
     }
     if (name === 'cd') {
@@ -4926,6 +4940,7 @@ export function Chat({
         }
         return false
       }
+      case 'subagents':
       case 'agents': {
         setHelpOpen(false)
         // The roster comes from the host subagents service, so the report is
@@ -5159,8 +5174,23 @@ export function Chat({
         } else if (channel.working) {
           channel.notify(t(WORKING_GATE_NOTICES.update), { color: 'warning' })
         } else {
-          channel.notify(t('update-starting'))
-          onUpdate()
+          openOpencode({
+            kind: 'update',
+            title: 'Update',
+            lines: [
+              'Checking for updates...',
+              'Apply available updates to the TUI, engine and launcher, then restart.',
+            ],
+            items: [
+              {
+                id: 'apply',
+                label: 'Update and restart',
+                description: 'Run the update plan now · Esc cancels without changes',
+                action: serializeItemAction('update', 'apply'),
+              },
+            ],
+            hint: '↑/↓ select · Enter confirm · Esc cancel',
+          })
         }
         return true
       case 'reload': {
@@ -6021,6 +6051,12 @@ export function Chat({
           channel.notify('Message copied to clipboard', { timeoutMs: 2500 })
         }).catch(() => channel.notify('Copy failed', { color: 'error', timeoutMs: 4000 }))
       }
+      return
+    }
+    if (action === 'update') {
+      closeOpencode()
+      channel.notify(t('update-starting'))
+      onUpdate?.()
       return
     }
     if (action === 'fork') {
@@ -7122,14 +7158,9 @@ export function Chat({
       event.stopImmediatePropagation()
       return
     }
-    if (actionMatches('contextPanel', input, key) && loadedContextVisible) {
-      // The loaded-context panel key (default Ctrl+P) toggles the startup
-      // panel while it is on screen (transcript still empty); once rows take
-      // over and the panel disappears the key has nothing left to do.
-      toggleLoadedContext()
-      return
-    }
     if (actionMatches('contextPanel', input, key) && !helpOpen) {
+      // OpenCode-compatible Ctrl+P always opens the command palette, even on
+      // the empty startup screen. The loaded-context summary stays clickable.
       openPaletteOverlay()
       event.stopImmediatePropagation()
       return
@@ -8367,6 +8398,16 @@ export function Chat({
             : presetOptions.find(option => option.id === channel.agentPreset)?.name ?? channel.agentPreset
         }
         permission={launchpadPermission}
+        modeLabel={modeDisplayName(channel.mode)}
+        modePlan={channel.mode.plan === true}
+        onCycleMode={() => {
+          void channel.cycleMode().catch((error: unknown) => {
+            channel.notify(t('mode-switch-failed', { err: error instanceof Error ? error.message : String(error) }), {
+              color: 'error',
+              timeoutMs: 8000,
+            })
+          })
+        }}
         commands={launchpadOverlayUp || !launchpadDraft.startsWith('/')
           ? undefined
           : mergeOpencodeLaunchpadCompletions(channel.commandCompletions(launchpadDraft), launchpadDraft)}
