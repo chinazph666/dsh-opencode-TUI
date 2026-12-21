@@ -31,7 +31,8 @@
   "homepage": "https://github.com/chinazph666/dsh-opencode-TUI#readme",
   "packageManager": "pnpm@11.21.0",
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "type": "module",
   "imports": {
