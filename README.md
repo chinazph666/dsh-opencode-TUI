@@ -18,6 +18,19 @@
 - Profile: `dsh-tui`
 - Data directory and environment prefix: `~/.dsh-tui`, `DSH_TUI_*` (unchanged from upstream)
 
+## Install from npm
+
+Install the plugin into the `dsh-tui` profile, then install the global launchers:
+
+```sh
+dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@latest
+npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui
+```
+
+Launch with `dsh-opencode-tui` (or `dsh --profile dsh-tui` without the global launchers). After launch, sign in via `/auth` or `/provider`, or set `DEEPSEEK_API_KEY`.
+
+> If pnpm's release-age wait skips a release published within the last 24 hours, name the exact version: `dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@<version>`.
+
 ## Build and Install from Source
 
 Prerequisites: Node.js `^24.22.3 || >=26.13.1`, pnpm ≥ 10, and the official `dsh` CLI.

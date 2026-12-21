@@ -18,6 +18,19 @@
 - Profile：`dsh-tui`
 - 数据目录与环境变量：`~/.dsh-tui`、`DSH_TUI_*`（与上游保持一致）
 
+## 从 npm 安装
+
+将插件安装到 `dsh-tui` profile，并安装全局启动器：
+
+```sh
+dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@latest
+npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui
+```
+
+启动 `dsh-opencode-tui`（未安装全局启动器时可用 `dsh --profile dsh-tui`）。启动后可通过 `/auth`、`/provider` 登录，或设置 `DEEPSEEK_API_KEY`。
+
+> 如果在发布后 24 小时内受 pnpm release-age 等待机制影响未选到最新版本，请改用精确版本：`dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@<版本号>`。
+
 ## 从源码构建与安装
 
 前置条件：Node.js `^24.22.3 || >=26.13.1`、pnpm ≥ 10、已安装官方 `dsh` CLI。
