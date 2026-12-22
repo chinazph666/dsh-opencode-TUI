@@ -3,20 +3,17 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/hero-en-dark.webp">
-    <img src="docs/assets/readme/hero-en-light.webp" alt="dsh-opencode-tui: an OpenCode-style terminal UI for DeepSeek Harness" width="100%">
-  </picture>
+  <img src="docs/assets/readme/screenshot-home.webp" alt="dsh-opencode-tui launchpad with OpenCode-style prompt, model status, and workspace shortcuts" width="100%">
 </p>
 
 # dsh-opencode-tui
 
-`dsh-opencode-tui` is a personal fork of [dsh-TUI](https://github.com/ccch1mneyyy/dsh-TUI) that aims to provide an **OpenCode-style TUI interaction experience for DeepSeek Harness (DSH)**: chat, session management, model and kernel switching, approvals, settings, and plugin management in the terminal, while staying compatible with the DSH profile plugin mechanism.
+`dsh-opencode-tui` is an **OpenCode-style terminal UI for DeepSeek Harness (DSH)**: chat, session management, model and kernel switching, approvals, settings, and plugin management in the terminal, while staying compatible with the DSH profile plugin mechanism.
 
 - Package: `@chinazph666/dsh-opencode-tui`
 - Primary command: `dsh-opencode-tui` (compatible aliases: `dsh-tui`, `dst`)
 - Profile: `dsh-tui`
-- Data directory and environment prefix: `~/.dsh-tui`, `DSH_TUI_*` (unchanged from upstream)
+- Data directory and environment prefix: `~/.dsh-tui`, `DSH_TUI_*` (shared with existing `dsh-tui` installs)
 
 ## Install from npm
 
@@ -77,37 +74,28 @@ The prompt and command surface follow the OpenCode TUI interaction model:
 - `/sessions` reads persisted sessions and marks the current one; `/clear` keeps the OpenCode home prompt suggestions.
 - `/editor` launches `$VISUAL/$EDITOR` and restores the edited draft; `/update` asks for confirmation before applying updates.
 
+<p align="center">
+  <img src="docs/assets/readme/screenshot-commands.webp" alt="dsh-opencode-tui command palette with searchable OpenCode slash commands" width="100%">
+</p>
+
 ### Split Workspace, Side-by-Side Diffs & Agent Teams
 
 Streaming thinking, split diff cards, a resizable `Ctrl+B` side panel (9 built-in panels, plus a task timeline with the DSH timeline plugin), clickable timeline rail, segmented context bar, and live TPS gauge — rendered natively in your terminal.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/f-workspace-en-dark.webp">
-    <img src="docs/assets/readme/f-workspace-en-light.webp" alt="dsh-opencode-tui split workspace: pixel whale header, streaming thinking, split diff card, Agent Team side panel, and status bar" width="100%">
-  </picture>
+  <img src="docs/assets/readme/screenshot-workspace.webp" alt="dsh-opencode-tui workspace with prompt suggestions, context status, and model bar" width="100%">
 </p>
 
 ### One Terminal UI, Three Coding Kernels
 
 Switch between **DSH**, **Claude**, and **Codex** with `/kernel`; `dsh-opencode-tui migrate` imports existing histories from other agents read-only.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/f-kernels-en-dark.webp">
-    <img src="docs/assets/readme/f-kernels-en-light.webp" alt="dsh-opencode-tui renders across three kernels: DeepSeek Mist Blue, Claude Terracotta, Codex Lavender, and Launchpad" width="100%">
-  </picture>
-</p>
-
 ### Two Theme Families: Mist Blue & Sakura Pink
 
 `/theme` opens a picker with a live preview. Each family ships a light, a dark, and a 16-color ANSI theme; `auto` follows your terminal background, and JSON files under `~/.dsh-tui/themes/` add your own.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/f-themes-en-dark.webp">
-    <img src="docs/assets/readme/f-themes-en-light.webp" alt="The dsh-opencode-tui Sakura Pink family: pink-day and pink-night" width="100%">
-  </picture>
+  <img src="docs/assets/readme/screenshot-themes.webp" alt="dsh-opencode-tui theme picker with built-in and custom themes" width="100%">
 </p>
 
 <p align="center">

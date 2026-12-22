@@ -3,20 +3,17 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/hero-zh-dark.webp">
-    <img src="docs/assets/readme/hero-zh-light.webp" alt="dsh-opencode-tui：为 DeepSeek Harness 提供 OpenCode 风格的终端交互体验" width="100%">
-  </picture>
+  <img src="docs/assets/readme/screenshot-home.webp" alt="dsh-opencode-tui 启动页：OpenCode 风格输入框、模型状态与工作区快捷入口" width="100%">
 </p>
 
 # dsh-opencode-tui
 
-`dsh-opencode-tui` 是基于 [dsh-TUI](https://github.com/ccch1mneyyy/dsh-TUI) 的个人 fork，目标是为 **DeepSeek Harness (DSH)** 提供 **OpenCode 风格的 TUI 交互体验**：在终端里完成对话、会话管理、模型与内核切换、审批、设置和插件管理，同时保持与 DSH profile 插件机制兼容。
+`dsh-opencode-tui` 是为 **DeepSeek Harness (DSH)** 打造的 **OpenCode 风格终端界面**：在终端里完成对话、会话管理、模型与内核切换、审批、设置和插件管理，同时保持与 DSH profile 插件机制兼容。
 
 - 包名：`@chinazph666/dsh-opencode-tui`
 - 主命令：`dsh-opencode-tui`（兼容别名：`dsh-tui`、`dst`）
 - Profile：`dsh-tui`
-- 数据目录与环境变量：`~/.dsh-tui`、`DSH_TUI_*`（与上游保持一致）
+- 数据目录与环境变量：`~/.dsh-tui`、`DSH_TUI_*`（与现有 `dsh-tui` 安装共用）
 
 ## 从 npm 安装
 
@@ -77,37 +74,28 @@ dsh-opencode-tui        # 主命令
 - `/sessions` 读取持久化会话列表并标记当前会话；`/clear` 后保留 OpenCode 首页 Suggested prompts。
 - `/editor` 调用 `$VISUAL/$EDITOR` 并将编辑结果回填草稿；`/update` 执行前先弹出确认面板。
 
+<p align="center">
+  <img src="docs/assets/readme/screenshot-commands.webp" alt="dsh-opencode-tui 命令面板：可搜索的 OpenCode 斜杠命令" width="100%">
+</p>
+
 ### 分屏工作台、分栏 Diff 与 Agent Teams
 
 流式思考、双栏代码对比、`Ctrl+B` 可调宽侧栏（9 个内置面板，开启 DSH timeline 插件后另有任务时间线）、时间轴跳转、分段上下文条与实时 TPS 仪表，全部原生渲染在终端里。
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/f-workspace-zh-dark.webp">
-    <img src="docs/assets/readme/f-workspace-zh-light.webp" alt="dsh-opencode-tui 分屏工作台：像素鲸鱼、流式思考、分栏 Diff、Agent Team 侧栏与状态栏" width="100%">
-  </picture>
+  <img src="docs/assets/readme/screenshot-workspace.webp" alt="dsh-opencode-tui 会话工作区：推荐提示词、上下文状态和模型栏" width="100%">
 </p>
 
 ### 一套终端界面，驱动三大编程内核
 
 `/kernel` 可在 **DSH**、**Claude** 与 **Codex** 之间切换；`dsh-opencode-tui migrate` 可只读导入其他代理的历史会话。
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/f-kernels-zh-dark.webp">
-    <img src="docs/assets/readme/f-kernels-zh-light.webp" alt="dsh-opencode-tui 三大内核实机渲染：DeepSeek 雾蓝、Claude 陶土橙、Codex 薰衣草紫与启动落地页" width="100%">
-  </picture>
-</p>
-
 ### 两族六套主题：雾蓝与樱
 
 `/theme` 打开带实时预览的选择器。两族各有浅色、深色和 16 色 ANSI 回退，`auto` 跟随终端背景；在 `~/.dsh-tui/themes/` 放 JSON 文件即可自定义。
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/f-themes-zh-dark.webp">
-    <img src="docs/assets/readme/f-themes-zh-light.webp" alt="dsh-opencode-tui 樱族主题示意：pink-day 与 pink-night" width="100%">
-  </picture>
+  <img src="docs/assets/readme/screenshot-themes.webp" alt="dsh-opencode-tui 主题选择器：内置与自定义主题" width="100%">
 </p>
 
 <p align="center">
