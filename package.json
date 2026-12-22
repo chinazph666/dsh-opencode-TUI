@@ -1,6 +1,6 @@
 {
   "name": "@chinazph666/dsh-opencode-tui",
-  "version": "0.21.4-opencode.4",
+  "version": "0.21.4-opencode.5",
   "description": "OpenCode-style terminal UI for DeepSeek Harness: searchable command palette, sessions, agents, model switching, approvals, and plugin management.",
   "keywords": [
     "dsh",
