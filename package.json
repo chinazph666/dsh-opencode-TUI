@@ -1,7 +1,7 @@
 {
   "name": "@chinazph666/dsh-opencode-tui",
-  "version": "0.21.4-opencode.3",
-  "description": "Interactive terminal interface for DeepSeek Harness agents, sessions and tools.",
+  "version": "0.21.4-opencode.4",
+  "description": "OpenCode-style terminal UI for DeepSeek Harness: searchable command palette, sessions, agents, model switching, approvals, and plugin management.",
   "keywords": [
     "dsh",
     "dsh-tui",
@@ -18,8 +18,8 @@
   ],
   "license": "MIT",
   "author": {
-    "name": "chimney",
-    "url": "https://github.com/ccch1mneyyy"
+    "name": "cowrie",
+    "url": "https://github.com/chinazph666"
   },
   "repository": {
     "type": "git",
