@@ -2,7 +2,7 @@
 
 [文档索引](README.md) · [English](cli.en.md)
 
-`dst` / `dsh-tui` 的普通启动仍进入 TUI。显式 `run`、`-p` 或 `cli` 进入独立的无界面 CLI；不会加载 React、Ink、channel、TUI 偏好或自举 TUI profile。实现位于根级 `cli/`，不在主应用 `src/` 中。跟踪：#1558、#1559（总目标 #1246）。
+`dsh-opencode-tui`（兼容别名 `dsh-tui` / `dst`）的普通启动仍进入 TUI。显式 `run`、`-p` 或 `cli` 进入独立的无界面 CLI；不会加载 React、Ink、channel、TUI 偏好或自举 TUI profile。实现位于根级 `cli/`，不在主应用 `src/` 中。跟踪：#1558、#1559（总目标 #1246）。
 
 ## 快速开始
 

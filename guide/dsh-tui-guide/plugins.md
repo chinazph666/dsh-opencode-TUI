@@ -47,7 +47,7 @@
   示例见[准入与开发指南](../tui-profile/docs/plugin-admission-and-development.md)接缝十一「底栏字段」。
 - `@chinazph666/dsh-opencode-tui/api`（纯类型入口）为实验性公开面。
 - **preset 内的行（实验性，接缝七）**：bundle 用 `@chinazph666/dsh-opencode-tui/preset-patch`
-  行改 dsh-TUI 注册的 preset 里某一行的 `config`（例如关掉 `standard` 的
+  行改 dsh-opencode-tui 注册的 preset 里某一行的 `config`（例如关掉 `standard` 的
   `compaction-basic` 自动压缩），写法见[准入与开发指南](../tui-profile/docs/plugin-admission-and-development.md)接缝七。
 - **侧栏 Panel（实验性，§18）**：`ctx.tuiPanels.register({ apiVersion: 1,
   id, title, icon?, component | compact })` 向右侧栏注册面板（宿主自动加

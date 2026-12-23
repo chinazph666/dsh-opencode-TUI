@@ -4,7 +4,7 @@
 
 ## Built-in themes
 
-dsh-TUI ships two palette families (six themes) plus an `auto` pseudo-theme:
+dsh-opencode-tui ships two palette families (six themes) plus an `auto` pseudo-theme:
 
 | Name | Family | Purpose |
 | --- | --- | --- |

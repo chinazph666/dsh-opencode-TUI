@@ -2,7 +2,7 @@
 
 [文档索引](README.md) · [English](contributing.en.md)
 
-感谢你考虑为 dsh-TUI 做贡献！本文档是 `@chinazph666/dsh-opencode-tui` 的共享开发
+感谢你考虑为 dsh-opencode-tui 做贡献！本文档是 `@chinazph666/dsh-opencode-tui` 的共享开发
 契约，适用于在本仓库工作的所有人与编码 Agent。
 
 ## 如何贡献

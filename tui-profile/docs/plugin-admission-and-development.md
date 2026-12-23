@@ -2,17 +2,17 @@
 
 > **接口与兼容性协定 · 插件准入规范 · 实施标准 · 开发指南 · 验证清单**
 >
-> 本文档是 **dsh-TUI 的 TUI Profile**（仓内 [`tui-profile/`](../README.md)）的
-> **唯一整合入口**：它随 dsh-TUI 的代码现状随时修订，作为 dsh-TUI 子插件（插件作者、
+> 本文档是 **dsh-opencode-tui 的 TUI Profile**（仓内 [`tui-profile/`](../README.md)）的
+> **唯一整合入口**：它随 dsh-opencode-tui 的代码现状随时修订，作为 dsh-opencode-tui 子插件（插件作者、
 > 插件市场、评审）的参考标注——不是社区 RFC，也不需要在别处批准后才生效。
 > 公共/社区协议语义以上游 [dsh-std](https://github.com/T-Auto/dsh-std) 为准，
-> 本文只写 dsh-TUI 自己的准入要求与私有协议定义；原先独立的 `spec/` 与
-> `docs/plugins.md` 已并入本文档。文中指向 dsh-TUI 仓库内部文件/文档的链接以
-> dsh-TUI 仓库为准。
+> 本文只写 dsh-opencode-tui 自己的准入要求与私有协议定义；原先独立的 `spec/` 与
+> `docs/plugins.md` 已并入本文档。文中指向 dsh-opencode-tui 仓库内部文件/文档的链接以
+> dsh-opencode-tui 仓库为准。
 
 [TUI Profile 总览](../README.md) · [设计说明](../notes/README.md) · [Adapter Note](../adapters/dsh-tui-v0.15.md)
 
-本文档面向想在 dsh-TUI 生态里做插件/扩展的开发者，以及需要评审、收录或验证插件的
+本文档面向想在 dsh-opencode-tui 生态里做插件/扩展的开发者，以及需要评审、收录或验证插件的
 维护者。`@chinazph666/dsh-opencode-tui` 是单包、纯 ESM 的 TypeScript 项目，通过
 Cordis 挂载到 DeepSeek Harness。生态插件与主包的关系：**主包只负责交互与呈现，
 插件负责在既有接缝上补充能力**。
@@ -26,7 +26,7 @@ Cordis 挂载到 DeepSeek Harness。生态插件与主包的关系：**主包只
 
 ## 插件形态
 
-dsh-TUI 生态里有三种插件，难度递增：
+dsh-opencode-tui 生态里有三种插件，难度递增：
 
 | 形态 | 例子 | 需要代码 |
 | --- | --- | --- |
@@ -75,12 +75,12 @@ TypeScript 相对导入必须带 `.js` 后缀（ESM）；构建用 `tsc` 输出�
 
 ## 上游公共基线（dsh-std · Community Consensus v0.15）
 
-**Status:** 当前基线依赖（随 dsh-TUI 代码修订，无独立晋级流程）
+**Status:** 当前基线依赖（随 dsh-opencode-tui 代码修订，无独立晋级流程）
 **Normative source:** [dsh-std](https://github.com/T-Auto/dsh-std)
 **Pinned source:** [`vendor/dsh-std`](../../vendor/dsh-std)
 
 本 profile 不复制 Community v0.15 的 Manifest、元协议、composition 与 lifecycle 规范。
-dsh-TUI admission v0.15 使用下列 dsh-std 文档和机器资产作为公共基线：
+dsh-opencode-tui admission v0.15 使用下列 dsh-std 文档和机器资产作为公共基线：
 
 - [`@dsh-std/core` 元协议](../../vendor/dsh-std/docs/proposals/core.zh.md)；
 - [`@dsh-std/manifest` 与 Community v0.15 Manifest](../../vendor/dsh-std/docs/proposals/manifest.zh.md)；
@@ -92,9 +92,9 @@ dsh-TUI admission v0.15 使用下列 dsh-std 文档和机器资产作为公共�
 - [`@dsh-std/presentation`](../../vendor/dsh-std/docs/proposals/presentation.zh.md)；
 - [Community v0.15 Manifest schema](../../vendor/dsh-std/packages/manifest/schema/dsh-plugin-0.15.schema.json)。
 
-`vendor/dsh-std` 的 submodule revision 是 dsh-TUI conformance suite 的规范依赖版本
+`vendor/dsh-std` 的 submodule revision 是 dsh-opencode-tui conformance suite 的规范依赖版本
 （pin 的是上游 dsh-std；`tui-profile/` 自身没有 revision，随本仓库提交走）。更新该
-revision 时，必须同时运行 dsh-TUI 的验证并记录 admission 行为变化。本 profile 继续规范
+revision 时，必须同时运行 dsh-opencode-tui 的验证并记录 admission 行为变化。本 profile 继续规范
 以下增量内容：
 
 - 下方 TUI Admission v0.15 产品准入要求；
@@ -106,9 +106,9 @@ revision 时，必须同时运行 dsh-TUI 的验证并记录 admission 行为变
 lifecycle 机制参与协商和激活。私有命名空间不产生第二套协议系统，也不改变 dsh-std
 公共协议的语义。
 
-### 对 dsh-TUI 与实现的要求
+### 对 dsh-opencode-tui 与实现的要求
 
-dsh-TUI 对齐上游公共元协议 [dsh-std](https://github.com/T-Auto/dsh-std)，并在其上
+dsh-opencode-tui 对齐上游公共元协议 [dsh-std](https://github.com/T-Auto/dsh-std)，并在其上
 声明本 profile 的 TUI Admission v0.15 增量。要点：
 
 - 契约以**坐标**标识（`apiVersion + kind`，如 `commands.dsh/v1alpha1` +
@@ -140,7 +140,7 @@ dsh-TUI 对齐上游公共元协议 [dsh-std](https://github.com/T-Auto/dsh-std)
   同一 `ProtocolCatalog`。
 
 **边界声明**：插件的发现、安装与加载由 dsh CLI（`@deepseek-ai/dsh` 的
-Loader）负责，**加载时强制不在 dsh-TUI**。dsh-TUI 提供的是校验库 + 诊断面 +
+Loader）负责，**加载时强制不在 dsh-opencode-tui**。dsh-opencode-tui 提供的是校验库 + 诊断面 +
 运行时降级——不合规插件在 TUI 内拿不到契约能力。信任模型为同进程信任
 （trusted-in-process，C-070）：授权是行为约束，不是安全隔离边界。
 
@@ -285,10 +285,10 @@ identity 时，activation-scoped grant 按 fail-closed 诊断。manifest 是
 ## 终端交互生态插件准入规范（TUI Admission v0.15）
 
 **Status:** Experimental / Product Policy  
-**Authority:** dsh-TUI ecosystem maintainers  
+**Authority:** dsh-opencode-tui ecosystem maintainers  
 **Baseline:** [`Community Consensus v0.15`](#上游公共基线dsh-std--community-consensus-v015)
 
-本部分规定进入 dsh-TUI 插件目录、市场或推荐集合的额外条件。Manifest、协议协商、
+本部分规定进入 dsh-opencode-tui 插件目录、市场或推荐集合的额外条件。Manifest、协议协商、
 composition、lifecycle 以及 Community v0.15 的 Command、LocalStorage、
 MessageObserver 和 Presentation 语义来自 dsh-std。
 
@@ -339,7 +339,7 @@ activation 全局状态。需要用户交互的 command 或 operation 应从 inv
 证明，目录或 git 检出也能声称嫡系名称与版本，所以只有"精确命中首方 feed 的包"能少问一句，
 其余一律走完整披露 + 确认。
 
-dsh-TUI 的落点：`/plugin install` 的确认面板（第三方来源显示信任披露；`first-party` 且声明
+dsh-opencode-tui 的落点：`/plugin install` 的确认面板（第三方来源显示信任披露；`first-party` 且声明
 可读是唯一跳过确认的分支，跳过后仍打一行"嫡系（feed 命中）……跳过装包信任确认"）与
 `/plugin` 生命周期面板的**启用**确认（每次都问 `trust`，显示同一句口径）；声明的权限在
 `/plugin` 的授权矩阵里可查。这是**披露**要求而不是隔离要求：permission 与 grants 是行为
@@ -580,7 +580,7 @@ evaluator 成功时成立。
 | 接缝 | 形态 | 用途 |
 | --- | --- | --- |
 | 一 · 会话事件 | cordis 事件 | 观察模型/会话状态；追加 log-only 事件 |
-| 二 · TUI prompt 槽位 | 官方宿主服务 | 官方 TUI 的提示行槽位（dsh-TUI 不提供） |
+| 二 · TUI prompt 槽位 | 官方宿主服务 | 官方 TUI 的提示行槽位（dsh-opencode-tui 不提供） |
 | 三 · 技能打包 | 静态资产 | 随包分发 SKILL.md |
 | 四 · 主题 | 静态资产 | JSON 配色 |
 | 五 · system prompt 段 | cordis 服务 | 注入稳定提示词段 |
@@ -628,9 +628,9 @@ profile 可能还没有这一行，探测不到就静默降级（#183 原则）�
   该指示一直驻留到决策落定才撤下（不会中途自动消失），决策一天不定，
   等待状态就一天可见。
 
-## 接缝一：会话事件（dsh-TUI 原生消费）
+## 接缝一：会话事件（dsh-opencode-tui 原生消费）
 
-dsh-TUI 的 Channel 把持久化会话事件投影为 transcript。**会话事件是真源**：
+dsh-opencode-tui 的 Channel 把持久化会话事件投影为 transcript。**会话事件是真源**：
 `session/event`、`agent/status` 是观察模型状态的标准入口。
 
 ```ts
@@ -644,7 +644,7 @@ ctx.on('session/disposed', (session) => { /* 清理 per-session 状态 */ })
 ### 自己发 log-only 事件：两条铁律
 
 插件可以向 `session.append(type, payload)` 追加自己的事件类型，供其他 UI 消费
-（dsh-TUI 就是这么消费 `activity/status` 的）。但有两条铁律，踩了会让整个会话
+（dsh-opencode-tui 就是这么消费 `activity/status` 的）。但有两条铁律，踩了会让整个会话
 **无法 resume**：
 
 1. **必须是 log-only 事件**（无 `surfaceOp`）：模型永远看不到，只做 UI 状态。
@@ -664,7 +664,7 @@ declare module '@deepseek-ai/dsh-session/types' {
 }
 ```
 
-> dsh-TUI 的 profile 自身带兼容修复（`src/dsh-adapter/compat/sessionLog.ts`），会修补第三方
+> dsh-opencode-tui 的 profile 自身带兼容修复（`src/dsh-adapter/compat/sessionLog.ts`），会修补第三方
 > 事件类型，所以在 dsh-tui profile 里 resume 依然可用；但裸组合、Web 或其他
 > headless 消费者没有这层修复——注册仍然必须做。
 
@@ -681,10 +681,10 @@ handle?.set('实时内容')  // 模板里 ${my-slot} 的值
 槽位名出现在 `theme.leftPrompt` 模板里（如
 `'${cwd}${git/worktree}${activity}${model}…'`）；模板没有该槽位时插件静默无效果。
 
-注意：**dsh-TUI 本身不提供 `tuiPrompt` 服务**——它直接消费 `activity/status`
+注意：**dsh-opencode-tui 本身不提供 `tuiPrompt` 服务**——它直接消费 `activity/status`
 事件渲染工作状态行（见 `src/dsh-adapter/channel.ts` 与 `src/components/ActivityLine.tsx`）。
-如果你的插件同时面向官方 TUI 和 dsh-TUI，就采用 `dsh-working-activity` 的
-**双出口**模式：槽位给官方 TUI，log-only 事件给 dsh-TUI 与其他消费者。
+如果你的插件同时面向官方 TUI 和 dsh-opencode-tui，就采用 `dsh-working-activity` 的
+**双出口**模式：槽位给官方 TUI，log-only 事件给 dsh-opencode-tui 与其他消费者。
 
 ## 接缝三：技能打包
 
@@ -706,7 +706,7 @@ registry?.register({
 注册条目提供单行标量 frontmatter（`name`、`description`），重复或无效条目跳过，
 **绝不让技能注册失败拖垮宿主启动**。注册成功后技能即可通过 DSH 的 `/skills`
 面使用。不需要随包注册时，也可把 `SKILL.md` 放进项目 `.agents/skills/<名字>/`
-由 DSH 文件系统 provider 直接发现（零代码，dsh-TUI 主包即采用此方式）。
+由 DSH 文件系统 provider 直接发现（零代码，dsh-opencode-tui 主包即采用此方式）。
 
 ## 接缝四：主题（静态资产，零代码）
 
@@ -822,7 +822,7 @@ ctx.inject(['tuiSettingsSections'], (settingsCtx) => {
 ### preset 内的行（实验性）
 
 Agent preset 里的行（如 `standard` 的 `compaction-basic`）运行在 preset 自己的
-realm 里，按 id 的 patch 够不到。dsh-TUI 注册的 preset（`standard` / `ptc` /
+realm 里，按 id 的 patch 够不到。dsh-opencode-tui 注册的 preset（`standard` / `ptc` /
 `minimal` / `cordis` / `liangshen`）改用 preset-patch 行：
 
 ```yaml
@@ -1651,7 +1651,7 @@ DSH_TUI_DEBUG=1 dsh --profile dsh-tui      # 需要调试时
    `kind` 只能是 `plugin` / `template` / `core`；
 3. `repo` 是 `https://github.com/owner/repo`；插件名与仓库地址都不重复（大小写不敏感）；
 4. **新增**条目：仓库真实存在且公开，PR 提交者是该仓库 owner 或 collaborator；
-5. **新增**条目：仓库 README 里有指向 dsh-TUI 的链接（`https://tui.chimneys.ai` 或主仓地址）。
+5. **新增**条目：仓库 README 里有指向 dsh-opencode-tui 的链接（`https://tui.chimneys.ai` 或主仓地址）。
 
 五条过了之后可选一次 AI 审查（没有 API key 就跳过；审查标记为需要复核时不自动合并），再由
 `MERGE_TOKEN` 自动 squash 合并并触发站点部署。
@@ -1660,7 +1660,7 @@ DSH_TUI_DEBUG=1 dsh --profile dsh-tui      # 需要调试时
 不能被解析、有没有 provenance / attestation、声明了哪些能力与权限。所以：
 
 > **收录 ≠ 准入 ≠ 背书。** 收录只说明"仓库公开、作者本人提交、README 回链了本产品"；它不
-> 说明插件符合本指南的任何一条要求，也不代表 dsh-TUI、生态组织或其成员对插件的功能、质量
+> 说明插件符合本指南的任何一条要求，也不代表 dsh-opencode-tui、生态组织或其成员对插件的功能、质量
 > 或安全作任何背书或担保。反过来，没被收录的插件一样可以安装、可以自己发布。
 
 投稿两条路：
@@ -1670,5 +1670,5 @@ DSH_TUI_DEBUG=1 dsh --profile dsh-tui      # 需要调试时
 - **友情链接**：主仓 [`docs/links.md`](https://github.com/chinazph666/dsh-opencode-TUI/blob/main/docs/links.md)
   的 PR——罗列性质，同样不构成背书。
 
-建议顺序是**先过本指南的检查清单、再投稿**，并在 README 里写明依赖的 dsh-TUI 版本下限、随
+建议顺序是**先过本指南的检查清单、再投稿**，并在 README 里写明依赖的 dsh-opencode-tui 版本下限、随
 主包版本更新兼容性说明；这是建议，不是收录的前置条件（收录流程不读本指南）。

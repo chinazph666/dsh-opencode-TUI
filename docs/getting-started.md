@@ -44,31 +44,33 @@ $env:DEEPSEEK_API_KEY = 'your-key'
 
 ## 安装
 
-最快路径（全局安装后自带 `dsh-tui` 直达命令）：
+推荐先把插件安装到 `dsh-tui` profile，再安装全局启动器：
 
 ```sh
-# 官方 CLI + 本插件
-npm install -g @deepseek-ai/dsh @chinazph666/dsh-opencode-tui
-
-# pnpm 未安装时任选一种方式（首次启动自动初始化 profile 时需要）
-npm install -g pnpm
-# 或：corepack enable pnpm
-
-# 启动：首次运行自动执行 dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@<版本>
-dsh-tui
-```
-
-手工分步（等价）：
-
-```sh
+# 官方 CLI（已安装可跳过）
 npm install -g @deepseek-ai/dsh
 
-# pnpm 未安装时任选一种方式
+# pnpm 未安装时任选一种方式（安装 profile 插件时需要）
 npm install -g pnpm
 # 或：corepack enable pnpm
 
-dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui
-dsh --profile dsh-tui   # 或 dsh-tui
+# 安装插件到 profile
+dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@latest
+
+# 安装全局启动器（提供主命令 dsh-opencode-tui，以及兼容别名 dsh-tui / dst）
+npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui@latest
+
+# 启动
+dsh-opencode-tui
+```
+
+也可以用 `dsh --profile dsh-tui` 直接启动（不需要全局启动器）。
+如果在发布后 24 小时内受 pnpm release-age 等待机制影响未选到最新版本，
+请改用精确版本：
+
+```sh
+dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@<版本>
+npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui@<版本>
 ```
 
 从仓库检出运行时，也可以执行：
@@ -125,7 +127,7 @@ dsh-base -> 其他 bundle -> @chinazph666/dsh-opencode-tui patch -> 用户 profi
 - 本插件的 patch 覆盖或插入 TUI、Agent preset 名册、SQLite 会话持久化与
   工作状态行。
 
-`dsh-working-activity` 已经是本包依赖，并由 `dsh-tui` 的 patch 自动插入。
+`dsh-working-activity` 已经是本包依赖，并由 `dsh-opencode-tui` 的 patch 自动插入。
 不要对同一个 profile 再单独执行 `add dsh-working-activity`，否则可能出现重复行。
 
 ## 启动
@@ -200,15 +202,14 @@ dsh 意外结束时，安全模式提供只读的环境诊断、profile 插件�
 
 ## 在 VS Code / Herdr / 任意终端中运行
 
-- **VS Code**：可在集成终端直接运行，或用已上架 Marketplace 的 companion 扩展
-  `dsh-tui-vscode`（真实终端会话、会话历史、指定会话恢复、IDE 选区通道）。
+- **VS Code**：直接在 VS Code 集成终端中运行 `dsh-opencode-tui`。
   见 [VS Code 使用指南](vscode.md)。
-- **Herdr**：直接在 [Herdr](https://herdr.dev) 窗格中运行 `dsh-tui`，无需额外
-  配置；dsh-TUI 经 Herdr 本地集成 API 报告 `idle` / `working` / `blocked`
+- **Herdr**：直接在 [Herdr](https://herdr.dev) 窗格中运行 `dsh-opencode-tui`，无需额外
+  配置；dsh-opencode-tui 经 Herdr 本地集成 API 报告 `idle` / `working` / `blocked`
   （问卷与工具审批记为 `blocked`），在 Herdr 之外不做任何事。
   macOS 下会在窗格内默认协商扩展键盘模式；⌘ 组合键还需要外层终端与
   Herdr 按键绑定放行。
-- **任意终端**：dsh-TUI 经 pty 用
+- **任意终端**：dsh-opencode-tui 经 pty 用
   [OSC 7501（Program Status Protocol）](https://www.superlogical.com/rex/docs/build/program-status)
   报告 `idle` / `working` / `blocked` / `done` / `error`，实现了该协议的终端或
   agent 收件箱可据此显示会话在做什么、何时需要你介入。未实现的终端会忽略该
@@ -248,7 +249,7 @@ dsh 意外结束时，安全模式提供只读的环境诊断、profile 插件�
 不拆树、不重启——官方插件管理器用**当前运行**的 dsh 校验新 TUI，而引擎步骤
 排在 TUI 之后。若当前引擎**低于**该范围但可自动安装，拒绝文案给出「先升级引擎，
 再重新 /update」的命令；若当前引擎**高于**该范围（比目标 TUI 验证过的更新），
-不降级、也不安装未验证组合，文案只提示等声明支持它的 dsh-tui 发布后重新
+不降级、也不安装未验证组合，文案只提示等声明支持它的 dsh-opencode-tui 发布后重新
 `/update`，不打印安装命令；若预检通过、TUI 已升级之后引擎步骤才失败
 （版本未前进，或旧引擎已不可用），则保留新 TUI、拒绝重启。
 「旧引擎仍可用」必须由真实启动探测证明（在独立进程里启动 `bin.dsh` 入口且
@@ -271,7 +272,7 @@ pnpm 安装则从原 home 重新定位所属单包组，校验目标 manifest �
 发布是等待项，发布后再 `/update`，不会打印一个装不上的命令；
 `DSH_TUI_UPDATE_ENGINE=0` 关闭了自动安装，去掉开关或按命令手工装；全局安装无法
 识别、不可写或 pnpm 组不唯一，按命令修复安装。若 TUI 已是最新、registry 上有更新
-的 dsh 但超出该 TUI 声明的 peer 范围，`/update` 会明确说明「等 dsh-tui 适配」，
+的 dsh 但超出该 TUI 声明的 peer 范围，`/update` 会明确说明「等 dsh-opencode-tui 适配」，
 不会静默停在验证线，也不会安装未验证的引擎。
 pnpm 轮换全局安装组后，直接 DSH 启动路径会重新解析并探测实际 JS 入口，保留原来的
 `--profile`、`--patch` 等宿主参数；无法证明入口可启动时拒绝重启并打印修复命令，
@@ -338,7 +339,7 @@ pnpm 11+ 把一起安装的包隔离成组；重建多成员组可能丢失其�
   `dsh-tui update` 对引擎与启动器这两步会临时放开该窗口
   （`PNPM_CONFIG_MINIMUM_RELEASE_AGE=0`）；手工执行上面那两条 `pnpm add -g` 时
   同样要加这个前缀，否则刚发布的版本会装不上。
-- 确认生效：启动横幅右上角显示当前版本（`✦ dsh-TUI vX.Y.Z`），重启后的
+- 确认生效：启动横幅右上角显示当前版本（`✦ dsh-opencode-tui vX.Y.Z`），重启后的
   `DSH_TUI_UPDATED_FROM` / `DSH_TUI_UPDATED_DSH_FROM` 校验也会检查各层是否
   真的前进。
 - 用户覆盖层 `cordis.patch.yml` 在更新中原样保留。
@@ -395,7 +396,7 @@ $DSH_HOME/profiles/dsh-tui/cordis.patch.yml
 
 ```sh
 git clone --recurse-submodules https://github.com/chinazph666/dsh-opencode-TUI.git
-cd dsh-TUI
+cd dsh-opencode-tui
 pnpm install --frozen-lockfile
 pnpm build
 pnpm smoke
@@ -500,11 +501,11 @@ dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui
 
 stdout 不是 TTY。请直接在终端中启动，不要把主进程输出管道到文件或其他命令。
 
-如果 dsh-tui 只是装在某个 profile 里、而实际由 Web / Tauri / GUI 等非终端
-宿主启动 DSH，dsh-tui 会检测到 stdout 不是 TTY 且并非由 `dsh-tui` launcher
+如果 dsh-opencode-tui 只是装在某个 profile 里、而实际由 Web / Tauri / GUI 等非终端
+宿主启动 DSH，dsh-opencode-tui 会检测到 stdout 不是 TTY 且并非由 `dsh-opencode-tui` launcher
 启动，自动跳过 TUI 前端（不报错、不影响宿主启动）。
 
-只有显式执行 `dsh-tui`（含 standalone 便携版）却没有 TTY 时，才会报上面的
+只有显式执行 `dsh-opencode-tui`（含 standalone 便携版）却没有 TTY 时，才会报上面的
 错误。
 
 ### 找不到 `dsh` 或 `pnpm`
@@ -529,17 +530,17 @@ dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@latest
 自定义端点同时检查 `DEEPSEEK_BASE_URL`。若使用 `deepseek-account` 或订阅模型，
 用 `/auth status` 检查登录状态，必要时重新运行 `/auth login <provider>`。
 
-### 浏览器能访问、dsh-tui 连不上自建 HTTPS 端点（自签证书 / 私有 CA）
+### 浏览器能访问、dsh-opencode-tui 连不上自建 HTTPS 端点（自签证书 / 私有 CA）
 
-内网自建的 LLM token 服务器常用 Caddy、mkcert、Step CA 等签发 HTTPS 证书，这类根证书不在 Node.js 内置的 Mozilla CA 列表里。于是浏览器和系统级 `curl` 都能正常访问，dsh-tui 切到该 provider 后却在 TLS 握手阶段失败，报 `self-signed certificate in certificate chain` 或 `UNABLE_TO_VERIFY_LEAF_SIGNATURE`。
+内网自建的 LLM token 服务器常用 Caddy、mkcert、Step CA 等签发 HTTPS 证书，这类根证书不在 Node.js 内置的 Mozilla CA 列表里。于是浏览器和系统级 `curl` 都能正常访问，dsh-opencode-tui 切到该 provider 后却在 TLS 握手阶段失败，报 `self-signed certificate in certificate chain` 或 `UNABLE_TO_VERIFY_LEAF_SIGNATURE`。
 
-原因是 dsh-tui 的 HTTP 请求跑在 Node.js 的 TLS 层上，而 Node.js 只信任两样东西：编译时打包的 Mozilla CA bundle，以及环境变量 `NODE_EXTRA_CA_CERTS` 指向的 PEM 文件（与内置列表合并）。macOS Keychain 里的「信任」设置对 Node.js 进程无效——Node 不调用系统的 Security.framework，浏览器和 `curl` 用的信任链跟它无关。
+原因是 dsh-opencode-tui 的 HTTP 请求跑在 Node.js 的 TLS 层上，而 Node.js 只信任两样东西：编译时打包的 Mozilla CA bundle，以及环境变量 `NODE_EXTRA_CA_CERTS` 指向的 PEM 文件（与内置列表合并）。macOS Keychain 里的「信任」设置对 Node.js 进程无效——Node 不调用系统的 Security.framework，浏览器和 `curl` 用的信任链跟它无关。
 
-解决办法是把根证书导出成 PEM，在启动 dsh-tui 之前设置该变量：
+解决办法是把根证书导出成 PEM，在启动 dsh-opencode-tui 之前设置该变量：
 
 ```sh
 export NODE_EXTRA_CA_CERTS=/path/to/your-ca-root.pem
-dsh-tui
+dsh-opencode-tui
 ```
 
 注意 `NODE_EXTRA_CA_CERTS` 属于 DSH 启动器的 bootstrap 保护变量：任何 `.env` 文件（项目目录的 `.env` 与 `~/.dsh/.env` 都算）都不允许设置它，写进去会在启动时直接报错退出并提示改用 `export`，只能由启动 dsh 的那个 Shell 环境继承。同组受保护的证书 / TLS 变量还有 `SSL_CERT_FILE`、`SSL_CERT_DIR`、`NODE_TLS_REJECT_UNAUTHORIZED` 等。
@@ -563,11 +564,11 @@ Orca 会给 agent 终端注入 git 的索引配置协议 `GIT_CONFIG_COUNT` + `G
 `GIT_CONFIG_COUNT` 与 `GIT_CONFIG_VALUE_n` 留下；git 只拿到残缺的三元组，任何命令都
 直接 `fatal: unable to parse command-line config`（exit 128）。
 
-根因在引擎包的 `scrubbedParentEnv()`，与 dsh-tui 无关（issue #1811）。规避办法是在启动
-dsh-tui 前去掉 `GIT_CONFIG_COUNT`——没有它时 git 会忽略孤立的 `KEY`/`VALUE`：
+根因在引擎包的 `scrubbedParentEnv()`，与 dsh-opencode-tui 无关（issue #1811）。规避办法是在启动
+dsh-opencode-tui 前去掉 `GIT_CONFIG_COUNT`——没有它时 git 会忽略孤立的 `KEY`/`VALUE`：
 
 ```sh
-env -u GIT_CONFIG_COUNT dsh-tui
+env -u GIT_CONFIG_COUNT dsh-opencode-tui
 ```
 
 代价是失去 Orca 对凭据弹窗的抑制；需要非交互凭据时改用 `GIT_TERMINAL_PROMPT=0`。

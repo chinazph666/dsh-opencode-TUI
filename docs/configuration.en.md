@@ -325,7 +325,7 @@ preset registry: `@deepseek-ai/dsh-agent-preset-registry` on 0.1.7, or
 > removal is verifiable: with `package.json` at 0.22.0 and `liangshen` still
 > registered in the package, `pnpm verify:preset-deprecation` fails.
 
-- Liangshen mode ships with dsh-tui. On 0.1.7 it registers with the official
+- Liangshen mode ships with dsh-opencode-tui. On 0.1.7 it registers with the official
   registry; an existing profile declaration with the same id takes precedence.
   Older hosts install it into the user preset root, preserving unmanaged directories.
 - The first-round `bash` on Windows runs an auto-discovered Git Bash, trying
@@ -461,7 +461,7 @@ for the complete field reference.
 | `DSH_TUI_SESSION_ROOT` | Override the JSONL session root; profile default `$DSH_HOME/sessions`, bare `cordis.yml` default `~/.dsh-tui/sessions` |
 | `DSH_PERMISSION_MODE` | Override the non-Windows sandbox policy, such as `workspace-write` or `danger-full-access`; the initial permission plane of this launch, outranking the remembered `/permission` choice |
 | `DSH_TUI_WORKSPACE` | Working directory used by the Windows `dsh-tui.cmd` launcher |
-| `DSH_TUI_DEBUG` | Enable dsh-tui diagnostics on stderr |
+| `DSH_TUI_DEBUG` | Enable dsh-opencode-tui diagnostics on stderr |
 | `DSH_TUI_RENDER_LOG` | File path for raw ANSI frame capture |
 
 The old `CC_TUI_*` and `DSH_CC_*` names come from earlier release naming and

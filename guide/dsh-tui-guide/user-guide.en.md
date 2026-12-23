@@ -1,4 +1,4 @@
-# dsh-TUI User Guide
+# dsh-opencode-tui User Guide
 
 [Documentation index](README.md) · [中文](user-guide.md)
 
@@ -19,16 +19,23 @@
 ### 1.1 Install and launch
 
 ```sh
-# Install the CLI + this plugin (the plugin ships its own dsh-tui command)
-npm install -g @deepseek-ai/dsh @chinazph666/dsh-opencode-tui
+# Install the official CLI (skip if already installed)
+npm install -g @deepseek-ai/dsh
 
-# Start (first run auto-initializes the dsh-tui profile, needs pnpm)
-dsh-tui
+# Install pnpm if needed for profile initialization
+npm install -g pnpm
+
+# Add the plugin to the dsh-tui profile, then install the global launchers
+dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@latest
+npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui@latest
+
+# Launch
+dsh-opencode-tui
 ```
 
-- `dsh-tui --resume`: resume the last session. On Windows you can also use `dsh-tui.cmd` from the repo (equivalent).
-- `dsh-tui safe`: safe mode — read-only environment view, lists profile plugins, suggests fixes, and can create a clean rescue profile (see §5.5).
-- `dsh --profile dsh-tui`: manual launch, equivalent to `dsh-tui` (`/update` only works this way).
+- `dsh-opencode-tui --resume`: resume the last session. `dsh-tui` / `dst` are compatible aliases; on Windows you can also use `dsh-tui.cmd` from the repo (equivalent).
+- `dsh-opencode-tui safe`: safe mode — read-only environment view, lists profile plugins, suggests fixes, and can create a clean rescue profile (see §5.5).
+- `dsh --profile dsh-tui`: manual launch, equivalent to `dsh-opencode-tui` (`/update` only works this way).
 - The `deepseek-official` route needs `DEEPSEEK_API_KEY`; on DSH 0.2.0-rc.1+ the standard profile can use the separate `deepseek-account` browser-authorization route. Other supported subscriptions use built-in OAuth sign-in. Run `/doctor` to check the environment.
 - Primary verified dsh engine version: `0.3.0-rc.2` (npm `latest` / `next` tags; needs Node.js `^24.22.3 || >=26.13.1`; `0.2.2-rc.5` stays supported). See `ADAPTER.md` for compatibility lines; versions outside that list show a drift note and the command to align on the logo page.
 - If the logo page shows a ⚠ version-drift warning, align the dsh engine:
@@ -59,7 +66,7 @@ dsh-tui
    (on a command card `Enter` tries the command). Re-run it any time with `/setup`.
 2. **Launchpad** (the first screen of an **ordinary launch** — no `--resume`, no workspace target,
    no prompt; turn it off in `/settings` (`launchpad`, on by default, restart to apply), or
-   `DSH_TUI_NO_LAUNCHPAD=1` skips it entirely): the pixel-whale header (`✦ dsh-TUI`
+   `DSH_TUI_NO_LAUNCHPAD=1` skips it entirely): the pixel-whale header (`✦ dsh-opencode-tui`
    version, `DEEPSEEK / HARNESS` big text, current model and effort, working directory, and a
    **startup hint**; the header here is **frozen from the first frame** — the intro animation is
    left to the transcript header once you are in the chat), a **real input box** underneath
@@ -170,11 +177,11 @@ Unrecognized keys are ignored, `Esc` does nothing, clear with `Ctrl+C`/`dd`.
 
 | Key | Action |
 |---|---|
-| `Shift+Tab` | cycle session mode (default → plan → full access); mounted third-party permission presets follow in registry order at the end of the cycle |
+| `Shift+Tab` | toggle Build / Plan mode (opencode CLI alignment); third-party permission presets are chosen via `/permission` |
 | `Shift+↑` | message selection mode (`↑/↓` move, `Enter` expand one, `Esc` exit) |
 | `Ctrl+T` (⌘T) | open the trace scene (same as `/trace`) |
 | `Alt+R` | on the launchpad, **continue the most recent session** (same as the `Continue "…"` entry; bound only while the launchpad is up, no-op when there is nothing to continue). Remappable in `/settings` |
-| `Alt+S` | one-key star (same as `/star`; the splash's star line is clickable too). Remappable in `/settings`; a short "the whale girl catches the star" celebration plays on success. Replay it any time with `DSH_TUI_STAR_MODAL=1 dsh-tui`; preview the splash star line with `DSH_TUI_STAR_LINE=1 dsh-tui` (preview env vars, ledger untouched) |
+| `Alt+S` | one-key star (same as `/star`; the splash's star line is clickable too). Remappable in `/settings`; a short "the whale girl catches the star" celebration plays on success. Replay it any time with `DSH_TUI_STAR_MODAL=1 dsh-opencode-tui`; preview the splash star line with `DSH_TUI_STAR_LINE=1 dsh-opencode-tui` (preview env vars, ledger untouched) |
 
 ### 2.6 Mouse (fullscreen mode; drag/double-click/triple-click select-and-copy)
 
@@ -231,13 +238,6 @@ A "History only" row offers edit and new here; rename and remove apply only to r
   drag or wheel to pan.
 - `Esc`/`Ctrl+C`/`Enter` or click outside to close.
 - Press `o` or click the bottom "Open original" row to open the original file in the system viewer. When terminal graphics are unavailable, the preview stays compact with the local path and `o` shortcut.
-
-**IDE selection** (VS Code companion extension `dsh-tui-vscode`, needs ≥ 0.7.0)
-
-- Select code in the editor → a `⧉ N lines selected` badge appears **live** under the input, and the selected lines are **auto-attached** to context on submit.
-- The transcript shows a 「⧉ Selected N lines from <相对路径>」
-  indicator line (text from the editor, unsaved changes included).
-- No IDE installed/connected → skipped automatically, nothing else affected (see [vscode.md](vscode.md)).
 
 **History search (Ctrl+R)**
 Lists only inputs from the current project (the session's working directory), plus unscoped history from before the upgrade.
@@ -388,7 +388,7 @@ The command menu = built-in commands (aliases included) + DSH registry commands 
 | `/btw` | `<问题>` | side question: single turn, no tools, doesn't interrupt the main turn, not written to history |
 | `/trace` | none | open the trace scene (same as `Ctrl+T`) |
 | `/rewind` | none | rewind selector (same as double-press Esc on empty input); **a running turn is cancelled first** |
-| `/exit` (alias `/quit` `/q`) | none | exit dsh-tui |
+| `/exit` (alias `/quit` `/q`) | none | exit dsh-opencode-tui |
 
 ### 3.2 Status and diagnostics
 
@@ -445,7 +445,7 @@ The command menu = built-in commands (aliases included) + DSH registry commands 
 
 ### 3.5 Skills
 
-dsh-TUI ships no generic skills; `/skills` browses skills DSH discovers, and a direct-call skill joins the command menu as `/name` (see §4.8).
+dsh-opencode-tui ships no generic skills; `/skills` browses skills DSH discovers, and a direct-call skill joins the command menu as `/name` (see §4.8).
 
 ### 3.6 Placeholder commands
 
@@ -530,9 +530,9 @@ Switching within a session requires DSH `0.1.2-alpha.3` or later; older versions
   back to `standard`).
   **A session that already has messages can't switch** (blank-only): the choice only becomes the default for the next `/new`.
   This is a **kernel agent preset** deciding which tools the model can use; `/settings → Minimal UI` (极简界面) on the display side is unrelated.
-- Cycle session mode with `Shift+Tab`: default (workspace-write + approval) → plan (read-only) →
-  full (danger-full-access).
-- Third-party permission presets follow in registry order at the end.
+- Toggle session mode with `Shift+Tab` between Build (workspace-write + approval) and Plan
+  (read-only + plan mode), aligned with the opencode CLI.
+- Third-party permission presets and full access stay available through `/permission`.
 - **After approving a plan or `/plan off`, sandbox and approval policy return to the pre-plan state**.
 
 ### 4.7 Questionnaires and approvals
@@ -542,13 +542,13 @@ Keys are in §2.7. Key points:
 - Plan review **approve must have no feedback text**.
 - When an approval and a questionnaire hang at once, **approval wins**.
 - A background-session approval is tagged `来自后台会话 <会话 id 前 8 位>`.
-- A waiting tool approval follows the Notifications switch to a system notification (title “dsh-TUI · Approval needed”; see `taskNotifications` in §5.3). With `jumpBack` on, clicking that notification jumps per host: Windows Terminal returns to that pane, ready to type; the VS Code integrated terminal only brings its window to the front; other hosts get a plain toast whose click does nothing. A native toast still queued is cancelled if the switch turns off, the session changes, or the approval is answered first.
-- A pending question follows the Notifications switch the same way (title “dsh-TUI · Waiting for your answer”; the body carries the first question's header and question while the options stay in the panel; see `taskNotifications` in §5.3). Local wizard and sign-in questionnaires announce the same way; a subagent's question stays in the panel in this release; the 0.2.2 approval-intent asks are announced the same way. With `jumpBack` on, clicking that notification jumps per host the same way: Windows Terminal returns to that pane, ready to type; the VS Code integrated terminal only brings its window to the front; other hosts get a plain toast whose click does nothing. A native toast still queued is cancelled if the switch turns off, the session changes, or the question is answered first.
-- A plan review follows the Notifications switch too (title “dsh-TUI · Plan review”; the body carries the question header and question, never the plan or its options; see `taskNotifications` in §5.3). It is the one notice that does not yield: the external notifier maps approvals and ordinary questions to its own notification but not a plan review, so yielding would leave only its generic idle notice, which never says a plan review is waiting. With `jumpBack` on, clicking that notification jumps per host the same way: Windows Terminal returns to that pane, ready to type; the VS Code integrated terminal only brings its window to the front; other hosts get a plain toast whose click does nothing. A native toast still queued is cancelled if the switch turns off, the session changes, or the plan review is resolved first.
+- A waiting tool approval follows the Notifications switch to a system notification (title “dsh-opencode-tui · Approval needed”; see `taskNotifications` in §5.3). With `jumpBack` on, clicking that notification jumps per host: Windows Terminal returns to that pane, ready to type; the VS Code integrated terminal only brings its window to the front; other hosts get a plain toast whose click does nothing. A native toast still queued is cancelled if the switch turns off, the session changes, or the approval is answered first.
+- A pending question follows the Notifications switch the same way (title “dsh-opencode-tui · Waiting for your answer”; the body carries the first question's header and question while the options stay in the panel; see `taskNotifications` in §5.3). Local wizard and sign-in questionnaires announce the same way; a subagent's question stays in the panel in this release; the 0.2.2 approval-intent asks are announced the same way. With `jumpBack` on, clicking that notification jumps per host the same way: Windows Terminal returns to that pane, ready to type; the VS Code integrated terminal only brings its window to the front; other hosts get a plain toast whose click does nothing. A native toast still queued is cancelled if the switch turns off, the session changes, or the question is answered first.
+- A plan review follows the Notifications switch too (title “dsh-opencode-tui · Plan review”; the body carries the question header and question, never the plan or its options; see `taskNotifications` in §5.3). It is the one notice that does not yield: the external notifier maps approvals and ordinary questions to its own notification but not a plan review, so yielding would leave only its generic idle notice, which never says a plan review is waiting. With `jumpBack` on, clicking that notification jumps per host the same way: Windows Terminal returns to that pane, ready to type; the VS Code integrated terminal only brings its window to the front; other hosts get a plain toast whose click does nothing. A native toast still queued is cancelled if the switch turns off, the session changes, or the plan review is resolved first.
 
 ### 4.8 Skills / registry / Goals-Todos
 
-- `/skills` browses the skill catalog; a direct-call skill joins the command menu as `/name` (dsh-TUI ships no generic skills).
+- `/skills` browses the skill catalog; a direct-call skill joins the command menu as `/name` (dsh-opencode-tui ships no generic skills).
 - `/plan` `/goal` `/feedback` `/permission` come from the DSH registry, merged into the `/` menu.
 - **Goals/Todos panel appears automatically**: when the model writes a goal/todo, it renders above the input
   (🎯 goal + phase badge + tree todo), no action needed; with a split it moves to the `todo` panel on the right (see §2.8).
@@ -582,7 +582,7 @@ An empty session shows the whale logo area at the top (scrolls away with the con
 - **Welcome idle animation** (`whaleIdle`, default on): fin, blink, tail wag, sleeps with Z after 10 s idle; **click to show a heart and wake it**.
 - **Maid portrait** (`whaleGirl`, default off): under the DeepSeek brand, enable it with Companion skin set to `whale` to show the author-drawn maid — a **real raster** through Kitty/Sixel when available, with character-art fallback. **When the raster portrait is displayed, click her** to show the happy portrait for a few seconds; the first agent task freezes her reactions. Character-art fallback stays static. The `deepy` and `whaleGirl` skins take the slot instead; Claude uses its own artwork; Codex uses its own raster portrait or the maid character-art fallback. Both brands ignore these settings for splash artwork. See the [precedence table](configuration.en.md).
 - After the first agent task, it freezes to a static frame (`/new` re-enters the welcome period).
-- Text column right of the whale: `✦ dsh-TUI v版本号` →
+- Text column right of the whale: `✦ dsh-opencode-tui v版本号` →
   `DEEPSEEK / HARNESS` big text (bold glyphs, both rows the same width, one blank row between) →
   current model + effort → working directory → startup hint line.
 - The big-text face rotates by **local date** (eight faces: bold / square / bevel / wide / dot /
@@ -684,7 +684,7 @@ Common items below, full list on the /settings screen. Most topics (**Appearance
 | effortDefault | default reasoning effort: Auto plus the current backend/model’s declared tiers (including custom IDs). Saved unsupported values remain readable; only Auto is selectable while loading or unavailable |
 | smoothStreaming | smooth streaming output (default on): replies/thinking/tool-card text reveal at ~30fps; replay/history always direct |
 | toolBackground | tool-card background emphasis: none / subtle / strong; also applies when expanded. A `present` delivery card always keeps its own face — warm when None, violet when Subtle/Strong — except in the Minimal UI |
-| taskNotifications | Notifications (default “When unfocused”): one switch for the task-completion, tool-approval, waiting-question and plan-review system notifications. Completions are titled “dsh-TUI · Task complete” with the latest reply as a one-line plain-text preview; approvals are titled “dsh-TUI · Approval needed” and carry the session name, the tool name and the host-provided reason (normalized and length-capped; the model's own justification can appear verbatim, and the tool call's arguments are never read); questions are titled “dsh-TUI · Waiting for your answer” and carry only the first question's header and question, never the options or detail (every questionnaire — including local wizard and sign-in prompts — uses the same notice; the 0.2.2 approval-intent asks do too; a subagent's question stays in the panel in this release); plan reviews are titled “dsh-TUI · Plan review” and carry the question header and question, never the plan, and are the one notice that never yields. A native toast still queued is dropped when the switch turns off, the session changes, or the approval, question or plan review is resolved. Every approval notifies, and only the current session’s does (background sessions and subagents stay quiet). Delivery follows `notificationMethod`; a native toast that cannot be delivered falls back to the bell, and an enabled, active external DSH notification plugin makes dsh-TUI yield for completions, approvals and questions, while a plan review never yields. Applies immediately |
+| taskNotifications | Notifications (default “When unfocused”): one switch for the task-completion, tool-approval, waiting-question and plan-review system notifications. Completions are titled “dsh-opencode-tui · Task complete” with the latest reply as a one-line plain-text preview; approvals are titled “dsh-opencode-tui · Approval needed” and carry the session name, the tool name and the host-provided reason (normalized and length-capped; the model's own justification can appear verbatim, and the tool call's arguments are never read); questions are titled “dsh-opencode-tui · Waiting for your answer” and carry only the first question's header and question, never the options or detail (every questionnaire — including local wizard and sign-in prompts — uses the same notice; the 0.2.2 approval-intent asks do too; a subagent's question stays in the panel in this release); plan reviews are titled “dsh-opencode-tui · Plan review” and carry the question header and question, never the plan, and are the one notice that never yields. A native toast still queued is dropped when the switch turns off, the session changes, or the approval, question or plan review is resolved. Every approval notifies, and only the current session’s does (background sessions and subagents stay quiet). Delivery follows `notificationMethod`; a native toast that cannot be delivered falls back to the bell, and an enabled, active external DSH notification plugin makes dsh-opencode-tui yield for completions, approvals and questions, while a plan review never yields. Applies immediately |
 | turnUsageRow | Turn-usage row (default off): show a per-turn summary of tokens, cache, duration and retries; `/tokens`, `/status` and the footer token hover are unaffected |
 | mermaidDiagrams | Mermaid diagrams (default on): ```` ```mermaid ```` blocks render as character diagrams, forming while streaming; too-wide or unsupported types keep source with the required columns. Applies immediately |
 | nerdFontIcons | Nerd Font file icons (default off): the `present` delivery card uses file-type icons instead of four-cell badges; requires a Nerd Font Mono, otherwise the glyphs render as boxes. Applies immediately |
@@ -718,10 +718,9 @@ plus the startup-level `effort` key.
 
 - Interactive TTY required; Windows Terminal recommended (≥110 columns, monospace, TrueColor).
 - macOS `⌘` modifier needs the extended keyboard protocol (iTerm2 / kitty / WezTerm / ghostty / rio / Orca / Herdr / tmux); a terminal outside that list can opt in with `DSH_TUI_FORCE_EXTENDED_KEYS=1`.
-- rio 0.5.x enables the protocol by default, so no extra configuration is needed; only older rio versions that turned it off need `use-kitty-keyboard-protocol` in the `[keyboard]` section of `~/.config/rio/config.toml`. dsh-tui only sends the enable sequence; it does not write terminal config.
+- rio 0.5.x enables the protocol by default, so no extra configuration is needed; only older rio versions that turned it off need `use-kitty-keyboard-protocol` in the `[keyboard]` section of `~/.config/rio/config.toml`. dsh-opencode-tui only sends the enable sequence; it does not write terminal config.
 - Terminal.app: use Ctrl.
-- VS Code: install the companion extension `dsh-tui-vscode` (gets the **IDE selection channel**, needs ≥ 0.7.0).
-- Or run `dsh-tui` directly in the integrated terminal.
+- VS Code: run `dsh-opencode-tui` directly in the integrated terminal.
 - **Images**: thumbnails and full preview use Kitty graphics or Sixel (auto-detected, Kitty preferred).
   - `DSH_TUI_IMAGE_PROTOCOL=auto|kitty|sixel|none` overrides the protocol.
   - In color terminals where graphics cannot paint (default tmux, GNU screen, the inline layout, terminals without Kitty/Sixel, or `DSH_TUI_IMAGE_PROTOCOL=none`), transcript thumbnails render as colored half-block cells (`▀`, two pixels per cell) with the image name below; colorless terminals (`FORCE_COLOR=0`, `TERM=dumb`) keep the plain `[Image · name]` label without decoding pixels. The modal preview card stays compact with the path and an `o` shortcut to open in the system viewer. Turn off via `/settings` (`imageTextFallback`) or force off with `DSH_TUI_IMAGE_TEXT_FALLBACK=0`.
@@ -729,7 +728,7 @@ plus the startup-level `effort` key.
   - `DSH_TUI_DISABLE_TERMINAL_IMAGES=1` forces previews off, half-block cells included.
   - Non-TTY sessions and accessibility mode show text only; sending images to the model is unaffected.
 - **Pasting clipboard images (Ctrl+V / Alt+V)**: on Linux one of `wl-paste` (wl-clipboard), `xclip` or `xsel` is required.
-  - WSL: WSLg exposes a Windows bitmap as `image/bmp`; dsh-tui converts it to PNG before attaching.
+  - WSL: WSLg exposes a Windows bitmap as `image/bmp`; dsh-opencode-tui converts it to PNG before attaching.
   - When those tools find nothing, it falls back to `powershell.exe` (needs Windows interop) to read the
     Windows clipboard: screenshots, files copied in Explorer, and text.
 - **Notifications**: tmux needs `set -g allow-passthrough on` for OSC notifications and `set -g focus-events on` for focus reporting; terminals without focus reporting should set `taskNotifications` to `always`.

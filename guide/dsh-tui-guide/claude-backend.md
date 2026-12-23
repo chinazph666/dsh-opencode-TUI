@@ -2,7 +2,7 @@
 
 [文档索引](README.md) · [English](claude-backend.en.md)
 
-dsh-TUI 可以把会话跑在 Claude Agent 后端上，而不是 DeepSeek Harness 智能体：界面
+dsh-opencode-tui 可以把会话跑在 Claude Agent 后端上，而不是 DeepSeek Harness 智能体：界面
 还是同一个，背后由 Claude Agent SDK 驱动 Claude Code CLI。项目里的 `CLAUDE.md`、
 设置、hooks、MCP 服务器和插件按 CLI 自己的方式加载。这个后端仍是实验性的，实现
 细节见[多后端架构](agent-backend-design.md)。
@@ -12,7 +12,7 @@ dsh-TUI 可以把会话跑在 Claude Agent 后端上，而不是 DeepSeek Harnes
 需要：
 
 - Claude Agent SDK。它是可选依赖，默认不装。最省事的装法：打开内核选择器（启动页
-  「内核」或 `/kernel`），对 SDK 未就绪的 Claude 行按 Enter，按引导一键安装——dsh-TUI
+  「内核」或 `/kernel`），对 SDK 未就绪的 Claude 行按 Enter，按引导一键安装——dsh-opencode-tui
   自己定位 profile 目录，用 pnpm 装锁定版本的 SDK，装完该行即变亮可选（独立构建
   与无 profile 的启动给手动指引）。安装前会把 profile 的 pnpm store 钉到稳定路径
   （storeDir: ../../.pnpm-store，写入 pnpm-workspace.yaml），环境变量漂移
@@ -41,7 +41,7 @@ dsh-TUI 可以把会话跑在 Claude Agent 后端上，而不是 DeepSeek Harnes
 选择后端，任选一种：
 
 - 启动页的「内核」入口、右下角的内核区，或在会话里输入 `/kernel`，打开内核选择器。
-  选中另一个内核后 dsh-TUI 记住选择（`~/.dsh-tui/kernel.json`）并重启，在新内核里开
+  选中另一个内核后 dsh-opencode-tui 记住选择（`~/.dsh-tui/kernel.json`）并重启，在新内核里开
   一个新会话；原来的会话仍可在 `/resume` 找到。回合进行中不能切换。SDK 没装时，选择器
   会把 Claude 标为「SDK 未就绪」，并保留已经检测到的 CLI 版本；凭据检测不出**不会**拦住
   选择——key 完全可以放在检测看不到的地方（Claude 设置的 `env`、`apiKeyHelper`、中转渠道），
@@ -66,7 +66,7 @@ dsh-TUI 可以把会话跑在 Claude Agent 后端上，而不是 DeepSeek Harnes
 
 订阅登录只用于 Anthropic 官方 API。`ANTHROPIC_BASE_URL`（环境变量或 Claude 设置的
 `env`）指向 `https://api.anthropic.com` 以外的地址，或配置了 Unix 套接字、云厂商或网关
-路由、`apiKeyHelper` 时，dsh-TUI 不使用订阅令牌，环境原样交给 CLI，`/login` 显示当前
+路由、`apiKeyHelper` 时，dsh-opencode-tui 不使用订阅令牌，环境原样交给 CLI，`/login` 显示当前
 路由。令牌快过期时在启动 CLI 前刷新；会话中被 CLI 拒绝时刷新一次并以同一会话重连，
 还不行就提示你 `/login`。令牌不会写进日志。
 
@@ -87,9 +87,9 @@ IDE 选区、状态栏的 git 分支、`/clear`（只清屏，Claude 保留上�
 | `/mcp` | 服务器状态；`/mcp reconnect <服务器>`、`/mcp toggle <服务器> on\|off`，服务器名可补全 |
 | `/cost`、状态栏费用 | Claude 上报的美元费用；悬停费用字段可看订阅用量（5 小时 / 7 天） |
 | `/doctor` | CLI 路径与版本、SDK 版本、起始权限模式、凭据与账户 |
-| `/rename`、`/color` | 标题写进 Claude 的会话列表；强调色由 dsh-TUI 按会话保存 |
+| `/rename`、`/color` | 标题写进 Claude 的会话列表；强调色由 dsh-opencode-tui 按会话保存 |
 | `/btw`、`/recap` | 在对话的一次性副本上问一个问题（无工具、单轮、不写入转录），每次一次模型调用；打开会话时不自动回顾 |
-| Claude 自己的斜杠命令 | 出现在补全里，原样发给 Claude；与 dsh-TUI 内置命令同名的，以内置命令为准 |
+| Claude 自己的斜杠命令 | 出现在补全里，原样发给 Claude；与 dsh-opencode-tui 内置命令同名的，以内置命令为准 |
 | `/channel` | 仅 Claude：中转渠道的模型名与连接，见[渠道档案](interaction.md#渠道档案channel仅-claude) |
 
 `/init` 委托 Claude 原生初始化命令。`/logout` 只清理 dsh-auth 保存的 Anthropic 登录，不调用 Claude 原生登出；已有进程缓存的托管令牌在正常重启后停止使用。
@@ -106,7 +106,7 @@ IDE 选区、状态栏的 git 分支、`/clear`（只清屏，Claude 保留上�
 
 - 工具审批用和 DSH 相同的面板：允许一次、始终允许、拒绝。「始终允许」只在 CLI 给出
   建议时出现，标签写明 CLI 会记住什么（例如本会话自动接受编辑，或本项目的一条权限
-  规则）；记住由 CLI 完成，dsh-TUI 不写任何设置文件。焦点移到「拒绝」行（`↓` / `Tab`）
+  规则）；记住由 CLI 完成，dsh-opencode-tui 不写任何设置文件。焦点移到「拒绝」行（`↓` / `Tab`）
   后可以输入拒绝理由，此时「始终允许」没有数字快捷键，移过去按 `Enter`。
 - 模型的提问（`AskUserQuestion`）用问卷面板；计划模式交出的计划打开计划评审：批准并
   自动接受编辑、批准但逐个确认编辑，或带反馈继续规划。
@@ -132,15 +132,15 @@ Claude 设置 > `default`。Claude 设置里的 `defaultMode: bypassPermissions`
 ## 会话
 
 - `/resume` 打开会话浏览器，列出你的 Claude 会话，默认显示当前项目，也可以看全部项目。
-  dsh-TUI 创建的会话也在其中（Claude Code 自己的 `/resume` 选择器不显示它们，要用
+  dsh-opencode-tui 创建的会话也在其中（Claude Code 自己的 `/resume` 选择器不显示它们，要用
   `claude --resume <id>` 打开）。`Enter` 恢复（先回放历史再继续），`Ctrl+R` 重命名，
-  `Ctrl+D` 删除；当前会话和另一个 dsh-TUI 终端正在用的会话不能删。置顶按后端分开保存。
+  `Ctrl+D` 删除；当前会话和另一个 dsh-opencode-tui 终端正在用的会话不能删。置顶按后端分开保存。
   再次打开或重启后先显示上次完整列表，同时仍从 SDK 刷新。首屏快照按 Claude 配置
   目录隔离；没有快照时按 SDK 默认项目范围（当前工作目录及同仓库的 Git worktree）
   先显示最近的最多 32 条，再补齐该项目及其他项目的完整列表；全部项目读取失败时
   也保留该项目的 worktree 会话。读取失败时保留上次完整快照。
 - 从 shell 恢复：`dsh-tui --backend claude --resume <id>`；不带 id 时恢复本机最近一次
-  用过的 Claude 会话。退出时 dsh-TUI 会打印这条命令。另一个 dsh-TUI 终端已打开的会话会
+  用过的 Claude 会话。退出时 dsh-opencode-tui 会打印这条命令。另一个 dsh-opencode-tui 终端已打开的会话会
   被拒绝；`--resume` 打不开时直接报错，不会改开新会话。状态栏的短会话 id 就是
   `--resume` 用的 id。
 - `/fork` 写一份之后可以恢复的副本，当前会话不变。
@@ -171,7 +171,7 @@ Claude 设置 > `default`。Claude 设置里的 `defaultMode: bypassPermissions`
 
 ## 已知限制
 
-- 一个 dsh-TUI 进程只用一个后端，切换要经 `/kernel` 重启。
+- 一个 dsh-opencode-tui 进程只用一个后端，切换要经 `/kernel` 重启。
 - Claude 内核下 `dsh-tui` 从本包自己的入口启动，只组合轻量 profile（本包与 profile
   声明的第三方插件，不含 DSH 的 agent 核心）：界面先出现，
   会话打开后才能发送：在此之前按 Enter 草稿留在原处并提示还在启动，命令行带的首句在
@@ -183,6 +183,6 @@ Claude 设置 > `default`。Claude 设置里的 `defaultMode: bypassPermissions`
 - 侧栏的工作区面板在 Claude 会话下提示不支持，轨迹面板为空。
 - 不支持 `/add-dir`；拒答对话框只有「重试」和「取消」；需要浏览器操作的 MCP 请求不会
   自动打开浏览器。
-- 同时用普通 `claude --resume` 打开同一个会话，dsh-TUI 察觉不到。
+- 同时用普通 `claude --resume` 打开同一个会话，dsh-opencode-tui 察觉不到。
 - 在第三方客户端里使用 claude.ai 订阅登录受 Anthropic 的条款约束；如有顾虑，改用
   API key。

@@ -2,7 +2,7 @@
 
 [Documentation index](README.md) · [中文](claude-backend.md)
 
-dsh-TUI can run its session on the Claude Agent backend instead of the DeepSeek
+dsh-opencode-tui can run its session on the Claude Agent backend instead of the DeepSeek
 Harness agent: the same interface, driving the Claude Code CLI through the Claude
 Agent SDK. Your project's `CLAUDE.md`, settings, hooks, MCP servers and plugins
 load the way the CLI loads them. The backend is still experimental; the
@@ -41,7 +41,7 @@ You need:
   not depend on it, they do not bring it in.
 
 - A Claude credential; see "Signing in" below.
-- The `claude` command is optional: dsh-TUI probes an **explicitly specified
+- The `claude` command is optional: dsh-opencode-tui probes an **explicitly specified
   executable path** (an environment variable, used as set, with no version check;
   the variable name is in [Agent backends](agent-backend-design.md) (Chinese)) → a
   `claude` on `PATH` → the native installer's directory under your home
@@ -56,7 +56,7 @@ To pick the backend, use any of:
 
 - The launchpad's Kernel entry, the kernel block in its bottom-right corner, or
   `/kernel` inside a session, which open the kernel picker. Picking the other
-  kernel remembers the choice (`~/.dsh-tui/kernel.json`) and restarts dsh-TUI
+  kernel remembers the choice (`~/.dsh-tui/kernel.json`) and restarts dsh-opencode-tui
   into a new session on it; the old session stays in `/resume`. A running turn
   blocks the switch. Without the SDK the picker marks Claude as *SDK
   unavailable* and keeps the detected CLI version; an undetected credential
@@ -89,10 +89,10 @@ Credentials are used in this order; `/login` shows which one the session runs on
 The subscription sign-in is used only for Anthropic's own API. When
 `ANTHROPIC_BASE_URL` (in your environment or a Claude settings `env`) points
 anywhere other than `https://api.anthropic.com`, or a Unix socket, a cloud
-provider or gateway route, or an `apiKeyHelper` is configured, dsh-TUI does not
+provider or gateway route, or an `apiKeyHelper` is configured, dsh-opencode-tui does not
 use the subscription token, passes your environment through untouched, and
 `/login` names the route instead. A token about to expire is refreshed before
-the CLI starts; if the CLI rejects it mid-session, dsh-TUI refreshes it and
+the CLI starts; if the CLI rejects it mid-session, dsh-opencode-tui refreshes it and
 reconnects the same session once, then asks you to `/login`. Token material is
 never logged.
 
@@ -115,9 +115,9 @@ Works, served by Claude:
 | `/mcp` | Server status; `/mcp reconnect <server>` and `/mcp toggle <server> on\|off`, server names complete |
 | `/cost`, status-line cost | The USD cost Claude reports; hover the cost field for subscription usage (5h / 7d) |
 | `/doctor` | CLI path and version, SDK version, start permission mode, credential and account |
-| `/rename`, `/color` | The title goes into Claude's session list; the accent is stored per session by dsh-TUI |
+| `/rename`, `/color` | The title goes into Claude's session list; the accent is stored per session by dsh-opencode-tui |
 | `/btw`, `/recap` | One question over a throwaway copy of the conversation (no tools, one turn, nothing written to the transcript), one model call each; no automatic recap when a session opens |
-| Claude's own slash commands | Listed in completion and sent to Claude as typed; where a name matches a dsh-TUI built-in, the built-in wins |
+| Claude's own slash commands | Listed in completion and sent to Claude as typed; where a name matches a dsh-opencode-tui built-in, the built-in wins |
 | `/channel` | Claude only: model names and connection of a relay channel, see [Channel profiles](interaction.en.md#channel-profiles-channel-claude-only) |
 
 `/init` delegates to Claude's native initialization command. `/logout` only removes the Anthropic login stored by dsh-auth; it does not invoke native Claude logout. A running child may retain the managed token until a normal restart.
@@ -137,7 +137,7 @@ are DSH-only. A launch with a resume target goes straight into the session.
 - Tool approvals use the same panel as DSH: allow once, allow always, reject.
   *Allow always* appears only when the CLI suggests a rule, and its label says
   what the CLI will remember (for example auto-accepting edits for this session,
-  or a permission rule for this project); the CLI stores it, dsh-TUI writes no
+  or a permission rule for this project); the CLI stores it, dsh-opencode-tui writes no
   settings file. With the focus on the reject row (`↓` / `Tab`) you can type a
   reason to send with the rejection; *allow always* then has no digit shortcut,
   so move to it and press `Enter`.
@@ -172,11 +172,11 @@ a notice, so a cloned repository cannot silently switch off every check.
 ## Sessions
 
 - `/resume` opens the session browser on your Claude sessions, the current project
-  by default, all projects on request. Sessions dsh-TUI created are listed too
+  by default, all projects on request. Sessions dsh-opencode-tui created are listed too
   (Claude Code's own `/resume` picker hides them; open them there with
   `claude --resume <id>`). `Enter` resumes (history is replayed, then the
   conversation continues), `Ctrl+R` renames, `Ctrl+D` deletes; the open session and
-  one another dsh-TUI terminal is using cannot be deleted. Pins are kept per
+  one another dsh-opencode-tui terminal is using cannot be deleted. Pins are kept per
   backend.
   Reopening or restarting first paints the last complete list while the SDK refreshes it.
   First-paint snapshots are isolated by Claude configuration directory. Without a snapshot,
@@ -185,8 +185,8 @@ a notice, so a cloned repository cannot silently switch off every check.
   project and other projects. A failed all-projects read retains the project's worktree
   sessions. Failed reads preserve the last complete snapshot.
 - From a shell: `dsh-tui --backend claude --resume <id>`; without an id it resumes
-  the last Claude session this install used. dsh-TUI prints that command on exit.
-  A session another dsh-TUI terminal has open is refused, and a `--resume` that
+  the last Claude session this install used. dsh-opencode-tui prints that command on exit.
+  A session another dsh-opencode-tui terminal has open is refused, and a `--resume` that
   cannot open fails instead of starting a fresh session. The short session id in
   the status line is the id `--resume` takes.
 - `/fork` writes a copy you can resume later; the open session is untouched.
@@ -225,7 +225,7 @@ their prompts carried.
 
 ## Known limitations
 
-- One dsh-TUI process runs one backend; switching restarts through `/kernel`.
+- One dsh-opencode-tui process runs one backend; switching restarts through `/kernel`.
 - On Claude, `dsh-tui` starts the TUI from the package's own entry and
   composes only a light profile (this package plus the third-party plugins the
   profile declares, without DSH's agent core): the screen appears first and sending waits until
@@ -243,7 +243,7 @@ their prompts carried.
   and the trajectory panel stays empty.
 - No `/add-dir`; the refusal dialog offers only *Retry* and *Cancel*; an MCP
   request that needs a browser step does not open the browser for you.
-- dsh-TUI cannot tell when the same session is also open in a plain
+- dsh-opencode-tui cannot tell when the same session is also open in a plain
   `claude --resume`.
 - Using a claude.ai subscription sign-in in a third-party client is subject to
   Anthropic's terms; use an API key if that is a concern.

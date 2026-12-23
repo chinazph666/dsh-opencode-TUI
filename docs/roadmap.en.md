@@ -1,4 +1,4 @@
-# dsh-TUI Roadmap
+# dsh-opencode-tui Roadmap
 
 [Documentation index](README.md) · [简体中文](roadmap.md)
 

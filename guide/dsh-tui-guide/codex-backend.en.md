@@ -2,7 +2,7 @@
 
 [Documentation index](README.md) · [中文](codex-backend.md) · [Agent backends](agent-backend-design.md)
 
-dsh-TUI can be a frontend for your local Codex: the same interface, with sessions driven by
+dsh-opencode-tui can be a frontend for your local Codex: the same interface, with sessions driven by
 `codex app-server`, not the DSH Agent or a generic OpenAI API adapter. Codex loads its own
 configuration, login, `AGENTS.md`, skills, hooks and MCP servers. Threads are shared with the
 official CLI, with no history migration required. `dsh-tui migrate codex` is different: it
@@ -19,7 +19,7 @@ imports history into **DSH**, rather than opening a native Codex thread.
 
 ## Install and start
 
-Install dsh-TUI using the [installation guide](getting-started.en.md), then install your own Codex:
+Install dsh-opencode-tui using the [installation guide](getting-started.en.md), then install your own Codex:
 
 ```sh
 npm install -g @openai/codex@0.160.1
@@ -27,14 +27,14 @@ codex --version
 dsh-tui --backend codex
 ```
 
-- dsh-TUI neither bundles the Codex binary nor requires `@openai/codex-sdk`.
+- dsh-opencode-tui neither bundles the Codex binary nor requires `@openai/codex-sdk`.
 - Codex is discovered on `PATH`; set `CODEX_EXECUTABLE` to choose an executable. On Windows,
   npm installations resolve to the real `codex.exe`, not just the launcher wrapper.
 - Select Codex through the launchpad kernel entry or `/kernel` to remember the choice. One
   process uses one backend; switching restarts it and is unavailable during a turn. You
   can also set `backend: codex` on the dsh-tui configuration row or use
   `DSH_TUI_BACKEND=codex`. Explicit launch choices take precedence over the remembered one.
-- Your `$CODEX_HOME` (default `~/.codex`) and official configuration still apply. dsh-TUI
+- Your `$CODEX_HOME` (default `~/.codex`) and official configuration still apply. dsh-opencode-tui
   **does not write `~/.codex/config.toml`**. Its model, effort and permission choices live
   in `~/.dsh-tui/backends/codex/prefs.json` and apply through per-thread requests.
 - Backend identification/title displays Codex. With the brand setting on `auto` (the
@@ -46,11 +46,11 @@ dsh-tui --backend codex
   the red-button variant for a few seconds, with a character-art fallback when the terminal
   cannot show images).
 
-Resume a thread created by the official client or dsh-TUI:
+Resume a thread created by the official client or dsh-opencode-tui:
 
 ```sh
 dsh-tui --backend codex --resume <thread-id>
-dsh-tui --backend codex --resume   # last Codex thread used by this dsh-TUI installation
+dsh-tui --backend codex --resume   # last Codex thread used by this dsh-opencode-tui installation
 codex resume <thread-id>           # return to the official frontend; release its writer first
 ```
 
@@ -59,9 +59,9 @@ uses the thread’s recorded working directory by default. The official selector
 by directory and default provider; select all directories/providers or use the id directly.
 Two Codex writers cannot open the same thread concurrently. After an official frontend
 exits, its background app-server may retain the writer lock. When resuming with native
-credentials, dsh-TUI tries the official `app-server proxy` to rejoin that server's already
+credentials, dsh-opencode-tui tries the official `app-server proxy` to rejoin that server's already
 loaded **idle** thread, using the background server's configuration and login while
-restoring the original history and working directory. Exiting dsh-TUI disconnects its
+restoring the original history and working directory. Exiting dsh-opencode-tui disconnects its
 proxy; the background server keeps running.
 
 Running turns, pending approvals, managed subscription tokens and explicit `/channel`
@@ -82,7 +82,7 @@ thread; do not delete locks or terminate someone else's process.
    OpenAI route, through the official externally managed `chatgptAuthTokens` mode. Tokens
    passed to Codex stay in memory, not Codex `auth.json`; app-server requests refreshes.
 3. **Your native Codex credentials**: Codex reads its own `$CODEX_HOME` credential file or
-   keychain, environment variables and provider configuration. dsh-TUI does not copy,
+   keychain, environment variables and provider configuration. dsh-opencode-tui does not copy,
    change or reinterpret them.
 4. With no credentials you can still open the UI, but need `/login` before a model call.
 
@@ -120,7 +120,7 @@ Failed refresh or managed-token login prompts for `/login` and stops injection. 
 not call `account/logout` or delete your existing native Codex login**. `/logout` delegates
 only to the host OAuth service to remove the matching `openai-codex` dsh-auth credential.
 It does not remove channel keys, other providers or native login. The running app-server
-may retain an already-loaded managed token: **restart dsh-TUI normally to stop using it**.
+may retain an already-loaded managed token: **restart dsh-opencode-tui normally to stop using it**.
 Logout does not interrupt, reconnect or modify official configuration. Manage native
 login with the official Codex client in your own external terminal.
 
@@ -173,10 +173,10 @@ changes during a turn apply to the next one, not to reasoning already in progres
   it. It does not cycle into Full Access.
 - `/plan` enters Plan; `/plan <task>` enters it and submits the task; `/plan off` returns to
   the permission preset that was active before Plan. The `on`/`off` rows in the completion
-  menu are dsh-TUI’s own state words, not task text. Choosing an explicit permission preset
+  menu are dsh-opencode-tui’s own state words, not task text. Choosing an explicit permission preset
   returns to Default collaboration. Plan does not mean all tools are forbidden: the actual
   security boundary remains Codex’s permission policy.
-- Defaults resolve per field: an explicit dsh-TUI choice > your Codex configuration >
+- Defaults resolve per field: an explicit dsh-opencode-tui choice > your Codex configuration >
   `auto` when unset. An unreadable configuration is not overwritten with `auto`.
 - Completed plans offer implementation, implementation with cleared context, or staying
   in Plan/continuing with feedback. Clearing context continues in a new thread, preserving
@@ -207,7 +207,7 @@ changes during a turn apply to the next one, not to reasoning already in progres
 | `/usage` | Server-reported quota windows, utilization, reset times and credits, one row per window; relays may not provide them |
 | `/status`, `/context`, `/compact` | Status, raw context readings, Codex compaction; unavailable category details are not invented |
 | `/new`, `/clear`, `/export` | New thread, clear the view only, export the current transcript. `/clear` **does not reset context** |
-| `!cmd` / `!!cmd` | dsh-TUI’s local shell / include output in a follow-up, not a verbatim copy of the official `!` persistence semantics |
+| `!cmd` / `!!cmd` | dsh-opencode-tui’s local shell / include output in a follow-up, not a verbatim copy of the official `!` persistence semantics |
 
 File cards use real hunk line numbers. Running command cards show a bounded live output
 tail; use `Ctrl+O` for details. Official `userShell` turns in history appear as terminal cards.
@@ -315,7 +315,7 @@ tested in this round.
   capabilities. Unsupported commands are marked unavailable rather than silently executed.
 - This scope does not add every official slash alias, voice, apps/plugins management,
   worktree/daemon, pets, memories, remote control or physical deletion. Theme/companion
-  choices remain dsh-TUI settings; native compatibility does not replace the palette.
+  choices remain dsh-opencode-tui settings; native compatibility does not replace the palette.
 - `/doctor` reports executable/version, drift, Codex home, credential source, provider host,
   sandbox issues and unknown protocol items. If Linux lacks bubblewrap, install it as
   prompted and keep the needed sandbox; do not choose Full Access merely to hide an error.

@@ -51,15 +51,32 @@ do this" path. A normal profile launch reads the environment variable directly w
 
 ## Install
 
+Install the plugin into the `dsh-tui` profile, then install the global launchers:
+
 ```sh
-# Install the official CLI
+# Install the official CLI (skip if already installed)
 npm install -g @deepseek-ai/dsh
 
-# Install pnpm if needed (or use: corepack enable pnpm)
+# Install pnpm if needed for the profile plugin (or use: corepack enable pnpm)
 npm install -g pnpm
 
-# Add the scoped package to the dsh-tui profile
-dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui
+# Add the plugin to the profile
+dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@latest
+
+# Install the global launchers (primary command dsh-opencode-tui, aliases dsh-tui / dst)
+npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui@latest
+
+# Launch
+dsh-opencode-tui
+```
+
+You can also launch with `dsh --profile dsh-tui` without the global launchers.
+If pnpm's release-age wait skips a release published within the last 24 hours,
+name the exact version:
+
+```sh
+dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@<version>
+npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui@<version>
 ```
 
 From a checkout, the repository helper wraps the profile command:
@@ -119,7 +136,7 @@ dsh-base -> other bundles -> @chinazph666/dsh-opencode-tui patch -> user profile
   session persistence, and live activity row.
 
 `dsh-working-activity` is already a dependency of this package and is inserted
-by the `dsh-tui` patch. Do not separately add `dsh-working-activity` to the
+by the `dsh-opencode-tui` patch. Do not separately add `dsh-working-activity` to the
 same profile or duplicate rows may be mounted.
 
 ## Start the TUI
@@ -210,17 +227,15 @@ diagnostics, a profile plugin inventory, and repair guidance.
 
 ## Running in VS Code / Herdr / any terminal
 
-- **VS Code**: run directly in the integrated terminal, or use the
-  `dsh-tui-vscode` companion extension on the Marketplace (real terminal
-  sessions, session history, specific-session resume, IDE selection channel).
+- **VS Code**: run `dsh-opencode-tui` directly in the VS Code integrated terminal.
   See [VS Code guide](vscode.en.md).
-- **Herdr**: run `dsh-tui` directly in a [Herdr](https://herdr.dev) pane with
-  no extra setup; dsh-TUI reports `idle` / `working` / `blocked` through
+- **Herdr**: run `dsh-opencode-tui` directly in a [Herdr](https://herdr.dev) pane with
+  no extra setup; dsh-opencode-tui reports `idle` / `working` / `blocked` through
   Herdr's local integration API (questionnaires and tool approvals count as
   `blocked`), and stays completely inactive outside Herdr.
   Extended keys are negotiated inside the pane on macOS; the outer terminal
   and Herdr keybindings must still pass Cmd chords through.
-- **Any terminal**: dsh-TUI reports `idle` / `working` / `blocked` / `done` /
+- **Any terminal**: dsh-opencode-tui reports `idle` / `working` / `blocked` / `done` /
   `error` over the pty using
   [OSC 7501 (Program Status Protocol)](https://www.superlogical.com/rex/docs/build/program-status),
   so a terminal or agentic inbox that implements it can show what the session
@@ -279,7 +294,7 @@ dsh that is RUNNING, and the engine step runs after the TUI. A **below-range**
 engine that can be upgraded automatically must be aligned first and `/update`
 rerun (the refusal prints that command); an engine **above** the range (newer
 than this TUI validates) is never downgraded and never paired with an
-unvalidated TUI — the refusal only asks to wait for a dsh-tui release that
+unvalidated TUI — the refusal only asks to wait for a dsh-opencode-tui release that
 declares it, with no install command. When the preflight passes but the engine
 step fails only after the TUI moved (the version did not advance, or the old
 engine is no longer loadable), the new TUI is kept and only the restart is
@@ -314,7 +329,7 @@ dsh release missing from the declared range is a wait (no impossible install
 command is printed), `DSH_TUI_UPDATE_ENGINE=0` is a switch to drop, and an
 unrecognised/unwritable/ambiguous global install is a repair. When the TUI is
 already current and the registry has a newer dsh outside that TUI's declared
-peer range, `/update` says it is waiting for a dsh-tui release instead of
+peer range, `/update` says it is waiting for a dsh-opencode-tui release instead of
 silently stopping at the validated line or installing an unvalidated engine.
 After pnpm rotates a global install group, a direct DSH launch re-resolves and
 probes its actual JS entry while preserving host options such as `--profile`
@@ -403,7 +418,7 @@ an abnormal prefix).
   the `pnpm add -g` lines above by hand, or a just-published version will not
   install.
 - To confirm: the startup banner shows the running version
-  (`✦ dsh-TUI vX.Y.Z`), and the post-restart `DSH_TUI_UPDATED_FROM` /
+  (`✦ dsh-opencode-tui vX.Y.Z`), and the post-restart `DSH_TUI_UPDATED_FROM` /
   `DSH_TUI_UPDATED_DSH_FROM` checks verify each layer actually advanced.
 - Your `cordis.patch.yml` override layer survives updates untouched.
 - Session storage may move between versions (since 0.3.7, `/resume` uses the
@@ -471,7 +486,7 @@ the profile.
 
 ```sh
 git clone --recurse-submodules https://github.com/chinazph666/dsh-opencode-TUI.git
-cd dsh-TUI
+cd dsh-opencode-tui
 pnpm install --frozen-lockfile
 pnpm build
 pnpm smoke
@@ -569,13 +584,13 @@ the Harness root. To test only this repository's current source, prefer
 stdout is not a TTY. Start the process directly in a terminal rather than
 redirecting its main output to another command or file.
 
-dsh-tui detects two things: stdout is not a TTY, and the process was not
-started by the `dsh-tui` launcher. When both hold, it silently skips the TUI
-frontend (no error, the host keeps booting). That is the case when dsh-tui is
+dsh-opencode-tui detects two things: stdout is not a TTY, and the process was not
+started by the `dsh-opencode-tui` launcher. When both hold, it silently skips the TUI
+frontend (no error, the host keeps booting). That is the case when dsh-opencode-tui is
 only installed in a profile and a non-terminal host (Web / Tauri / GUI, stdout
 piped or null) starts the DSH composition.
 
-The error above only appears when `dsh-tui` (or the standalone portable build)
+The error above only appears when `dsh-opencode-tui` (or the standalone portable build)
 was explicitly launched without a TTY.
 
 ### `dsh` or `pnpm` cannot be found
@@ -602,17 +617,17 @@ that starts `dsh`. Check `DEEPSEEK_BASE_URL` too for a custom endpoint. For
 `deepseek-account` or a subscription model, inspect `/auth status` and sign in again with
 `/auth login <provider>` if needed.
 
-### The browser connects but dsh-tui cannot reach a self-hosted HTTPS endpoint (self-signed cert / private CA)
+### The browser connects but dsh-opencode-tui cannot reach a self-hosted HTTPS endpoint (self-signed cert / private CA)
 
-Self-hosted LLM token servers on a private network are often fronted with HTTPS certificates issued by Caddy, mkcert, Step CA, or similar, whose root certificate is not in Node.js's built-in Mozilla CA bundle. The browser and system `curl` then work fine, but after switching dsh-tui to that provider the TLS handshake fails with `self-signed certificate in certificate chain` or `UNABLE_TO_VERIFY_LEAF_SIGNATURE`.
+Self-hosted LLM token servers on a private network are often fronted with HTTPS certificates issued by Caddy, mkcert, Step CA, or similar, whose root certificate is not in Node.js's built-in Mozilla CA bundle. The browser and system `curl` then work fine, but after switching dsh-opencode-tui to that provider the TLS handshake fails with `self-signed certificate in certificate chain` or `UNABLE_TO_VERIFY_LEAF_SIGNATURE`.
 
-The reason is that dsh-tui's HTTP requests run on Node.js's TLS layer, and Node.js trusts only two things: the Mozilla CA bundle compiled into it, plus the PEM file named by the `NODE_EXTRA_CA_CERTS` environment variable (merged with the built-in list). macOS Keychain "trust" settings have no effect on a Node.js process — Node does not call the system Security.framework, so the trust chain the browser and `curl` use is irrelevant here.
+The reason is that dsh-opencode-tui's HTTP requests run on Node.js's TLS layer, and Node.js trusts only two things: the Mozilla CA bundle compiled into it, plus the PEM file named by the `NODE_EXTRA_CA_CERTS` environment variable (merged with the built-in list). macOS Keychain "trust" settings have no effect on a Node.js process — Node does not call the system Security.framework, so the trust chain the browser and `curl` use is irrelevant here.
 
-Export the root certificate as PEM and set the variable before launching dsh-tui:
+Export the root certificate as PEM and set the variable before launching dsh-opencode-tui:
 
 ```sh
 export NODE_EXTRA_CA_CERTS=/path/to/your-ca-root.pem
-dsh-tui
+dsh-opencode-tui
 ```
 
 Note that `NODE_EXTRA_CA_CERTS` is a bootstrap-protected variable for the DSH launcher: no `.env` file may set it (neither the project directory's `.env` nor `~/.dsh/.env`), and putting it there makes startup fail with an error telling you to `export` it instead — it can only come from the shell environment that launches dsh. The same protected group covers other certificate / TLS variables such as `SSL_CERT_FILE`, `SSL_CERT_DIR`, and `NODE_TLS_REJECT_UNAUTHORIZED`.
@@ -620,7 +635,7 @@ Note that `NODE_EXTRA_CA_CERTS` is a bootstrap-protected variable for the DSH la
 ### The activity row appears twice
 
 Check whether `dsh-working-activity` was added separately to the profile. Keep
-the row inserted by the dsh-tui patch and remove the duplicate bundle entry.
+the row inserted by the dsh-opencode-tui patch and remove the duplicate bundle entry.
 
 ### The TUI is misaligned or leaves terminal state behind
 
@@ -640,12 +655,12 @@ name** (`/KEY|PASSWORD|SECRET|TOKEN/i`) when it spawns children, so every
 `GIT_CONFIG_VALUE_n` survive; git receives a broken triple and every command
 fails with `fatal: unable to parse command-line config` (exit 128).
 
-The root cause is the engine package's `scrubbedParentEnv()`, not dsh-tui (issue
-#1811). To work around it, drop `GIT_CONFIG_COUNT` before launching dsh-tui —
+The root cause is the engine package's `scrubbedParentEnv()`, not dsh-opencode-tui (issue
+#1811). To work around it, drop `GIT_CONFIG_COUNT` before launching dsh-opencode-tui —
 without it git ignores the orphaned `KEY`/`VALUE` entries:
 
 ```sh
-env -u GIT_CONFIG_COUNT dsh-tui
+env -u GIT_CONFIG_COUNT dsh-opencode-tui
 ```
 
 The trade-off is losing Orca's credential-popup suppression; use

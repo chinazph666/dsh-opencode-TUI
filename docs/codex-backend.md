@@ -2,7 +2,7 @@
 
 [文档索引](README.md) · [English](codex-backend.en.md) · [多后端架构](agent-backend-design.md)
 
-dsh-TUI 可以作为你本机 Codex 的前端：界面不变，会话由 `codex app-server` 驱动，
+dsh-opencode-tui 可以作为你本机 Codex 的前端：界面不变，会话由 `codex app-server` 驱动，
 而不是由 DSH 智能体或一个通用 OpenAI API 适配器驱动。Codex 自己加载配置、登录、
 `AGENTS.md`、skills、hooks 与 MCP；thread 与官方 CLI 共用，不需要迁移历史。
 `dsh-tui migrate codex` 是另一件事：它把历史导入 **DSH**，不是打开原生 Codex thread。
@@ -15,7 +15,7 @@ dsh-TUI 可以作为你本机 Codex 的前端：界面不变，会话由 `codex 
 
 ## 安装与启动
 
-先按[安装说明](getting-started.md)安装 dsh-TUI，再安装你自己的 Codex：
+先按[安装说明](getting-started.md)安装 dsh-opencode-tui，再安装你自己的 Codex：
 
 ```sh
 npm install -g @openai/codex@0.160.1
@@ -23,13 +23,13 @@ codex --version
 dsh-tui --backend codex
 ```
 
-- dsh-TUI 不捆绑 Codex 二进制，也不要求安装 `@openai/codex-sdk`。
+- dsh-opencode-tui 不捆绑 Codex 二进制，也不要求安装 `@openai/codex-sdk`。
 - 默认从 `PATH` 找 Codex；`CODEX_EXECUTABLE` 可指定可执行文件。Windows 的 npm
   安装会解析到真正的 `codex.exe`，不要把启动包装脚本当成二进制。
 - 启动页「内核」或会话里的 `/kernel` 也能选择 Codex；选择会被记住。一个进程只用
   一个后端，切换需要重启，不能在回合进行中切换。也可在 dsh-tui 配置行写
   `backend: codex`，或设置 `DSH_TUI_BACKEND=codex`；显式启动选项优先于记住的选择。
-- 仍使用你的 `$CODEX_HOME`（默认 `~/.codex`）和官方配置。dsh-TUI **不写
+- 仍使用你的 `$CODEX_HOME`（默认 `~/.codex`）和官方配置。dsh-opencode-tui **不写
   `~/.codex/config.toml`**；自己的模型、effort、权限等选择保存在
   `~/.dsh-tui/backends/codex/prefs.json`，按 thread 请求应用。
 - 后端标识/标题显示 Codex。品牌档 `auto`（默认）时整套换薰衣草紫：CODEX 大标题、
@@ -38,20 +38,20 @@ dsh-tui --backend codex
   立绘槽固定淡紫恶魔精灵（`assets/codex-girl/`，Kitty/Sixel 真图渲染；点击切换
   「按下红色按钮」变体几秒后自动回落；协议不可用时回落字符画）。
 
-恢复官方或 dsh-TUI 建立的 thread：
+恢复官方或 dsh-opencode-tui 建立的 thread：
 
 ```sh
 dsh-tui --backend codex --resume <thread-id>
-dsh-tui --backend codex --resume   # 本机 dsh-TUI 最近使用的 Codex thread
+dsh-tui --backend codex --resume   # 本机 dsh-opencode-tui 最近使用的 Codex thread
 codex resume <thread-id>           # 换回官方前端（先退出占用它的进程）
 ```
 
 恢复失败会明确报错，不会悄悄另开新会话。恢复默认沿用 thread 原来的工作目录。官方
 选择器可能按当前目录与默认 provider 过滤；看不到时改看全部目录/provider，或直接用 id。
 同一 thread 不能同时被两个 Codex 写进程打开。官方前端退出后，后台 app-server 仍可能
-保留写入锁；使用原生凭据恢复时，dsh-TUI 会尝试通过官方 `app-server proxy` 重连该服务
+保留写入锁；使用原生凭据恢复时，dsh-opencode-tui 会尝试通过官方 `app-server proxy` 重连该服务
 中已经加载的**空闲** thread，沿用后台服务自身的配置与登录，并恢复原来的历史和目录。
-退出 dsh-TUI 会断开代理连接，后台服务继续运行。
+退出 dsh-opencode-tui 会断开代理连接，后台服务继续运行。
 
 进行中的回合或审批、托管订阅令牌以及显式 `/channel` 连接仍保留占用保护；后两者使用
 独立 app-server，不会把凭据注入共享后台服务。后台服务未运行、代理不可用或未持有目标
@@ -67,7 +67,7 @@ thread 时，恢复保留原来的错误，不会启动后台服务或另开新�
    以官方 `chatgptAuthTokens` 外部托管模式交给 app-server。传给 Codex 的令牌仅在
    内存中，不写 Codex 的 `auth.json`，刷新由 app-server 反向请求。
 3. **你已有的原生 Codex 凭据**：由 Codex 自己读取 `$CODEX_HOME` 的凭据文件/钥匙串、
-   环境变量与 provider 配置。dsh-TUI 不复制、更改或重新解释它们。
+   环境变量与 provider 配置。dsh-opencode-tui 不复制、更改或重新解释它们。
 4. 都没有时仍可打开界面，但模型调用前需要 `/login`。
 
 订阅令牌不会发给中转站：自定义 `model_provider`、被改写的 provider base URL、
@@ -96,7 +96,7 @@ key 记入 `injectedEnvKeys` 参与指纹）。读取先看活动 home 的库，
 刷新或托管令牌失败会提示 `/login` 并停止注入；**不会调用 `account/logout`，不会
 删除你已有的原生 Codex 登录**。`/logout` 只调用宿主 OAuth 服务，移除对应
 `openai-codex` 的 dsh-auth 存储；不会删除渠道 key、其他 provider 或原生登录。
-现有 app-server 可能仍缓存已载入的托管令牌，**需要正常重启 dsh-TUI 后停止使用**；
+现有 app-server 可能仍缓存已载入的托管令牌，**需要正常重启 dsh-opencode-tui 后停止使用**；
 登出不会自动中断会话、重连或修改官方配置。需要管理原生登录时，在自己的外部终端
 使用官方 Codex。
 
@@ -140,10 +140,10 @@ Chat Completions 端点当作 Responses 使用。通过 `/channel` 选择/新建
 
 - **`Shift+Tab` 只开/关 Plan**，退出回到进入前的权限档，不循环到 Full Access。
 - `/plan` 切到 Plan；`/plan <任务>` 切换后立刻提交任务；`/plan off` 退回进入 Plan 前的
-  权限档。补全菜单里的 `on`/`off` 是 dsh-TUI 自己的状态词，不是任务文本。选择一个具体
+  权限档。补全菜单里的 `on`/`off` 是 dsh-opencode-tui 自己的状态词，不是任务文本。选择一个具体
   权限档会回到 Default 协作模式。Plan 不等于“所有工具都被禁止”，安全边界仍由 Codex
   权限决定。
-- 默认来源按字段为：dsh-TUI 中明确选过的值 > 用户 Codex 配置 > 未设置时的
+- 默认来源按字段为：dsh-opencode-tui 中明确选过的值 > 用户 Codex 配置 > 未设置时的
   `auto`。读取配置失败时不拿 `auto` 覆盖未知配置。
 - 计划完成后会出现实施确认：实施、清上下文后实施、留在规划/反馈继续。清上下文
   的路径以新 thread 继续，原 thread 保留；批准计划不会暗中打开 Full Access。
@@ -169,7 +169,7 @@ Chat Completions 端点当作 Responses 使用。通过 `/channel` 选择/新建
 | `/usage` | 服务端额度窗口、使用百分比、重置时间与 credits，每个窗口一行；中转站可能不提供 |
 | `/status`、`/context`、`/compact` | 状态、上下文原始读数、Codex 压缩；没有分类明细时不会编造 |
 | `/new`、`/clear`、`/export` | 新 thread、仅清视图、导出当前转录；`/clear` **不重置上下文** |
-| `!cmd` / `!!cmd` | dsh-TUI 的本地 shell / 把输出作为后续消息带入上下文；不是直接照搬官方 `!` 的持久化语义 |
+| `!cmd` / `!!cmd` | dsh-opencode-tui 的本地 shell / 把输出作为后续消息带入上下文；不是直接照搬官方 `!` 的持久化语义 |
 
 文件工具卡显示真实 hunk 行号；命令卡在运行中显示有界实时输出尾部。按 `Ctrl+O`
 展开详情。历史中的官方 `userShell` 回合也会显示为终端卡。
@@ -261,7 +261,7 @@ Codex 的 imageView/已完成 imageGeneration 也会显示图片：生成结果�
 - DSH 的 preset、provider、工作区首页、迁移管理与 `/tree` 等不是 Codex 能力。
   不支持的命令会被标不可用，不会静默执行。
 - 本期不增加官方所有 slash 别名，也不实现 Codex 的语音、apps/plugins 管理、
-  worktree/daemon、宠物、memories、远程控制或物理删除。主题/宠物继续用 dsh-TUI
+  worktree/daemon、宠物、memories、远程控制或物理删除。主题/宠物继续用 dsh-opencode-tui
   现有设置，不为“原生兼容”改配色。
 - `/doctor` 可核对二进制版本/路径、drift、Codex home、凭据来源、provider 主机、
   沙箱问题与协议未知项。Linux 缺 bubblewrap 时按提示安装并保留需要的沙箱，不要

@@ -14,7 +14,7 @@
 | `Tab` | 补全 `/` 命令或 `@` 文件；模型工作且输入非空时排入当前回合之后的 follow-up |
 | `Ctrl+Enter` | 打断当前回合并立即处理输入消息 |
 | `Shift+Enter` / `Ctrl+J` | 在光标处插入换行；终端无法上报 Shift 修饰键时可用 `Ctrl+J`（LF）兜底，macOS Terminal.app 用 `Option+Enter` |
-| `Shift+Tab` | 在配置的会话模式间循环（默认：默认 → 计划模式 → 完全访问）；运行时可用的第三方 permission preset 按 registry 顺序追加到循环末尾，`custom`/`status`、canonical 预设、重复 identity 和不安全 token 不加入 |
+| `Shift+Tab` | 在配置的会话模式间循环（默认：Build ↔ Plan，对齐 opencode CLI）；第三方 permission preset 通过 `/permission` 选择，不再追加到默认循环 |
 | `Alt/Option+Up` | 把最后一条尚未处理的消息取回输入框编辑 |
 | `Up/Down` | 菜单选择；普通输入中浏览历史或在多行文本间移动 |
 | `Ctrl+V` / `Alt+V` | 从系统剪贴板插入文本或文件；图片作为持久附件发送。终端拦截 `Ctrl+V` 时用 `Alt+V` |
@@ -338,7 +338,7 @@ Bracketed paste（右键或终端原生粘贴）保留普通文本与换行。
   - `Ctrl+Enter`（有草稿时）中断当前回合，连同暂存消息一起立即发送。
   - 回合正常结束时，排队消息照常进入下一回合；`Ctrl+C` 中断时保留队列。
   - `Esc` 中断时，只有后端确认已撤回的消息才会暂存。旧版 Claude CLI 不支持撤回，或撤回请求失败时，这些
-    消息仍由后端在下一回合执行，dsh-TUI 不再暂存它们并给出提示，不会重复发送。
+    消息仍由后端在下一回合执行，dsh-opencode-tui 不再暂存它们并给出提示，不会重复发送。
   - 会话意外结束、或后端自行丢弃且确定没有执行的消息显示为「未送达」暂存，不会自动重发，并且会留到
     下一个会话；交付不确定的丢弃（断线前已发出、Codex 的 `turn/start` 超时）仍记为「已丢弃」，不暂存，
     以免重复执行。在 DSH 上，会话结束后再提交的消息也同样暂存。会话结束时 `⏎` 不发送，`/new` 开新
@@ -876,7 +876,7 @@ Claude 后端的审批来自 CLI：CLI 给出建议时多一个「始终允许�
 
 - `/plan`、`/goal`，以及当前 DSH 组合注册的其他命令。
 
-dsh-TUI 不预装通用技能；技能内容与发现规则由 DSH 及当前组合负责。
+dsh-opencode-tui 不预装通用技能；技能内容与发现规则由 DSH 及当前组合负责。
 
 补充语法：
 

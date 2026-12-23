@@ -1,4 +1,4 @@
-# dsh-TUI 使用说明
+# dsh-opencode-tui 使用说明
 
 [文档索引](README.md) · [English](user-guide.en.md)
 
@@ -19,16 +19,23 @@
 ### 1.1 安装与启动
 
 ```sh
-# 全局安装 CLI + 本插件（插件自带 dsh-tui 直达命令）
-npm install -g @deepseek-ai/dsh @chinazph666/dsh-opencode-tui
+# 安装官方 CLI（已安装可跳过）
+npm install -g @deepseek-ai/dsh
 
-# 启动（首次运行自动初始化 dsh-tui profile，需 pnpm）
-dsh-tui
+# 安装 pnpm（尚未安装时；初始化 profile 需要）
+npm install -g pnpm
+
+# 安装插件到 dsh-tui profile，并安装全局启动器
+dsh plugin --profile dsh-tui add @chinazph666/dsh-opencode-tui@latest
+npm install -g --legacy-peer-deps @chinazph666/dsh-opencode-tui@latest
+
+# 启动
+dsh-opencode-tui
 ```
 
-- `dsh-tui --resume`：恢复上次会话；Windows 可用仓库里的 `dsh-tui.cmd`（等价）。
-- `dsh-tui safe`：安全模式——只读查看环境、列出 profile 插件并给出修复建议，还能创建干净的救援 profile（见 §5.5）。
-- `dsh --profile dsh-tui`：与 `dsh-tui` 等价的手工启动方式（`/update` 仅此方式可用）。
+- `dsh-opencode-tui --resume`：恢复上次会话；`dsh-tui` / `dst` 是兼容别名，Windows 也可用仓库里的 `dsh-tui.cmd`（等价）。
+- `dsh-opencode-tui safe`：安全模式——只读查看环境、列出 profile 插件并给出修复建议，还能创建干净的救援 profile（见 §5.5）。
+- `dsh --profile dsh-tui`：与 `dsh-opencode-tui` 等价的手工启动方式（`/update` 仅此方式可用）。
 - `deepseek-official` 路由需要 `DEEPSEEK_API_KEY`；DSH 0.2.0-rc.1+ 可用标准 profile 的 `deepseek-account` 浏览器授权路由。其他支持的订阅模型可用内置 OAuth 登录。环境自检用 `/doctor`。
 - 主验证 dsh 引擎版本 `0.3.0-rc.2`（npm `latest` / `next` 标签，需要 Node.js `^24.22.3 || >=26.13.1`；`0.2.2-rc.5` 仍在支持线内）；兼容列表以 `ADAPTER.md` 为准，列表之外的版本在 logo 页提示版本漂移与对齐命令。
 - 如果 logo 页出现 ⚠ 版本漂移警告，按提示执行 `npm i -g @deepseek-ai/dsh@<版本>` 对齐 dsh 引擎。
@@ -51,7 +58,7 @@ dsh-tui
    **跳过不记账**（下次启动还会问），最后一步要在**键位卡**上按 `Enter` 才算"完成"并写入记账文件
    （焦点落在命令卡上时 `Enter` 是"试一下"）。之后随时可用 `/setup` 重跑。
 2. **落地页**（**普通启动**的第一屏：没带 `--resume`、没指定工作区、也没带首句提示词；
-   可在 /settings 用 `launchpad` 关掉（默认开，重启生效），`DSH_TUI_NO_LAUNCHPAD=1` 可整体跳过）：像素鲸鱼顶栏（`✦ dsh-TUI` 版本号、
+   可在 /settings 用 `launchpad` 关掉（默认开，重启生效），`DSH_TUI_NO_LAUNCHPAD=1` 可整体跳过）：像素鲸鱼顶栏（`✦ dsh-opencode-tui` 版本号、
    `DEEPSEEK / HARNESS` 大字、当前模型与 effort、工作目录，及一行**启动提示**；
    这一屏的头部**直接定格**——开场动画留给进入对话后的转录区顶部），
    下面是一个**真输入框**（第一句话在这里打，**回车直接发送**）与框下一行**参数行**
@@ -157,7 +164,7 @@ dsh-tui
 | `Shift+↑` | 消息选择模式（`↑/↓` 移动，`Enter` 展开单条，`Esc` 退出） |
 | `Ctrl+T`（⌘T） | 打开轨迹场景（同 `/trace`） |
 | `Alt+R` | 落地页上**继续最近一条会话**（同入口行的「继续「…」」；仅启动页生效，无可继续会话时无动作）。键位可在 `/settings` 改 |
-| `Alt+S` | 一键 star（同 `/star`；开屏那句求 star 标语整行也可点）。键位可在 `/settings` 改；成功后会演一小段「鲸鱼娘接住星星」的庆祝。想随时看这段庆祝：`DSH_TUI_STAR_MODAL=1 dsh-tui`；想随时看开屏那句求 star 标语：`DSH_TUI_STAR_LINE=1 dsh-tui`（都是预览用环境变量，不动账本） |
+| `Alt+S` | 一键 star（同 `/star`；开屏那句求 star 标语整行也可点）。键位可在 `/settings` 改；成功后会演一小段「鲸鱼娘接住星星」的庆祝。想随时看这段庆祝：`DSH_TUI_STAR_MODAL=1 dsh-opencode-tui`；想随时看开屏那句求 star 标语：`DSH_TUI_STAR_LINE=1 dsh-opencode-tui`（都是预览用环境变量，不动账本） |
 
 ### 2.6 鼠标（fullscreen 全屏模式；拖拽/双击/三击即选即复制）
 
@@ -210,12 +217,6 @@ dsh-tui
 
 - `←/→` 上/下一张；底部按钮缩放：`适应`/`100%`/`200%`/`400%`/`800%`；拖动、滚轮平移。
 - `Esc`/`Ctrl+C`/`Enter` 或点卡片外关闭；按 `o` 或点底部「打开原图」用系统看图程序打开。无图形协议时浮层改为紧凑卡片，直接提示本地路径与快捷键。
-
-**IDE 选区**（VS Code companion 扩展 `dsh-tui-vscode`，需 ≥ 0.7.0）
-
-- 编辑器选中代码 → 输入框下方**实时**出现 `⧉ N lines selected` 徽标，提交时选中行**自动附加**进上下文。
-- 转录里有「⧉ Selected N lines from <相对路径>」指示行（附加编辑器里的文本，未保存也带上）。
-- 没装/没连 IDE 时自动跳过、不影响其他功能（详见 [vscode.md](vscode.md)）。
 
 **历史搜索（Ctrl+R）**
 只列出当前项目（会话工作目录）的输入，外加升级前未分项目的旧历史。
@@ -344,7 +345,7 @@ dsh-tui
 | `/btw` | `<问题>` | 侧问：单轮、无工具、不打断主回合、不写历史 |
 | `/trace` | 无 | 打开轨迹场景（同 `Ctrl+T`） |
 | `/rewind` | 无 | 回退选择器（同空输入双击 Esc 的时间回溯）；**回合运行中会先取消当前回合**再回溯 |
-| `/exit`（别名 `/quit` `/q`） | 无 | 退出 dsh-tui |
+| `/exit`（别名 `/quit` `/q`） | 无 | 退出 dsh-opencode-tui |
 
 ### 3.2 状态与诊断
 
@@ -401,7 +402,7 @@ dsh-tui
 
 ### 3.5 技能
 
-dsh-TUI 不预装通用技能；`/skills` 浏览 DSH 发现的技能，可直调技能以 `/name` 加入命令菜单（详见 §4.8）。
+dsh-opencode-tui 不预装通用技能；`/skills` 浏览 DSH 发现的技能，可直调技能以 `/name` 加入命令菜单（详见 §4.8）。
 
 ### 3.6 占位命令
 
@@ -493,13 +494,13 @@ dsh-TUI 不预装通用技能；`/skills` 浏览 DSH 发现的技能，可直调
 - 问卷**最后一行是自由输入行**（直接打字连同选项标签一起提交）。
 - 计划评审**批准必须无反馈文本**。
 - 审批与问卷同时挂起时**审批优先**；后台会话发起的审批会标注 `来自后台会话 <会话 id 前 8 位>`。
-- 等待中的工具授权会随「通知」开关走系统通知（标题「dsh-TUI · 等待授权」，见 §5.3 的 `taskNotifications`）；开启 `jumpBack` 后点击这条通知按宿主跳回：Windows Terminal 回到对应窗格并可直接键入，VS Code 集成终端只把窗口带到前台，其它宿主发的是普通 toast、点击不动作；原生 toast 排队期间若开关关闭、会话已切换或审批已答完则取消。
-- 等待中的提问会随「通知」开关走系统通知（标题「dsh-TUI · 等待回答」，正文是首个问题的标题与问题本身，选项留在面板里；见 §5.3 的 `taskNotifications`）；本地向导与登录流程里的问卷提问同样提醒，子代理的提问只进面板，上游 0.2.2 的 approval intent 提问按普通等待回答提醒。开启 `jumpBack` 后点击这条通知同样按宿主跳回：Windows Terminal 回到对应窗格并可直接键入，VS Code 集成终端只把窗口带到前台，其它宿主发的是普通 toast、点击不动作；原生 toast 排队期间若开关关闭、会话已切换或提问已答完则取消。
-- 计划评审也会随「通知」开关走系统通知（标题「dsh-TUI · 计划评审」，正文只含问题标题与问题本身，不含整份计划与选项；见 §5.3 的 `taskNotifications`）；它是唯一不让位的一类：外部通知插件只把审批与普通提问映射成通知，计划评审不在其中，让位就只剩它那条不区分事件的「等待输入」，不会标明是计划评审在等你。开启 `jumpBack` 后点击这条通知同样按宿主跳回：Windows Terminal 回到对应窗格并可直接键入，VS Code 集成终端只把窗口带到前台，其它宿主发的是普通 toast、点击不动作；原生 toast 排队期间若开关关闭、会话切换或计划评审已处理则取消。
+- 等待中的工具授权会随「通知」开关走系统通知（标题「dsh-opencode-tui · 等待授权」，见 §5.3 的 `taskNotifications`）；开启 `jumpBack` 后点击这条通知按宿主跳回：Windows Terminal 回到对应窗格并可直接键入，VS Code 集成终端只把窗口带到前台，其它宿主发的是普通 toast、点击不动作；原生 toast 排队期间若开关关闭、会话已切换或审批已答完则取消。
+- 等待中的提问会随「通知」开关走系统通知（标题「dsh-opencode-tui · 等待回答」，正文是首个问题的标题与问题本身，选项留在面板里；见 §5.3 的 `taskNotifications`）；本地向导与登录流程里的问卷提问同样提醒，子代理的提问只进面板，上游 0.2.2 的 approval intent 提问按普通等待回答提醒。开启 `jumpBack` 后点击这条通知同样按宿主跳回：Windows Terminal 回到对应窗格并可直接键入，VS Code 集成终端只把窗口带到前台，其它宿主发的是普通 toast、点击不动作；原生 toast 排队期间若开关关闭、会话已切换或提问已答完则取消。
+- 计划评审也会随「通知」开关走系统通知（标题「dsh-opencode-tui · 计划评审」，正文只含问题标题与问题本身，不含整份计划与选项；见 §5.3 的 `taskNotifications`）；它是唯一不让位的一类：外部通知插件只把审批与普通提问映射成通知，计划评审不在其中，让位就只剩它那条不区分事件的「等待输入」，不会标明是计划评审在等你。开启 `jumpBack` 后点击这条通知同样按宿主跳回：Windows Terminal 回到对应窗格并可直接键入，VS Code 集成终端只把窗口带到前台，其它宿主发的是普通 toast、点击不动作；原生 toast 排队期间若开关关闭、会话切换或计划评审已处理则取消。
 
 ### 4.8 技能 / 注册表 / Goals-Todos
 
-- `/skills` 浏览技能目录，可直调技能以 `/name` 加入命令菜单（dsh-TUI 不自带通用技能）。
+- `/skills` 浏览技能目录，可直调技能以 `/name` 加入命令菜单（dsh-opencode-tui 不自带通用技能）。
 - `/plan` `/goal` `/feedback` `/permission` 来自 DSH 注册表，随组合并入 `/` 菜单。
 - **Goals/Todos 面板自动出现**：模型写入 goal/todo 时在输入框上方实时渲染（🎯 目标 + phase 徽章 + 树形 todo），
   无需操作；分栏开启时它迁到右栏的 `todo` 面板（见 §2.8）。目标栏保留单行摘要：悬停被截断的目标正文看全文（右栏 `todo` 面板则完整换行，靠滚动读全文）；
@@ -529,7 +530,7 @@ dsh-TUI 不预装通用技能；`/skills` 浏览 DSH 发现的技能，可直调
 - **欢迎期闲置动画**（`whaleIdle`，默认开）：摆鱼鳍、眨眼、拍尾巴，空闲 10 秒入睡冒 Z；**点击冒爱心唤醒**。
 - **女仆娘立绘**（`whaleGirl`，默认关）：DeepSeek 品牌下，宠物皮肤设为 `whale` 并开启本项后，显示作者绘制的女仆娘——优先走 Kitty/Sixel 真图，不支持时回落字符画。**显示真图时，点她一下**会换成「高兴鲸娘」几秒，再自动回安静版；第一个任务后定格，不再响应点击。字符画保持静态。`deepy` 和 `whaleGirl` 皮肤会取代立绘；Claude 使用自己的图案，Codex 使用自己的真图或女仆娘字符画回退；这两个品牌的开屏图案不受宠物皮肤和女仆娘开关影响。见[优先级表](configuration.md)。
 - 开始第一个 agent 任务后定格为静态帧（`/new` 重新进入欢迎期）。
-- 鲸鱼右侧文字列：`✦ dsh-TUI v版本号` → 块体大字 `DEEPSEEK / HARNESS`（加粗字形，两行等宽、中间空一行）→
+- 鲸鱼右侧文字列：`✦ dsh-opencode-tui v版本号` → 块体大字 `DEEPSEEK / HARNESS`（加粗字形，两行等宽、中间空一行）→
   当前模型 + effort → 工作目录 → 启动提示行。
 - 大字字面按**本地日期**轮换（8 款：加粗 / 方角实心 / 半立体 / 宽体 / 点阵灰度 / 镂空模板 / 细笔 / 方板）：
   同一天内恒定、隔天换一款，与启动时刻无关。想固定看某一款，就在 `/settings → 开屏大字字体`
@@ -617,7 +618,7 @@ dsh-tui 自身区块在 0.1.7 写入当前 profile 的 `cordis.patch.yml`，旧�
 | effortDefault | 默认推理强度：自动及当前后端/模型声明的档位（包括自定义 ID）。未支持的已存值仍可读；加载中或不可用时仅可选自动 |
 | smoothStreaming | 流式平滑输出（默认开）：回复/思考/工具卡正文按 ~30fps 匀速揭示；回放/历史完整直出 |
 | toolBackground | 工具卡背景强调：none / subtle / strong；展开后也生效。`present` 交付卡始终保留自己的底色：无背景时暖橙，轻微/明显时紫罗兰；极简界面除外 |
-| taskNotifications | 通知（默认「仅失焦时」）：一个开关同时管四类系统通知——任务完成、等待工具授权、等待回答与计划评审。完成通知标题「dsh-TUI · 任务已完成」，正文为本轮回复的单行纯文本摘要；审批通知标题「dsh-TUI · 等待授权」，正文只含会话名、工具名与宿主给出的理由（已归一化并限长，模型写的理由会原样出现，不读取工具调用的参数）；提问通知标题「dsh-TUI · 等待回答」，正文只含首个问题的标题与问题，不含选项与详情（模型提问与本地向导/登录等经问卷面板的提问都算；上游 0.2.2 的 approval intent 提问按这条提醒；子代理的提问本版只进面板）；计划评审标题「dsh-TUI · 计划评审」，正文只含问题标题与问题本身、不含整份计划与选项，且是唯一不让位的一类；原生 toast 排队投递期间，开关关闭、会话切换或审批/提问/计划评审已处理都会取消。每条审批各提醒一条，且只提醒当前会话（后台会话与子代理不提醒）。投递方式由 `notificationMethod` 决定，原生 toast 投不出去时回落到响铃；外部 DSH 通知插件已启用并处于 active 时，完成、审批与提问让位，计划评审不让位。立即生效 |
+| taskNotifications | 通知（默认「仅失焦时」）：一个开关同时管四类系统通知——任务完成、等待工具授权、等待回答与计划评审。完成通知标题「dsh-opencode-tui · 任务已完成」，正文为本轮回复的单行纯文本摘要；审批通知标题「dsh-opencode-tui · 等待授权」，正文只含会话名、工具名与宿主给出的理由（已归一化并限长，模型写的理由会原样出现，不读取工具调用的参数）；提问通知标题「dsh-opencode-tui · 等待回答」，正文只含首个问题的标题与问题，不含选项与详情（模型提问与本地向导/登录等经问卷面板的提问都算；上游 0.2.2 的 approval intent 提问按这条提醒；子代理的提问本版只进面板）；计划评审标题「dsh-opencode-tui · 计划评审」，正文只含问题标题与问题本身、不含整份计划与选项，且是唯一不让位的一类；原生 toast 排队投递期间，开关关闭、会话切换或审批/提问/计划评审已处理都会取消。每条审批各提醒一条，且只提醒当前会话（后台会话与子代理不提醒）。投递方式由 `notificationMethod` 决定，原生 toast 投不出去时回落到响铃；外部 DSH 通知插件已启用并处于 active 时，完成、审批与提问让位，计划评审不让位。立即生效 |
 | turnUsageRow | 回合用量行（默认关闭）：在每回合末显示 token、缓存、耗时与重试摘要；`/tokens`、`/status` 和底栏 token 悬停不受此开关影响 |
 | mermaidDiagrams | Mermaid 图表（默认开）：回复中的 ```` ```mermaid ```` 代码块画成字符图，流式期间逐步成形；比终端宽或类型不支持的图保留源码并注明所需列数。立即生效 |
 | nerdFontIcons | Nerd Font 文件图标（默认关）：`present` 交付卡用文件类型图标代替四格徽章；需要终端使用 Nerd Font Mono，否则图标显示为方框。立即生效 |
@@ -651,10 +652,9 @@ provider / model / cwd / preset / workspace / sessionId / modes，
 
 - 必须交互 TTY；推荐 Windows Terminal（≥110 列、等宽、TrueColor）。
 - macOS 的 ⌘ 修饰键需要扩展键盘协议（iTerm2 / kitty / WezTerm / ghostty / rio / Orca / Herdr / tmux）；列表外的终端可设 `DSH_TUI_FORCE_EXTENDED_KEYS=1` 自行打开。
-- rio 0.5.x 默认已启用该协议，不用额外配置；只有把它关掉的旧版本才需要在 `~/.config/rio/config.toml` 的 `[keyboard]` 段打开 `use-kitty-keyboard-protocol`。dsh-tui 只负责发出开启序列，不改终端配置。
+- rio 0.5.x 默认已启用该协议，不用额外配置；只有把它关掉的旧版本才需要在 `~/.config/rio/config.toml` 的 `[keyboard]` 段打开 `use-kitty-keyboard-protocol`。dsh-opencode-tui 只负责发出开启序列，不改终端配置。
 - Terminal.app 用 Ctrl。
-- VS Code：装 companion 扩展 `dsh-tui-vscode`（拿到 **IDE 选区通道**，需 ≥ 0.7.0）。
-- 或直接在集成终端运行 `dsh-tui`。
+- VS Code：直接在集成终端运行 `dsh-opencode-tui`。
 - **图片**：缩略图与大图预览走 Kitty graphics 或 Sixel（自动探测，Kitty 优先）。
   - `DSH_TUI_IMAGE_PROTOCOL=auto|kitty|sixel|none` 覆盖协议。
   - 在画不出图形的彩色终端下（默认 tmux、GNU screen、内联布局、不支持 Kitty/Sixel 或 `DSH_TUI_IMAGE_PROTOCOL=none`），对话流缩略图改用彩色半块字符（`▀`，一格两像素）绘制，图片名在下一行；无色彩支持（`FORCE_COLOR=0`、`TERM=dumb`）时直接回退到 `[Image · name]`。预览浮层不画半块马赛克，改为紧凑卡片提示本地路径并支持按 `o` 调用系统默认看图器。可在 `/settings` 关闭 `imageTextFallback` 或设 `DSH_TUI_IMAGE_TEXT_FALLBACK=0` 强制关闭。
@@ -662,7 +662,7 @@ provider / model / cwd / preset / workspace / sessionId / modes，
   - `DSH_TUI_DISABLE_TERMINAL_IMAGES=1` 强制关闭预览，字符格也不画。
   - 非 TTY 输出与无障碍模式下只显示文字，不影响把图片发给模型。
 - **粘贴剪贴板图片（Ctrl+V / Alt+V）**：Linux 需要 `wl-paste`（wl-clipboard）、`xclip` 或 `xsel` 之一。
-  - WSL：WSLg 把 Windows 位图暴露为 `image/bmp`，dsh-tui 会转成 PNG 再附加。
+  - WSL：WSLg 把 Windows 位图暴露为 `image/bmp`，dsh-opencode-tui 会转成 PNG 再附加。
   - 上面的工具读不到时，回退到 `powershell.exe`（需要 Windows interop）读取 Windows 剪贴板，
     支持截图、资源管理器复制的文件与文本。
 - **通知**：tmux 的 OSC 通知需要 `set -g allow-passthrough on`，焦点报告需要 `set -g focus-events on`；不支持焦点报告的终端把 `taskNotifications` 设为 `always`。

@@ -2,7 +2,7 @@
 
 [Documentation index](README.md) · [简体中文](architecture.md)
 
-This document describes the **current** implementation: dsh-TUI runs as a plugin mounted in a DSH profile (the path below reflects that). For the move to an app that owns its entry and composition root, with DSH loaded in process as the first-party backend, see [Standalone host design](standalone-host-design.md).
+This document describes the **current** implementation: dsh-opencode-tui runs as a plugin mounted in a DSH profile (the path below reflects that). For the move to an app that owns its entry and composition root, with DSH loaded in process as the first-party backend, see [Standalone host design](standalone-host-design.md).
 
 ## Runtime path
 
@@ -215,35 +215,9 @@ The data directory is `~/.dsh-tui` (early releases used `~/.dsh-cc`; code
 since the rename reads and writes only `~/.dsh-tui` and does not migrate the
 old directory automatically).
 
-## VS Code channel details
-
-The `dsh-tui-vscode` companion extension's integration surface with the TUI,
-relevant when maintaining the dsh-tui side:
-
-- **Specific-session resume (env channel)**: clicking a sidebar entry injects
-  the target session id into the terminal env via `DSH_TUI_RESUME_SESSION`
-  and deliberately does NOT pass `--resume`. This profile's
-  `cordis.patch.yml` reads that env at boot (`sessionId: !!js
-  process.env.DSH_TUI_RESUME_SESSION ?? undefined`) and the TUI resumes the
-  session. Passing a bare `--resume` (or `-c`/`--continue`) would make the
-  launcher (`bin/dsh-tui.js`) overwrite the env from `~/.dsh-tui/resume.txt` —
-  that is the "resume last session" path; the two do not interfere (verified
-  in the launcher source). CLI users can also use `dsh-tui --resume <id>` or
-  `--resume=<id>` (since 0.7.0) to resume a specific session — same effect as
-  the extension's env channel.
-- **Sidebar session-history data sources**: session logs under
-  `~/.dsh/sessions` (zstd JSONL), the dsh-storage ledger
-  (`~/.dsh/storages/session_projcache.json`, the source of the web session
-  list's titles), and the TUI's last-used map (`~/.dsh-tui/last-used.json`).
-  Title precedence: log `session/title` event → storage-ledger title → first
-  user message → "未命名会话"; the full cwd path and session id go into the
-  item tooltip. Grouped by project (cwd short name), most recently active
-  first; within a group, most recently used first; auto-refresh watches the
-  session directories.
-
 ## Permissions and security boundary
 
-`dsh-TUI` does not provide a separate sandbox. It implements the tool-level
+`dsh-opencode-tui` does not provide a separate sandbox. It implements the tool-level
 approval UI (a local panel answering the `approval/request` waterfall), while
 `/permission` preset switching comes from the dsh-base `permission-presets` row.
 On the Claude backend approvals come from the CLI's `canUseTool` callback and add

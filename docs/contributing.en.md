@@ -2,7 +2,7 @@
 
 [Documentation index](README.md) · [简体中文](contributing.md)
 
-Thanks for considering contributing to dsh-TUI! This guide is the shared
+Thanks for considering contributing to dsh-opencode-tui! This guide is the shared
 development contract for humans and coding agents working on `@chinazph666/dsh-opencode-tui`.
 
 ## How To Contribute
@@ -246,7 +246,7 @@ seam.
 
   ```sh
   git clone --recurse-submodules https://github.com/chinazph666/dsh-opencode-TUI.git
-  cd dsh-TUI
+  cd dsh-opencode-TUI
   pnpm install --frozen-lockfile
   ```
 

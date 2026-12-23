@@ -56,7 +56,7 @@ Also an experimental public surface:
 
 - `@chinazph666/dsh-opencode-tui/api` (types-only entry).
 - **Rows inside a preset (experimental, seam VII)**: a bundle changes the `config` of a row
-  inside a preset dsh-TUI registers (for example, turning off `standard`'s
+  inside a preset dsh-opencode-tui registers (for example, turning off `standard`'s
   `compaction-basic` auto-compaction) with a `@chinazph666/dsh-opencode-tui/preset-patch` row;
   see seam VII of the [admission and development guide](../tui-profile/docs/plugin-admission-and-development.md).
 - **Side panels (experimental, §18)**: `ctx.tuiPanels.register({ apiVersion:

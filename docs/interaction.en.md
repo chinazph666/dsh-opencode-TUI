@@ -344,7 +344,7 @@ While the model is working, three paths have different placement:
     `Ctrl+C` keeps the queue.
   - On `Esc`, only messages the backend confirmed as withdrawn are held. With an older
     Claude CLI that cannot withdraw them, or when the withdrawal request fails,
-    the backend still runs them next turn; dsh-TUI stops holding them, says so,
+    the backend still runs them next turn; dsh-opencode-tui stops holding them, says so,
     and never sends them twice.
   - Messages dropped without running them (the session ended unexpectedly, or
     the backend discarded them) are held as "not delivered": a loss whose
@@ -888,7 +888,7 @@ The command menu merges local commands with the DSH command registry. Type `/` t
 
 > Unknown commands are sent to the model as ordinary messages (e.g. in a composition where `/permission` is not mounted).
 
-dsh-TUI does not preinstall general-purpose skills; DSH and the active composition own skill content and discovery.
+dsh-opencode-tui does not preinstall general-purpose skills; DSH and the active composition own skill content and discovery.
 
 Additional forms:
 

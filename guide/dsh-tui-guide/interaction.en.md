@@ -14,7 +14,7 @@ Fullscreen text selection belongs to its starting pane (chat, sidebar or one dif
 | `Tab` | Complete a `/` command or `@` file; while the model is working, queue non-empty input as a post-turn follow-up |
 | `Ctrl+Enter` | Interrupt the running turn and process the input immediately |
 | `Shift+Enter` / `Ctrl+J` | Insert a newline at the caret; `Ctrl+J` (LF) is the fallback when the terminal cannot report the Shift modifier; macOS Terminal.app uses `Option+Enter` |
-| `Shift+Tab` | Cycle the configured session modes (default: default → plan → full-access) |
+| `Shift+Tab` | Cycle the configured session modes (default: Build ↔ Plan, aligned with the opencode CLI) |
 | `Alt/Option+Up` | Pull the latest undelivered message back into the editor |
 | `Up/Down` | Select menu items; in ordinary input, browse history or move through multiline text |
 | `Ctrl+V` / `Alt+V` | Insert clipboard text or files; images are sent as durable attachments. Use `Alt+V` when the terminal intercepts `Ctrl+V` |
@@ -344,7 +344,7 @@ While the model is working, three paths have different placement:
     `Ctrl+C` keeps the queue.
   - On `Esc`, only messages the backend confirmed as withdrawn are held. With an older
     Claude CLI that cannot withdraw them, or when the withdrawal request fails,
-    the backend still runs them next turn; dsh-TUI stops holding them, says so,
+    the backend still runs them next turn; dsh-opencode-tui stops holding them, says so,
     and never sends them twice.
   - Messages dropped without running them (the session ended unexpectedly, or
     the backend discarded them) are held as "not delivered": a loss whose
@@ -888,7 +888,7 @@ The command menu merges local commands with the DSH command registry. Type `/` t
 
 > Unknown commands are sent to the model as ordinary messages (e.g. in a composition where `/permission` is not mounted).
 
-dsh-TUI does not preinstall general-purpose skills; DSH and the active composition own skill content and discovery.
+dsh-opencode-tui does not preinstall general-purpose skills; DSH and the active composition own skill content and discovery.
 
 Additional forms:
 

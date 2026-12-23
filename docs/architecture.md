@@ -2,7 +2,7 @@
 
 [文档索引](README.md) · [English](architecture.en.md)
 
-本文描述**当前实现**的形态：dsh-TUI 作为 DSH profile 里的插件挂载运行（下面的链路以此为准）。向「本包自持入口与组装根、DSH 在进程内作为首方后端加载」的演进见 [独立宿主设计](standalone-host-design.md)。
+本文描述**当前实现**的形态：dsh-opencode-tui 作为 DSH profile 里的插件挂载运行（下面的链路以此为准）。向「本包自持入口与组装根、DSH 在进程内作为首方后端加载」的演进见 [独立宿主设计](standalone-host-design.md)。
 
 ## 运行链路
 
@@ -205,28 +205,9 @@ stdout 打印诊断；使用 stderr 的 `DSH_TUI_DEBUG` 或 `DSH_TUI_RENDER_LOG`
 数据目录为 `~/.dsh-tui`（早期版本曾用 `~/.dsh-cc`，自更名版本起新代码只读写
 `~/.dsh-tui`，不自动迁移旧目录）。
 
-## 与 VS Code 扩展的通道细节
-
-companion 扩展 `dsh-tui-vscode` 与 TUI 的交互面，维护 dsh-tui 侧时需要了解：
-
-- **指定会话恢复（env 通道）**：点侧边栏会话条目时，扩展把目标会话 id 经
-  `DSH_TUI_RESUME_SESSION` 注入终端环境，并刻意不传 `--resume`。本 profile 的
-  `cordis.patch.yml` 启动时读该 env（`sessionId: !!js
-  process.env.DSH_TUI_RESUME_SESSION ?? undefined`），TUI 随即恢复该会话。
-  若传裸 `--resume`（或 `-c`/`--continue`），启动器（`bin/dsh-tui.js`）会用
-  `~/.dsh-tui/resume.txt` 覆盖 env——那是「恢复上次会话」的路径，两者互不干扰
-  （已读启动器源码确认）。CLI 用户也可用 `dsh-tui --resume <id>` 或
-  `--resume=<id>`（0.7.0 起）恢复指定会话，效果与 env 通道一致。
-- **侧边栏会话历史的数据源**：`~/.dsh/sessions` 的会话日志（zstd JSONL）、
-  dsh-storage 账本（`~/.dsh/storages/session_projcache.json`，Web 会话列表的
-  标题来源）、TUI 的最近使用表（`~/.dsh-tui/last-used.json`）。标题优先级：
-  日志 `session/title` 事件 → storage 账本标题 → 首条用户消息 → "未命名会话"；
-  完整路径与会话 id 进悬浮提示。按项目（cwd 短名）分组、按最近活跃/使用排序；
-  自动刷新监听会话目录变化。
-
 ## 权限与安全边界
 
-`dsh-TUI` 本身不提供独立沙箱；实际能力由 `cordis.patch.yml` 挂载的
+`dsh-opencode-tui` 本身不提供独立沙箱；实际能力由 `cordis.patch.yml` 挂载的
 DSH 服务决定。
 
 审批走 `ctx.approval` seam：策略为 `ask` 时，TUI 以本地审批面板作为
